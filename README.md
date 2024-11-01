@@ -1,3 +1,40 @@
 # Ticketing System
 
-We are trying to make a ticketing system for a software support company based in Athens, Greece.
+In this repository, a ticketing system for a software support company is implemented.
+In this software, **tickets** for a specific **system** are created by **customers** and handled by **engineers**. A ticket
+may only concern one system. Each engineer is assigned a system to be responsible for, by the admin. The tickets include 
+information on the problem, the creating and closing dates and can be evaluated by the customer, post-closure. When a ticket 
+is created it is assigned automatically to the suitable engineer with the least workload, i.e. the least open tickets at 
+the time.The customer and the engineer can discuss on the open ticket. The ticket is closed by the engineer once the issue is resolved.  
+The key actions of the human entities in the software, namely Customer, Engineer and Admin, are described below:
+
+A Customer:  
+- Can create an account by providing his personal info ( e.g. first name, last name, gender, email, phone).
+- Can edit any of his personal info, by provided a new value.
+- Can delete their own account permanently.
+- Can create a **ticket** to request support on a specific **system** and describing their problem on it.
+- Can edit the description given on their open tickets.
+- Can comment multiple times on an open ticket.
+- Can see a list of their currently open tickets
+- Can assign a score from 0 to 10 on a closed ticket.
+- Can receive a list of their closed tickets, in a (optionally) requested time-span.
+
+An Engineer:
+- Can create an account by providing his personal info
+- Can edit any of his personal info, by provided a new value.
+- Can delete their own account permanently.
+- Is responsible for **tickets** of one type of **system**. Can work on multiple tickets simultaneously.
+- Can see a list of their currently open **tickets**
+- Can comment on any of their currently open **tickets**  
+- Can close a **ticket**, after the issue has been resolved.
+- Can receive a list of all the **ticket** they have closed, in a (optionally) requested time-span.
+
+The Admin:
+- Is unique in the system, but can edit his personal information.
+- Can delete the account of both **customers** and **engineers**.
+- Can assign a **system** to an engineer.
+- Can change the assigned system of an **engineer**.
+- Can obtain the performance of an **engineer**, i.e. the average score on their closed tickets in a requested time-span.
+
+
+
