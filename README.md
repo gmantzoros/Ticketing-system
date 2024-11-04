@@ -38,5 +38,7 @@ The Admin:
 - Can change the assigned system of an **engineer**.
 - Can obtain the performance of an **engineer**, i.e. the average score on their closed tickets in a requested time-span.
 
+Domain Model Diagram:
+![image](https://github.com/user-attachments/assets/59d04c88-56b7-4584-af65-9b90946a009f)
 
 
