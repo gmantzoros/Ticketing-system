@@ -39,6 +39,7 @@ The Admin:
 - Can obtain the performance of an **engineer**, i.e. the average score on their closed tickets in a requested time-span.
 
 Domain Model Diagram:
-![image](https://github.com/user-attachments/assets/59d04c88-56b7-4584-af65-9b90946a009f)
+![image](https://github.com/user-attachments/assets/7491899d-41bf-4a49-9151-daefb8772695)
+
 
 
