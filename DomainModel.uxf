@@ -1,0 +1,46 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><help_text>Space for diagram notes</help_text><element><id>UMLClass</id><coordinates><x>43</x><y>210</y><w>120</w><h>110</h></coordinates><panel_attributes>Info
+--
+firstName : String
+lastName : String
+email : String
+username : String
+password : String
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>273</x><y>170</y><w>100</w><h>30</h></coordinates><panel_attributes>Customer</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>273</x><y>250</y><w>100</w><h>30</h></coordinates><panel_attributes>Admin</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>273</x><y>360</y><w>100</w><h>30</h></coordinates><panel_attributes>Engineer</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>153</x><y>260</y><w>140</w><h>140</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
+1</panel_attributes><additional_attributes>120;120;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>153</x><y>250</y><w>140</w><h>40</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
+1</panel_attributes><additional_attributes>120;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>153</x><y>170</y><w>140</w><h>120</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
+1</panel_attributes><additional_attributes>120;10;10;100</additional_attributes></element><element><id>UMLClass</id><coordinates><x>253</x><y>450</y><w>160</w><h>80</h></coordinates><panel_attributes>Performance
+--
+rating : float
+averageTicketTime : Time
+solvedTickets : int</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>313</x><y>380</y><w>40</w><h>90</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
+1</panel_attributes><additional_attributes>10;10;10;70</additional_attributes></element><element><id>UMLClass</id><coordinates><x>543</x><y>140</y><w>190</w><h>110</h></coordinates><panel_attributes>Ticket
+--
+createdTime : LocalDateTime
+closedTIme : LocalDateTime
+description : String
+isOpen : Boolean
+reviewScore : int
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>543</x><y>350</y><w>190</w><h>50</h></coordinates><panel_attributes>Software System
+--
+systemName : String
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>363</x><y>160</y><w>200</w><h>50</h></coordinates><panel_attributes>lt=-
+m1=1
+m2=0..*
+creates &gt;</panel_attributes><additional_attributes>10;20;180;20</additional_attributes></element><element><id>Relation</id><coordinates><x>363</x><y>240</y><w>270</w><h>150</h></coordinates><panel_attributes>lt=-
+m1=1
+m2=0..*
+
+
+assigned to &gt;</panel_attributes><additional_attributes>10;130;250;10</additional_attributes></element><element><id>Relation</id><coordinates><x>363</x><y>360</y><w>200</w><h>50</h></coordinates><panel_attributes>lt=-
+m1=0..*
+m2=1
+supports &gt;</panel_attributes><additional_attributes>10;20;180;20</additional_attributes></element><element><id>Relation</id><coordinates><x>623</x><y>240</y><w>60</w><h>130</h></coordinates><panel_attributes>lt=-
+m1=1
+m2=0..*
+has &gt;</panel_attributes><additional_attributes>10;110;10;10</additional_attributes></element><element><id>UMLClass</id><coordinates><x>543</x><y>0</y><w>190</w><h>60</h></coordinates><panel_attributes>DiscussionMessage
+--
+messageContent : String
+messageTime : LocalDateTime</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>623</x><y>50</y><w>60</w><h>110</h></coordinates><panel_attributes>lt=-
+m1=1
+m2=0..*
+has &gt;</panel_attributes><additional_attributes>10;90;10;10</additional_attributes></element></diagram>
