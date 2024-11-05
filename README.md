@@ -6,12 +6,13 @@ may only concern one system. Each engineer is assigned a system to be responsibl
 information on the problem, the creating and closing dates and can be evaluated by the customer, post-closure. When a ticket 
 is created it is assigned automatically to the suitable engineer with the least workload,  i.e. the one that has the least open tickets at 
 the time, or, in case of a tie, the one who has resolved the fewest tickets that day. The customer and the engineer can discuss on the open ticket. The ticket is closed by the engineer once the issue is resolved.  
+Other for registering, the human entities must login to their account first before carrying out their other actions.
 The key actions of the human entities in the software, namely Customer, Engineer and Admin, are described below:
 
 A Customer:  
-- Can create an account by providing his personal info ( e.g. first name, last name, gender, email, phone).
-- Can login to his account using his credentials.
-- Can edit any of his personal info, by providing a new value.
+- Can create an account by providing their personal info ( e.g. first name, last name, gender, email, phone).
+- Can login to his account using their credentials.
+- Can edit any of their personal info, by providing a new value.
 - Can delete their own account permanently.
 - Can create a **ticket** to request support on a specific **system** and describe their problem on it.
 - Can edit the description given on their open tickets.
@@ -21,9 +22,9 @@ A Customer:
 - Can receive a list of their closed tickets, in a (optionally) requested time-span.
 
 An Engineer:
-- Can create an account by providing his personal info.
-- Can login to his account using his credentials.
-- Can edit any of his personal info, by providing a new value.
+- Can create an account by providing their personal info.
+- Can login to their account using their credentials.
+- Can edit any of their personal info, by providing a new value.
 - Can delete their own account permanently.
 - Is responsible for **tickets** of one type of **system**. Can work on multiple tickets simultaneously.
 - Can see a list of their currently open **tickets**
@@ -32,13 +33,14 @@ An Engineer:
 - Can receive a list of all the **ticket** they have closed, in a (optionally) requested time-span.
 
 The Admin:
-- Is unique in the system, but can edit his personal information.
+- Is unique in the system, but can edit their personal information.
 - Can delete the account of both **customers** and **engineers**.
 - Can assign a **system** to an engineer.
 - Can change the assigned system of an **engineer**.
 - Can obtain the performance of an **engineer**, i.e. the average score on their closed tickets in a requested time-span.
+- Can delete tickets.
 
-Domain Model Diagram:
+##Domain Model:
 ![image](https://github.com/user-attachments/assets/7491899d-41bf-4a49-9151-daefb8772695)
 
 
