@@ -40,7 +40,7 @@ The Admin:
 - Can obtain the performance of an **engineer**, i.e. the average score on their closed tickets in a requested time-span.
 - Can delete tickets.
 
-##Domain Model:
+Domain Model:
 ![image](https://github.com/user-attachments/assets/7491899d-41bf-4a49-9151-daefb8772695)
 
 
