@@ -13,8 +13,9 @@ public class User
 
     private static final int MIN_NAME_SIZE =3;
     private static final int MAX_NAME_SIZE =20;
+    private static final int MIN_PASS_SIZE =6;
     private static final String NAME_REGEX = "^[a-zA-Z0-9]+$"; //only alphanumeric
-    private static final String EMAIL_REGEX = "^[a-zA-Z0-9._]+@[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}$"; //example9@email.sth
+    private static final String EMAIL_REGEX = "^[a-zA-Z0-9._]+@[a-zA-Z]+\\.[a-zA-Z]{2,}$"; //example9@email.sth
 
 
     /**
@@ -22,6 +23,24 @@ public class User
      */
     public User() {
     }
+
+    /**
+     * Constructor with more arguments
+     */
+    public User(String firstName, String lastName, String email, String userName, String password){
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.userName=userName;
+        this.password = password;
+    }
+
+    /**
+     * ======IMPORTANT NOTE======
+     * At a later time, the checks for valid parameters can be performed directly by
+     * the service that will be receiving the input of the person using the software.
+     * For now, we keep them inside the setters to test some valid and invalid cases.
+     */
 
     //Getters and Setters
     public String getFirstName() {
@@ -72,6 +91,10 @@ public class User
         if(email == null)
         {
             throw new IllegalArgumentException("Email cannot be null");
+        }
+        if(!email.matches(EMAIL_REGEX))
+        {
+            throw new IllegalArgumentException("Email must be in the format: s0meWords@mailType.sth");
         }
         this.email = email;
     }
