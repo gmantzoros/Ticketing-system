@@ -41,7 +41,8 @@ The Admin:
 - Can delete tickets.
 
 Domain Model:
-![image](https://github.com/user-attachments/assets/7491899d-41bf-4a49-9151-daefb8772695)
+![image](https://github.com/user-attachments/assets/a47a98fe-ef66-495f-8141-7003ef02f84e)
+
 
 
 
