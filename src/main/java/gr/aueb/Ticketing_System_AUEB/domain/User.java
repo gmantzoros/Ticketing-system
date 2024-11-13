@@ -5,11 +5,11 @@ import java.util.regex.Pattern;
 //Will become abstract when it is time to create customer and engineer classes
 public class User
 {
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String userName;
-    private String password;
+    protected String firstName;
+    protected String lastName;
+    protected String email;
+    protected String userName;
+    protected String password;
 
     private static final int MIN_NAME_SIZE =3;
     private static final int MAX_NAME_SIZE =20;
