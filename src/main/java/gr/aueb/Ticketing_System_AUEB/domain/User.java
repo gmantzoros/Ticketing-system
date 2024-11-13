@@ -1,17 +1,98 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
+import java.util.regex.Pattern;
+
+//Will become abstract when it is time to create customer and engineer classes
 public class User
 {
     private String firstName;
+    private String lastName;
+    private String email;
+    private String userName;
+    private String password;
 
+    private static final int MIN_NAME_SIZE =3;
+    private static final int MAX_NAME_SIZE =20;
+    private static final String NAME_REGEX = "^[a-zA-Z0-9]+$"; //only alphanumeric
+    private static final String EMAIL_REGEX = "^[a-zA-Z0-9._]+@[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}$"; //example9@email.sth
+
+
+    /**
+     * Default constructor
+     */
     public User() {
     }
 
+    //Getters and Setters
     public String getFirstName() {
         return firstName;
     }
 
-    public void setFirstName(String firstName) {
+    protected void setFirstName(String firstName) {
+        if(firstName == null)
+        {
+            throw new IllegalArgumentException("First name cannot be null");
+        }
+        if(firstName.length() < MIN_NAME_SIZE || firstName.length() > MAX_NAME_SIZE)
+        {
+            throw new IllegalArgumentException(String.format("First name cannot be between %s and %s characters", MIN_NAME_SIZE, MAX_NAME_SIZE));
+        }
+        if(! firstName.matches(NAME_REGEX))
+        {
+            throw new IllegalArgumentException("First name should include only alphanumeric characters");
+        }
         this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    protected void setLastName(String lastName) {
+        if(lastName == null)
+        {
+            throw new IllegalArgumentException("Last name cannot be null");
+        }
+        if(lastName.length() < MIN_NAME_SIZE || lastName.length() > MAX_NAME_SIZE)
+        {
+            throw new IllegalArgumentException(String.format("Last name cannot be between %s and %s characters", MIN_NAME_SIZE, MAX_NAME_SIZE));
+        }
+        if(! lastName.matches(NAME_REGEX))
+        {
+            throw new IllegalArgumentException("Last name should include only alphanumeric characters");
+        }
+        this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    protected void setEmail(String email) {
+        if(email == null)
+        {
+            throw new IllegalArgumentException("Email cannot be null");
+        }
+        this.email = email;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    protected void setUserName(String userName) {
+        if(userName == null)
+        {
+            throw new IllegalArgumentException("Username cannot be null");
+        }
+        this.userName = userName;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    protected void setPassword(String password) {
+        this.password = password;
     }
 }
