@@ -5,7 +5,7 @@ In this software, **tickets** for a specific **software system** are created by 
 may only concern one software system. Each engineer is assigned a software system to be responsible for, by the admin. The tickets include 
 information on the problem, the dates of creation and closing and can be evaluated by the customer, post-closure. When a ticket 
 is created, it is assigned automatically to the most suitable engineer, the one with the least workload,  i.e. who has the least open tickets at 
-the time, or, in case of a tie, the one who has resolved the fewest tickets that day. The customer and the engineer can discuss on the open ticket. The ticket is closed by the engineer once the issue is resolved.  
+the time, or, in case of a tie, the one who has resolved the fewest tickets that day. The enginner is responsible for creating **tasks** that align with the objectives of the ticket. Each **task** must be fully completed and verified before the ticket can be marked as closed. The customer and the engineer can discuss on the open ticket. The ticket is closed by the engineer once the issue is resolved.  
 Other than registering, the human entities must first login to their account, before carrying out any of their other actions.
 The key actions of the human entities in the software, namely Customer, Engineer and Admin, are described below:
 
@@ -27,6 +27,8 @@ An Engineer:
 - Can edit any of their personal info, by providing a new value.
 - Can delete their own account permanently.
 - Is responsible for **tickets** of one type of **system**. Can work on multiple tickets simultaneously.
+- Has to create suitable **tasks** for every ticket that lead to its completion.
+- Can mark a **task** as completed.
 - Can see a list of their currently open **tickets**.
 - Can comment on any of their currently open **tickets**.  
 - Can close a **ticket**, after the issue has been resolved.
