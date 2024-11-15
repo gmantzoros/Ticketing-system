@@ -1,5 +1,10 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("CUSTOMER")
 public class Customer extends User {
     /**
      * Default constructor of Customer

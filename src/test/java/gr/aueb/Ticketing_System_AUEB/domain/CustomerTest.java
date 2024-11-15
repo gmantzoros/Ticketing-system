@@ -14,9 +14,19 @@ public class CustomerTest
     @BeforeEach
     public void canMakeCustomer()
     {
+        //In c1 the 'id' field will get the default initialization, namely 0
         c1= new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
     }
 
+
+    @Test
+    public void canGetCustomerId(){
+        //Act
+        int id = c1.getId();
+
+        //Assert
+        Assertions.assertEquals(0,id);
+    }
 
     @Test
     public void canGetCustomerValues()
