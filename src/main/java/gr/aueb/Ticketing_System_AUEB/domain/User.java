@@ -1,8 +1,11 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
+import jakarta.persistence.Entity;
+
 import java.util.regex.Pattern;
 
 //Will become abstract when it is time to create customer and engineer classes
+@Entity
 public class User
 {
     protected String firstName;

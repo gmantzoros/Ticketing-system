@@ -6,17 +6,15 @@
   <groupId>gr.aueb</groupId>
   <artifactId>Ticketing_System_AUEB</artifactId>
   <version>0.0.1-SNAPSHOT</version>
-
   <name>Ticketing_System_AUEB</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.example.com</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.release>17</maven.compiler.release><!--Compilation compatible with in Java release 17 -->
   </properties>
 
   <dependencyManagement>
+    <!-- junit-bom includes junit-jupiter-api, junit-jupiter-engine, junit-jupiter-params & many more v 5.11.0 -->
     <dependencies>
       <dependency>
         <groupId>org.junit</groupId>
@@ -29,17 +27,39 @@
   </dependencyManagement>
 
   <dependencies>
+
+    <!-- Hibernate -->
+    <dependency>
+      <groupId>org.hibernate</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>6.3.1.Final</version>
+    </dependency>
+
+    <!-- Η2 -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>2.2.224</version>
+    </dependency>
+
+    <!-- Unit testing -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
+      <!--no version, declared in junit-bom-->
       <scope>test</scope>
     </dependency>
-    <!-- Optionally: parameterized tests support -->
+
+    <!-- Parameterized tests support -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-params</artifactId>
+      <!--no version, declared in junit-bom-->
       <scope>test</scope>
     </dependency>
+
+    <!--Will need a mocking lib later-->
+
   </dependencies>
 
   <build>
