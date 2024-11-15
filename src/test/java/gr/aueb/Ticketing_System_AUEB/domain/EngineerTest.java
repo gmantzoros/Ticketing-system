@@ -8,11 +8,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 public class EngineerTest {
 	
+	private SoftwareSystem system1;
 	private Engineer engineer;
+	
 	
 	@BeforeEach
     void setUp() {
-        engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "12345");
+		system1 = new SoftwareSystem("Ubuntu");
+        engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "12345", system1);
     }
 	
 	@Test
@@ -23,6 +26,7 @@ public class EngineerTest {
         assertEquals("giannis@example.com", engineer.getEmail());
         assertEquals("john", engineer.getUserName());
         assertEquals("12345", engineer.getPassword());
+        assertEquals("Ubuntu", engineer.getSystem().getSystemName());
     }
 	
 	@Test
@@ -34,16 +38,22 @@ public class EngineerTest {
         assertEquals("default@example.com", defaultEngineer.getEmail());
         assertEquals("default", defaultEngineer.getUserName());
         assertEquals("defaultPassword", defaultEngineer.getPassword());
+        assertEquals(null, defaultEngineer.getSystem());
 	}
 	
 	@Test
 	void editEngineerInfo() {
 		
+			//Create new system to update assigned  system for engineer
+			SoftwareSystem system2 = new SoftwareSystem();
+			system2.setSystemName("Windows Vista");
+			
 			engineer.setFirstName("newFirstName");
 	        engineer.setLastName("newLastName");
 	        engineer.setEmail("New@mail.com");
 	        engineer.setUserName("NewEngineer");
 	        engineer.setPassword("NewPassword");
+	        engineer.setSystem(system2);
 
 	       
 	        String firstName = engineer.getFirstName();
@@ -51,6 +61,7 @@ public class EngineerTest {
 	        String email     = engineer.getEmail();
 	        String userName  = engineer.getUserName();
 	        String password  = engineer.getPassword();
+	        SoftwareSystem system = engineer.getSystem();
 
 	        
 	        assertEquals("newFirstName",firstName);
@@ -58,6 +69,7 @@ public class EngineerTest {
 	        assertEquals("New@mail.com",email);
 	        assertEquals("NewEngineer",userName);
 	        assertEquals("NewPassword",password);
+	        assertEquals("Windows Vista", system.getSystemName());
 	    }
 	
 	

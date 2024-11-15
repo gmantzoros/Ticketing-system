@@ -28,4 +28,22 @@ public class SoftwareSystemTest {
 		 
 	 }
 	 
+	 @Test
+	 public void cannotSetNullSoftwareSystem(){
+		 String nullName = null;
+		 Assertions.assertThrows(IllegalArgumentException.class, () -> {
+	            system1.setSystemName(nullName);
+	        });
+		 
+	 }
+	 
+	 @Test
+	 public void canGetID() {
+		 
+		// Expected id without jpa creating it is null - could change test later
+		Assertions.assertEquals(null,system1.getId());
+	 }
+	 
+	 
+	 
 }
