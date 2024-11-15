@@ -1,37 +1,32 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import javax.swing.*;
+public class CustomerTest
+{
 
-//These tests will be adapted accordingly, when the User class becomes abstract and the Customer and Engineer classes are  implemented
-//
-public class UserTest {
+    private Customer c1;
 
-    // Note: Will later be replaced with making a Customer or Engineer instance
-    @Test
-    public void makeNamedUser()
+    @BeforeEach
+    public void canMakeCustomer()
     {
-        User u1 = new User();
-        u1.setFirstName("Bob");
-        Assertions.assertEquals("Bob",u1.getFirstName());
+        c1= new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
     }
 
-    @Test
-    public void canGetUserValues()
-    {
-        //Arrange
-        User u = new User("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
 
+    @Test
+    public void canGetCustomerValues()
+    {
         //Act
-        String firstName = u.getFirstName();
-        String lastName  = u.getLastName();
-        String email     = u.getEmail();
-        String userName  = u.getUserName();
-        String password  = u.getPassword();
+        String firstName = c1.getFirstName();
+        String lastName  = c1.getLastName();
+        String email     = c1.getEmail();
+        String userName  = c1.getUserName();
+        String password  = c1.getPassword();
 
         //Assert
         Assertions.assertNotNull(firstName);
@@ -48,25 +43,22 @@ public class UserTest {
     }
 
     @Test
-    public void CanEditUserFields()
+    public void CanEditCustomerFields()
     {
-        //Arrange
-        User u = new User("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
-
         //Act
         // Set the fields with new values
-        u.setFirstName("BobTheSecond");
-        u.setLastName("Brownn");
-        u.setEmail("NewBob@mail.com");
-        u.setUserName("NewBobTheUser");
-        u.setPassword("BobNewPassword");
+        c1.setFirstName("BobTheSecond");
+        c1.setLastName("Brownn");
+        c1.setEmail("NewBob@mail.com");
+        c1.setUserName("NewBobTheUser");
+        c1.setPassword("BobNewPassword");
 
         //Get the new fields
-        String firstName = u.getFirstName();
-        String lastName  = u.getLastName();
-        String email     = u.getEmail();
-        String userName  = u.getUserName();
-        String password  = u.getPassword();
+        String firstName = c1.getFirstName();
+        String lastName  = c1.getLastName();
+        String email     = c1.getEmail();
+        String userName  = c1.getUserName();
+        String password  = c1.getPassword();
 
         //Assert
         Assertions.assertEquals("BobTheSecond",firstName);
@@ -79,14 +71,11 @@ public class UserTest {
     @Test
     public void canEditMultipleTimes()
     {
-        //Arrange
-        User u = new User("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
-
         //Act
-        u.setFirstName("BobTheSecond");
-        u.setFirstName("BobTheThird");
+        c1.setFirstName("BobTheSecond");
+        c1.setFirstName("BobTheThird");
 
-        String firstName = u.getFirstName();
+        String firstName = c1.getFirstName();
 
         //Assert
         Assertions.assertEquals("BobTheThird",firstName);
@@ -96,43 +85,39 @@ public class UserTest {
     @Test
     public void cannotSetNullValues()
     {
-        User u1 = new User();
-
         //Act & assert
         //setting null first name
         IllegalArgumentException exception_fn =Assertions.assertThrows(IllegalArgumentException.class,()->{
-            u1.setFirstName(null);
+            c1.setFirstName(null);
         });
         Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
 
         //setting null last name
         IllegalArgumentException exception_ln =Assertions.assertThrows(IllegalArgumentException.class,()->{
-            u1.setLastName(null);
+            c1.setLastName(null);
         });
 
         //setting null email
         IllegalArgumentException exception_em =Assertions.assertThrows(IllegalArgumentException.class,()->{
-            u1.setEmail(null);
+            c1.setEmail(null);
         });
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "","I","3g","aBitTooLongOfaNameHere"
-                            ,"Invalid&","Invalid.","Invalid_"
+            ,"Invalid&","Invalid.","Invalid_"
     })
     public void cannotSetShortOrLongNames(String name)
     {
-        //Arrange
-        User u1 = new User();
 
         //Act & Assert
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            u1.setFirstName(name);
+            c1.setFirstName(name);
         });//invalid first name
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            u1.setLastName(name);
+            c1.setLastName(name);
         });//invalid last name
     }
 
@@ -142,12 +127,9 @@ public class UserTest {
             ,"bo$b@mail.com","bob@mai#l.#com", "bob@mai_l.com"
     })
     public void cannotAcceptInvalidEmailFormats(String mail){
-        //Arrange
-        User u1 = new User();
-
         //Act & Assert
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            u1.setEmail(mail);
+            c1.setEmail(mail);
         });
     }
 }
