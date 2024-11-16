@@ -3,12 +3,39 @@ package gr.aueb.Ticketing_System_AUEB.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "tickets")
 public class Ticket {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO) //Auto-increment for primary key
+    private Integer id;
+
+    @ManyToOne // Many tickets are associated with one customer
+    @JoinColumn(name = "customer_id", nullable = false) // Maps the foreign key column
+    private Customer customer;
+
+    @ManyToOne // Many tickets are associated with one engineer
+    @JoinColumn(name = "engineer_id", nullable = true) // Maps the foreign key column
+    private Engineer engineer;
+
+    @ManyToOne // Many tickets can be linked to one software system
+    @JoinColumn(name = "software_system_id", nullable = false) // Maps the foreign key column "software_system_id"
+    private SoftwareSystem softwareSystem;
+
+    @Column(name = "created_time", nullable = false) // Maps the "created_time" column, not null
     private LocalDateTime createdTime;
+
+    @Column(name = "closed_time") // Maps the "closed_time" column
     private LocalDateTime closedTime;
+
+    @Column(name = "description", nullable = false) // Maps the "description" column, not null
     private String description;
+
+    @Column(name = "is_open", nullable = false) // Maps the "is_open" column, not null
     private Boolean isOpen;
+
+    @Column(name = "review_score") // Maps the "review_score" column
     private Integer reviewScore;
 
     /**
