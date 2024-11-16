@@ -1,17 +1,36 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
-import jakarta.persistence.Entity;
+import jakarta.persistence.*;
 
 import java.util.regex.Pattern;
 
 //Will become abstract when it is time to create customer and engineer classes
 @Entity
-public class User
+@Table(name="USERS")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(
+        name = "type",
+        discriminatorType = DiscriminatorType.STRING
+)
+public abstract class User
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    protected int id;
+
+    @Column(name="first_name",length = 20, nullable = false)
     protected String firstName;
+
+    @Column(name="last_name",length = 20, nullable = false)
     protected String lastName;
+
+    @Column(name="email",length = 50, nullable = false)
     protected String email;
+
+    @Column(name="user_name",length = 20, nullable = false)
     protected String userName;
+
+    @Column(name="password",length = 30, nullable = false)
     protected String password;
 
     private static final int MIN_NAME_SIZE =3;
@@ -24,13 +43,13 @@ public class User
     /**
      * Default constructor
      */
-    public User() {
+    protected User() {
     }
 
     /**
      * Constructor with more arguments
      */
-    public User(String firstName, String lastName, String email, String userName, String password){
+    protected User(String firstName, String lastName, String email, String userName, String password){
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -46,6 +65,11 @@ public class User
      */
 
     //Getters and Setters
+    public int getId()
+    {
+        return id;
+    }
+
     public String getFirstName() {
         return firstName;
     }

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import java.time.Duration;
 
 public class EngineerTest {
 	
@@ -12,10 +13,12 @@ public class EngineerTest {
 	private Engineer engineer;
 	
 	
+	
 	@BeforeEach
     void setUp() {
+		
 		system1 = new SoftwareSystem("Ubuntu");
-        engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "12345", system1);
+        engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "12345", system1, 5.4f, Duration.ofMinutes(45), 75);
     }
 	
 	@Test
@@ -27,6 +30,10 @@ public class EngineerTest {
         assertEquals("john", engineer.getUserName());
         assertEquals("12345", engineer.getPassword());
         assertEquals("Ubuntu", engineer.getSystem().getSystemName());
+        assertEquals(5.4f, engineer.getPerformance().getRating());
+        assertEquals(Duration.ofMinutes(45), engineer.getPerformance().getAverageTime());
+        assertEquals(75, engineer.getPerformance().getSolvedTickets());
+        
     }
 	
 	@Test
@@ -39,6 +46,7 @@ public class EngineerTest {
         assertEquals("default", defaultEngineer.getUserName());
         assertEquals("defaultPassword", defaultEngineer.getPassword());
         assertEquals(null, defaultEngineer.getSystem());
+        assertEquals(null, defaultEngineer.getPerformance());
 	}
 	
 	@Test
@@ -48,12 +56,20 @@ public class EngineerTest {
 			SoftwareSystem system2 = new SoftwareSystem();
 			system2.setSystemName("Windows Vista");
 			
+			//Create new performance to update engineer performance
+			Performance p2 = new Performance();
+			p2.setRating(7.1f);
+			p2.setAverageTime(Duration.ofMinutes(50));
+			p2.setSolvedTickets(90);
+			
 			engineer.setFirstName("newFirstName");
 	        engineer.setLastName("newLastName");
 	        engineer.setEmail("New@mail.com");
 	        engineer.setUserName("NewEngineer");
 	        engineer.setPassword("NewPassword");
 	        engineer.setSystem(system2);
+	        engineer.setPerformance(p2);
+	        
 
 	       
 	        String firstName = engineer.getFirstName();
@@ -62,6 +78,7 @@ public class EngineerTest {
 	        String userName  = engineer.getUserName();
 	        String password  = engineer.getPassword();
 	        SoftwareSystem system = engineer.getSystem();
+	        Performance performance = engineer.getPerformance();
 
 	        
 	        assertEquals("newFirstName",firstName);
@@ -70,6 +87,7 @@ public class EngineerTest {
 	        assertEquals("NewEngineer",userName);
 	        assertEquals("NewPassword",password);
 	        assertEquals("Windows Vista", system.getSystemName());
+	        assertEquals(p2, performance);
 	    }
 	
 	

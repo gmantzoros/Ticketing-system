@@ -3,6 +3,9 @@ target/*
 .settings
 .project
 
+#Ignore db files
+test.mv.db
+
 # Ignore IDE config folders
 .vs
 .idea
