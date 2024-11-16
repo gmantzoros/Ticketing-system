@@ -5,10 +5,18 @@ public class Task {
     private String description;
     private Boolean isCompleted;
 
+    /**
+     * Default constructor of Task
+     */
     public Task(){
 
     }
 
+    /**
+     * Helper constructor of Task
+     * @param description Task's Description
+     * @param isCompleted Checks if the task is completed
+     */
     public Task(String description, Boolean isCompleted) {
         setDescription(description); // Use setter to enforce description validation
         this.isCompleted = isCompleted;
