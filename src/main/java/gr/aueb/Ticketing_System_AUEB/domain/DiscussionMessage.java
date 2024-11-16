@@ -1,9 +1,24 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
 import java.time.LocalDateTime;
+import jakarta.persistence.*;
 
-public class DiscussionMessage
-{
+@Entity
+@Table(name = "discussion_messages")
+public class DiscussionMessage {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO) //Auto-increment for primary key
+    private Integer id;
+
+    @ManyToOne //Many Discussion Messages are associated with One ticket
+    @JoinColumn(name = "ticket_id") //Foreign key column
+    private Ticket ticket;
+
+    @OneToOne //One Discussion Message is associated with One User
+    @JoinColumn(name = "user_id")  // This is the foreign key in the DiscussionMessage table
+    private User user;  // This can refer to a Customer or Engineer (since User is abstract) (Jpa now allows it to be either Customer or Engineer)
+
     private String content;
     private LocalDateTime sentTime;
 
