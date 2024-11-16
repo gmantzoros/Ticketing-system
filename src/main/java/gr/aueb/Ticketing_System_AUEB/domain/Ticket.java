@@ -2,6 +2,8 @@ package gr.aueb.Ticketing_System_AUEB.domain;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "tickets")
@@ -22,6 +24,12 @@ public class Ticket {
     @ManyToOne // Many tickets can be linked to one software system
     @JoinColumn(name = "software_system_id", nullable = false) // Maps the foreign key column "software_system_id"
     private SoftwareSystem softwareSystem;
+
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true) //One Ticket can have many Tasks
+    //The mappedBy attribute specifies that the tasks field is mapped by the ticket field in the Task class.
+    //cascade = CascadeType.ALL ensures that tasks are persisted, updated, or deleted along with the ticket.
+    //orphanRemoval = true ensures that removing a task from the Ticket's set will also delete it from the database.
+    private Set<Task> tasks = new HashSet<>();
 
     @Column(name = "created_time", nullable = false) // Maps the "created_time" column, not null
     private LocalDateTime createdTime;
