@@ -1,4 +1,4 @@
-package gr.aueb.Ticketing_System_AUEB.util;
+package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
