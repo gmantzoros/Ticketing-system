@@ -5,6 +5,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 public class JpaUtilTests
 {
     @Test
@@ -19,5 +21,11 @@ public class JpaUtilTests
         tx.begin();
         tx.commit();
         em.close();
+    }
+
+    @Test
+    public void testGetCurrentEntityManager(){
+        EntityManager em = JpaUtil.getCurrentEntityManager();
+        assertNotNull(em);
     }
 }
