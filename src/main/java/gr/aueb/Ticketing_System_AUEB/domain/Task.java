@@ -64,6 +64,30 @@ public class Task {
         isCompleted = completed;
     }
 
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public Ticket getTicket() {
+        return ticket;
+    }
+
+    public void setTicket(Ticket ticket) {
+        this.ticket = ticket;
+    }
+
+    public Set<Task> getPreviousTasks() {
+        return previousTasks;
+    }
+
+    public void setPreviousTasks(Set<Task> previousTasks) {
+        this.previousTasks = previousTasks;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Task task)) return false;

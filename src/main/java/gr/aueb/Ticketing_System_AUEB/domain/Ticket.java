@@ -125,4 +125,45 @@ public class Ticket {
         }
         this.reviewScore = reviewScore;
     }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public Engineer getEngineer() {
+        return engineer;
+    }
+
+    public void setEngineer(Engineer engineer) {
+        this.engineer = engineer;
+    }
+
+    public SoftwareSystem getSoftwareSystem() {
+        return softwareSystem;
+    }
+
+    public void setSoftwareSystem(SoftwareSystem softwareSystem) {
+        this.softwareSystem = softwareSystem;
+    }
+
+    public Set<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(Set<Task> tasks) {
+        this.tasks = tasks;
+    }
+
 }
