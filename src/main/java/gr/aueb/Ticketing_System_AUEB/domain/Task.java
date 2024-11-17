@@ -3,6 +3,7 @@ package gr.aueb.Ticketing_System_AUEB.domain;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -64,14 +65,13 @@ public class Task {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        // Ensure no two Task objects are considered equal unless they are the same reference
-        return this == obj;
+    public boolean equals(Object o) {
+        if (!(o instanceof Task task)) return false;
+        return Objects.equals(id, task.id);
     }
 
     @Override
     public int hashCode() {
-        // Ensure a unique hash code for each instance
-        return System.identityHashCode(this); // Uses memory address as hash code
+        return Objects.hashCode(id);
     }
 }
