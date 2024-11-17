@@ -7,8 +7,8 @@ import java.time.Duration;
 @DiscriminatorValue("ENGINEER")
 public class Engineer extends User {
 
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "software_system_id", nullable = false)
+	@ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "software_system_id", nullable = true)
 	private SoftwareSystem assignedSystem;
 	
 	@Embedded

@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 //Will become abstract when it is time to create customer and engineer classes
 @Entity
-@Table(name="USERS")
+@Table(name="users")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(
         name = "type",
@@ -47,14 +47,14 @@ public abstract class User
     }
 
     /**
-     * Constructor with more arguments
+     * Constructor with more arguments. Uses setters
      */
     protected User(String firstName, String lastName, String email, String userName, String password){
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.userName=userName;
-        this.password = password;
+        setFirstName(firstName);
+        setLastName(lastName);
+        setEmail(email);
+        setUserName(userName);
+        setPassword(password);
     }
 
     /**
