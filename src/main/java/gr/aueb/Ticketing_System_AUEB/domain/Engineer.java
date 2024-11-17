@@ -14,6 +14,9 @@ public class Engineer extends User {
 	@Embedded
 	private Performance performance;
 	
+	/**
+     * Default constructor of Engineer
+     */
     public Engineer() {
     	
     	// default values
@@ -25,7 +28,19 @@ public class Engineer extends User {
         this.assignedSystem = null;
         this.performance = null;
     }
-
+    
+    /**
+     * Helper constructor of Engineer
+     * @param firstName The first name of the engineer
+     * @param lastName The last name of the engineer
+     * @param email The number of tickets solved
+     * @param userName The number of tickets solved
+     * @param password The number of tickets solved
+     * @param assignedSystem The number of tickets solved
+     * @param rating The number of tickets solved
+     * @param averageTime The number of tickets solved
+     * @param solvedTickets The number of tickets solved
+     */
     public Engineer(String firstName, String lastName, String email, String userName, String password, SoftwareSystem assignedSystem, float rating, Duration averageTime, int solvedTickets ) {
         super(firstName, lastName, email, userName, password);
         this.assignedSystem = assignedSystem;

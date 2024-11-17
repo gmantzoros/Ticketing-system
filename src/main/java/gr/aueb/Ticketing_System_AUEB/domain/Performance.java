@@ -8,18 +8,27 @@ import java.util.Objects;
 @Embeddable
 public class Performance {
 	
-	@Column(name = "rating", length = 10, nullable = false)
+	@Column(name = "rating", length = 10, nullable = true)
 	private float rating;
 	
-	@Column(name = "average_time", length = 10, nullable = false)
+	@Column(name = "average_time", length = 10, nullable = true)
     private Duration averageTime; 
     
-	@Column(name = "solved_tickets", length = 30, nullable = false)
+	@Column(name = "solved_tickets", length = 30, nullable = true)
     private int solvedTickets;
     
+	/**
+     * Default constructor of Performance
+     */
     public Performance() {
     }
     
+    /**
+     * Helper constructor of Performance
+     * @param rating The rating of the engineer
+     * @param averageTime The average time it took for each Ticket to be solved
+     * @param solvedTickets The number of tickets solved
+     */
     public Performance(float rating, Duration averageTime, int solvedTickets) {
         this.rating = rating;
         this.averageTime = averageTime;
