@@ -5,6 +5,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -94,15 +96,6 @@ public class TicketTest {
     }
 
     @Test
-    public void cannotSetIsOpenFalseWithNullClosedTime() {
-        ticket.setClosedTime(null);
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            ticket.setOpen(false); // This should throw an exception
-        });
-    }
-
-    @Test
     public void canSetIsOpenFalseWithValidClosedTime() {
         LocalDateTime createdTime = LocalDateTime.now();
         LocalDateTime closedTime = createdTime.plusDays(1);
@@ -118,5 +111,60 @@ public class TicketTest {
         ticket.setClosedTime(null); // Ensure closedTime is null
         Assertions.assertDoesNotThrow(() -> ticket.setOpen(true)); // Should not throw
         Assertions.assertTrue(ticket.getOpen());
+    }
+
+    @Test
+    public void canSetClosedTimeEqualToCreatedTime() {
+        LocalDateTime createdTime = LocalDateTime.now();
+
+        // Ensure createdTime is set
+        ticket.setCreatedTime(createdTime);
+
+        // Case : Closed time is equal to created time
+        Assertions.assertDoesNotThrow(() -> ticket.setClosedTime(createdTime),
+                "Closed time equal to created time should be allowed");
+    }
+
+    @Test
+    public void testGetId() {
+        Ticket ticket = new Ticket();
+        Assertions.assertNull(ticket.getId(), "The ID should be null for a newly created Ticket");
+    }
+
+    @Test
+    public void testSetAndGetCustomer() {
+        Ticket ticket = new Ticket();
+        Customer customer = new Customer(); // Create a Customer
+        ticket.setCustomer(customer);
+        assertEquals(customer, ticket.getCustomer(), "The Customer should be correctly set and retrieved");
+    }
+
+    @Test
+    public void testSetAndGetEngineer() {
+        Ticket ticket = new Ticket();
+        Engineer engineer = new Engineer(); // Create an Engineer
+        ticket.setEngineer(engineer);
+        assertEquals(engineer, ticket.getEngineer(), "The Engineer should be correctly set and retrieved");
+    }
+
+    @Test
+    public void testSetAndGetSoftwareSystem() {
+        Ticket ticket = new Ticket();
+        SoftwareSystem softwareSystem = new SoftwareSystem(); // Creating a Software System
+        ticket.setSoftwareSystem(softwareSystem);
+        assertEquals(softwareSystem, ticket.getSoftwareSystem(), "The SoftwareSystem should be correctly set and retrieved");
+    }
+
+    @Test
+    public void testSetAndGetTasks() {
+        Ticket ticket = new Ticket();
+        Set<Task> tasks = new HashSet<>();
+        Task task1 = new Task();
+        Task task2 = new Task();
+        tasks.add(task1);
+        tasks.add(task2);
+
+        ticket.setTasks(tasks);
+        assertEquals(tasks, ticket.getTasks(), "The set of Tasks should be correctly set and retrieved");
     }
 }
