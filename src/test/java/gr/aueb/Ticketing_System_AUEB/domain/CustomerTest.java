@@ -12,12 +12,11 @@ public class CustomerTest
     private Customer c1;
 
     @BeforeEach
-    public void canMakeCustomer()
+    public void makeCustomer()
     {
         //In c1 the 'id' field will get the default initialization, namely 0
         c1= new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
     }
-
 
     @Test
     public void canGetCustomerId(){
@@ -111,6 +110,17 @@ public class CustomerTest
         IllegalArgumentException exception_em =Assertions.assertThrows(IllegalArgumentException.class,()->{
             c1.setEmail(null);
         });
+    }
+
+
+    @Test
+    public void cannotConstructObjectWithInvalidValues()
+    {
+        //Act-Assert
+        IllegalArgumentException exception_fn =Assertions.assertThrows(IllegalArgumentException.class,()->{
+            Customer c2 = new Customer(null,"Brown","Bob@mail.com","BobTheUser","BobPassword");
+        });
+        Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
     }
 
     @ParameterizedTest
