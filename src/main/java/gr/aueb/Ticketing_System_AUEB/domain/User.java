@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 //Will become abstract when it is time to create customer and engineer classes
 @Entity
-@Table(name="USERS")
+@Table(name="users")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(
         name = "type",
