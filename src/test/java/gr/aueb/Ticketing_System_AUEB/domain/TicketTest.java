@@ -90,8 +90,18 @@ public class TicketTest {
     }
 
     @Test
+    public void canSetClosedTimeAfterCreatedTime(){
+        LocalDateTime createdTime = LocalDateTime.now();
+        LocalDateTime validClosedTime = createdTime.plusDays(1);
+
+        ticket.setCreatedTime(createdTime); // Ensure createdTime is set first
+
+        Assertions.assertDoesNotThrow(() -> ticket.setClosedTime(validClosedTime)); // Should not throw
+    }
+
+    @Test
     public void canAllowNullClosedTime() {
-        ticket.setClosedTime(null); // Should not throw an exception
+        Assertions.assertDoesNotThrow(() -> ticket.setClosedTime(null)); // Should not throw
         Assertions.assertNull(ticket.getClosedTime());
     }
 
@@ -123,6 +133,11 @@ public class TicketTest {
         // Case : Closed time is equal to created time
         Assertions.assertDoesNotThrow(() -> ticket.setClosedTime(createdTime),
                 "Closed time equal to created time should be allowed");
+    }
+
+    @Test
+    public void cannotCloseTicketWithoutClosedTime(){
+        Assertions.assertThrows(IllegalArgumentException.class, () -> ticket.setOpen(false)); //If ticket has null ClosedTime the ticket cant be closed
     }
 
     @Test
