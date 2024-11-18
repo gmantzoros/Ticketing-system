@@ -75,7 +75,7 @@ public abstract class User
         return firstName;
     }
 
-    protected void setFirstName(String firstName) {
+    public void setFirstName(String firstName) {
         if(firstName == null)
         {
             throw new IllegalArgumentException("First name cannot be null");
@@ -95,7 +95,7 @@ public abstract class User
         return lastName;
     }
 
-    protected void setLastName(String lastName) {
+    public void setLastName(String lastName) {
         if(lastName == null)
         {
             throw new IllegalArgumentException("Last name cannot be null");
@@ -115,7 +115,7 @@ public abstract class User
         return email;
     }
 
-    protected void setEmail(String email) {
+    public void setEmail(String email) {
         if(email == null)
         {
             throw new IllegalArgumentException("Email cannot be null");
@@ -131,7 +131,7 @@ public abstract class User
         return userName;
     }
 
-    protected void setUserName(String userName) {
+    public void setUserName(String userName) {
         if(userName == null)
         {
             throw new IllegalArgumentException("Username cannot be null");
@@ -143,7 +143,7 @@ public abstract class User
         return password;
     }
 
-    protected void setPassword(String password) {
+    public void setPassword(String password) {
         if(password==null)
         {
             throw new IllegalArgumentException("Password cannot be null");
