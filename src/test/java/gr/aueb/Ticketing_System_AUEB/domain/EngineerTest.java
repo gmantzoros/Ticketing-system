@@ -18,7 +18,7 @@ public class EngineerTest {
     void setUp() {
 		
 		system1 = new SoftwareSystem("Ubuntu");
-        engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+        engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
     }
 	
 	@Test
@@ -28,7 +28,7 @@ public class EngineerTest {
         assertEquals("papadopoulos", engineer.getLastName());
         assertEquals("giannis@example.com", engineer.getEmail());
         assertEquals("john", engineer.getUserName());
-        assertEquals("12345", engineer.getPassword());
+        assertEquals("valid12345", engineer.getPassword());
         assertEquals("Ubuntu", engineer.getSystem().getSystemName());
         assertEquals(5.4f, engineer.getPerformance().getRating());
         assertEquals(Duration.ofMinutes(45), engineer.getPerformance().getAverageTime());
@@ -99,6 +99,7 @@ public class EngineerTest {
     public void cannotAcceptInvalidEmailFormats(String mail){
         
         Engineer e1 = new Engineer();
+		e1.setPassword("aValidPassword");
 
         assertThrows(IllegalArgumentException.class, () -> {
             e1.setEmail(mail);

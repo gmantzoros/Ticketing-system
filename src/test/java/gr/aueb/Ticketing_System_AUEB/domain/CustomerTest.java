@@ -95,21 +95,35 @@ public class CustomerTest
     public void cannotSetNullValues()
     {
         //Act & assert
-        //setting null first name
+        //attempting to set null first name
         IllegalArgumentException exception_fn =Assertions.assertThrows(IllegalArgumentException.class,()->{
             c1.setFirstName(null);
         });
         Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
 
-        //setting null last name
+        //attempting to set null last name
         IllegalArgumentException exception_ln =Assertions.assertThrows(IllegalArgumentException.class,()->{
             c1.setLastName(null);
         });
+        Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
 
-        //setting null email
+        //attempting to set null email
         IllegalArgumentException exception_em =Assertions.assertThrows(IllegalArgumentException.class,()->{
             c1.setEmail(null);
         });
+        Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
+
+        //attempting to set null username
+        IllegalArgumentException exception_un =Assertions.assertThrows(IllegalArgumentException.class,()->{
+            c1.setUserName(null);
+        });
+        Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
+
+        //attempting to set null password
+        IllegalArgumentException exception_pw =Assertions.assertThrows(IllegalArgumentException.class,()->{
+            c1.setPassword(null);
+        });
+        Assertions.assertEquals("First name cannot be null", exception_fn.getMessage());
     }
 
 
@@ -152,4 +166,16 @@ public class CustomerTest
             c1.setEmail(mail);
         });
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "","short","toolooooooooooooooooooooooooong"})
+    public void cannotAcceptTooShortOrLongPasswords(String testPassword)
+    {
+        //Act & Assert
+        var exception_pw = Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            c1.setPassword(testPassword);
+        });
+        Assertions.assertEquals("Password must have between 8 and 30 characters", exception_pw.getMessage());
+    }
+
 }

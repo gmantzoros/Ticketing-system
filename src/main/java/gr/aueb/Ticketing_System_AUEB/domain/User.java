@@ -35,9 +35,10 @@ public abstract class User
 
     private static final int MIN_NAME_SIZE =3;
     private static final int MAX_NAME_SIZE =20;
-    private static final int MIN_PASS_SIZE =6;
+    private static final int MIN_PASS_SIZE =8;
+    private static final int MAX_PASS_SIZE =30;
     private static final String NAME_REGEX = "^[a-zA-Z0-9]+$"; //only alphanumeric
-    private static final String EMAIL_REGEX = "^[a-zA-Z0-9._]+@[a-zA-Z]+\\.[a-zA-Z]{2,}$"; //example9@email.sth
+    private static final String EMAIL_REGEX = "^[a-zA-Z0-9._]+@[a-zA-Z]+\\.[a-zA-Z]{2,}$";
 
 
     /**
@@ -143,6 +144,14 @@ public abstract class User
     }
 
     protected void setPassword(String password) {
+        if(password==null)
+        {
+            throw new IllegalArgumentException("Password cannot be null");
+        }
+        if(password.length() < MIN_PASS_SIZE || password.length() > MAX_PASS_SIZE )
+        {
+            throw new IllegalArgumentException("Password must have between 8 and 30 characters");
+        }
         this.password = password;
     }
 }
