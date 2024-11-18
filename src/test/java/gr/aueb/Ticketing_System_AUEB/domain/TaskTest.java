@@ -90,6 +90,12 @@ public class TaskTest {
             // Testing hashCode
             Assertions.assertEquals(task1.hashCode(), task2.hashCode(), "Tasks with the same ID should have the same hashCode");
 
+            //Testing not equals
+            id = 456;
+            idField.set(task2, id);
+
+            Assertions.assertNotEquals(task1, task2, "Tasks with different IDs should not be equals");
+
         } catch (NoSuchFieldException | IllegalAccessException e) {
             fail("Failed to set ID using reflection: " + e.getMessage());
         }
@@ -99,5 +105,13 @@ public class TaskTest {
     public void testEqualsWithNull() {
         Task task = new Task();
         Assertions.assertNotEquals(null, task, "Task should not be equal to null");
+    }
+
+    @Test
+    public void testEqualsWithAnotherObject(){
+        Task task = new Task();
+        Ticket ticket = new Ticket();
+
+        Assertions.assertNotEquals(task, ticket, "Task should not equal Ticket");
     }
 }
