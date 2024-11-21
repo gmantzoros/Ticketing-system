@@ -22,7 +22,7 @@ public class Ticket {
     private Engineer engineer;
 
     @ManyToOne // Many tickets can be linked to one software system
-    @JoinColumn(name = "software_system_id", nullable = false) // Maps the foreign key column "software_system_id"
+    @JoinColumn(name = "software_system_id", nullable = true) // Maps the foreign key column "software_system_id"
     private SoftwareSystem softwareSystem;
 
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true) //One Ticket can have many Tasks
