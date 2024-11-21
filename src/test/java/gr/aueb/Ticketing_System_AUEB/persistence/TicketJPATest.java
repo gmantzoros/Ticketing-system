@@ -45,6 +45,8 @@ public class TicketJPATest {
         Assertions.assertNotNull(ticket.getSoftwareSystem(), "Ticket should have a software system");
     }
 
+    //Todo create a canCreateTicket test (you need to add Customer and Software System tho)
+
     @Test
     void canFindSpecificTicket() {
         // Select a certain ticket by description

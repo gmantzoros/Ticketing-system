@@ -1,6 +1,7 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.Query;
@@ -144,8 +145,18 @@ public class CustomerJPATest
 
         //Remove first customer from dB
         Customer c = customersFromDb.get(0);
+
+        // Retrieve and delete associated tickets first
+        Query ticketQuery = em.createQuery("select t from Ticket t where t.customer = :customer");
+        ticketQuery.setParameter("customer", c);
+        List<Ticket> tickets = ticketQuery.getResultList();
+
         EntityTransaction tx = em.getTransaction();
         tx.begin();
+        //Remove tickets first
+        for (Ticket ticket : tickets) {
+            em.remove(ticket);
+        }
         em.remove(c);
         tx.commit();
 

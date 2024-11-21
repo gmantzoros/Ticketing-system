@@ -2,11 +2,14 @@ package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
+import gr.aueb.Ticketing_System_AUEB.domain.Task;
 import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 
 public class Initializer {
@@ -21,6 +24,7 @@ public class Initializer {
         EntityTransaction tx = em.getTransaction();
         tx.begin();
         //ToDo: Add deletions of tables to clean db
+        em.createNativeQuery("delete from tasks").executeUpdate(); //delete tasks table
         em.createNativeQuery("delete from tickets").executeUpdate(); //delete tickets table
         em.createNativeQuery("delete from users").executeUpdate(); //delete users table
         em.createNativeQuery("delete from softwaresystems").executeUpdate(); //delete software systems table
@@ -50,6 +54,41 @@ public class Initializer {
         ticket2.setCustomer(c2); //This is Customer2's Ticket
         ticket1.setSoftwareSystem(system2); //This ticket is associated to System2
 
+        //Task Creation
+        //Tasks for Ticket1 (system crash)
+        Task diagnosisTask = new Task("Diagnose system crash cause", false);
+        diagnosisTask.setTicket(ticket1); //This is Ticket1's Task 1
+
+        Task logsAnalysisTask = new Task("Analyze system logs", false);
+        logsAnalysisTask.setTicket(ticket1); //This is Ticket1's Task 2
+
+        Task memoryCheckTask = new Task("Check memory usage and allocation", false);
+        memoryCheckTask.setTicket(ticket1); //This is Ticket1's Task 3
+
+        // Set task dependencies for ticket1
+        //Task 1 is master Task --> Task 2 , Task3
+        Set<Task> diagnosisPreviousTasks = new HashSet<>();
+        diagnosisPreviousTasks.add(logsAnalysisTask); //Add Task 2 as previous Task
+        diagnosisPreviousTasks.add(memoryCheckTask); //Add Task 3 as previous Task
+        diagnosisTask.setPreviousTasks(diagnosisPreviousTasks); //Set previous tasks for Task 1
+
+        // Tasks for ticket2 (Login issues) (Already completed)
+        Task authCheckTask = new Task("Check authentication system", true);
+        authCheckTask.setTicket(ticket2); //This is Ticket2's Task 1
+
+        Task dbConnectionTask = new Task("Verify database connections", true);
+        dbConnectionTask.setTicket(ticket2); //This is Ticket2's Task 2
+
+        Task fixLoginTask = new Task("Fix login system bugs", true);
+        fixLoginTask.setTicket(ticket2); //This is Ticket2's Task 3
+
+        // Set task dependencies for ticket2
+        //Task 3 is master Task --> Task 1, Task2
+        Set<Task> fixLoginPreviousTasks = new HashSet<>();
+        fixLoginPreviousTasks.add(authCheckTask); //Add Task 1 as previous task
+        fixLoginPreviousTasks.add(dbConnectionTask); //Add Task 2 as previous task
+        fixLoginTask.setPreviousTasks(fixLoginPreviousTasks); //Set previous tasks for task 3
+
         //======Transaction execution======
         EntityTransaction tx = em.getTransaction();
         tx.begin();
@@ -63,6 +102,16 @@ public class Initializer {
         //Persist Tickets
         em.persist(ticket1);
         em.persist(ticket2);
+        //Persist Tasks
+        //Ticket 1 Tasks
+        em.persist(logsAnalysisTask);
+        em.persist(memoryCheckTask);
+        em.persist(diagnosisTask);
+
+        //Ticket 2 Tasks
+        em.persist(authCheckTask);
+        em.persist(dbConnectionTask);
+        em.persist(fixLoginTask);
 
         tx.commit();
         em.close();
