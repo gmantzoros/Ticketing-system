@@ -28,4 +28,10 @@ public class JpaUtilTests
         EntityManager em = JpaUtil.getCurrentEntityManager();
         assertNotNull(em);
     }
+    
+    @Test
+    public void CreateEntityManager(){
+        EntityManager em = JpaUtil.createEntityManager();
+        assertNotNull(em);
+    }
 }
