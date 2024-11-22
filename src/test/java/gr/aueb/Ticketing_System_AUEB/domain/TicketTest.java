@@ -88,6 +88,36 @@ public class TicketTest {
             ticket.setClosedTime(invalidClosedTime);
         });
     }
+    @Test
+    public void cannotSetClosedTimeIfCreatedTimeNull() {
+    	
+    	//Created time is null 
+    	Ticket ticket1 = new Ticket();
+    	
+        LocalDateTime invalidClosedTime = LocalDateTime.now();
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            ticket1.setClosedTime(invalidClosedTime);
+        });
+    }
+    
+    @Test
+    public void cannotSetClosedTimeIfAldreadySet() {
+    	
+    	LocalDateTime createdTime = LocalDateTime.now();
+    	LocalDateTime validClosedTime = createdTime.plusDays(1);
+    	LocalDateTime newInvalidClosedTime = validClosedTime.plusDays(1);
+    	// Ensure createdTime is set
+        ticket.setCreatedTime(createdTime);
+        
+        //Set Closed Time
+        ticket.setClosedTime(validClosedTime);
+        
+        //Cannot set Closed time again
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            ticket.setClosedTime(newInvalidClosedTime);
+        });
+    }
 
     @Test
     public void canSetClosedTimeAfterCreatedTime(){

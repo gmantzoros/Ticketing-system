@@ -87,8 +87,14 @@ public class Ticket {
     }
 
     public void setClosedTime(LocalDateTime closedTime) {
-        if (closedTime != null && createdTime != null && closedTime.isBefore(createdTime)) {
-            throw new IllegalArgumentException("Closed time must be after created time");
+        if (getClosedTime() != null) {
+            throw new IllegalArgumentException("Closed time has already been set");
+        }
+        if (createdTime == null) {
+            throw new IllegalArgumentException("Closed time must be set after created time");
+        }
+        if (closedTime != null && closedTime.isBefore(createdTime)) {
+            throw new IllegalArgumentException("Closed time value  must be chronologically after created time");
         }
         this.closedTime = closedTime;
     }

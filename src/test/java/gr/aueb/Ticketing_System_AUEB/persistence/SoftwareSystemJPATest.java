@@ -1,7 +1,7 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
 
-import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
