@@ -1,9 +1,6 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
-import gr.aueb.Ticketing_System_AUEB.domain.Customer;
-import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
-import gr.aueb.Ticketing_System_AUEB.domain.Task;
-import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
+import gr.aueb.Ticketing_System_AUEB.domain.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
@@ -35,6 +32,14 @@ public class Initializer {
     	eraseData();
 
         //======Object Initializations======
+        //Admin Creation
+        Admin ad1 = new Admin();
+        ad1.setFirstName("BobTheAdmin");
+        ad1.setLastName("AdminFamilyName");
+        ad1.setEmail("admin@mail.com");
+        ad1.setUserName("admin");
+        ad1.setPassword("adminPassword9578453");
+
         //Customer Creation
         //Note: Customer constructor utilizes the setters
         Customer c1 = new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobSecurePw");
