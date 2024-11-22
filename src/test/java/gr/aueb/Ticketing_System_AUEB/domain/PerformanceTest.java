@@ -42,19 +42,41 @@ public class PerformanceTest {
 	@Test
 	public void equalPerformances() {
 		
+		//Arrange
 		Performance p2 = new Performance(5.4f,Duration.ofMinutes(45),75 );
 		Performance p3 = new Performance(5.4f,Duration.ofMinutes(46),76 );
+		Performance p4 = new Performance(5.4f,Duration.ofMinutes(45),77 );
+		Performance p5 = new Performance(5.4f,Duration.ofMinutes(47),77 );
+		Performance p6 = new Performance(5.7f,Duration.ofMinutes(45),77 );
+
+		//Act - Assert
 
 		// Test for objects with identical fields
 		Assertions.assertEquals(p1, p2, "Objects with identical field values should be equal");
 		// Test for objects with different field values
 		Assertions.assertNotEquals(p1, p3, "Objects with different field values should not be equal");
+		Assertions.assertNotEquals(p1, p4, "Objects with different field values should not be equal");
+		Assertions.assertNotEquals(p1, p5, "Objects with different field values should not be equal");
+		Assertions.assertNotEquals(p1, p6, "Objects with different field values should not be equal");
 		// Test for comparison with null
 		Assertions.assertNotEquals(null, p1, "An object should not be equal to null");
 		// Test for comparison with an object of a different class
 		Ticket ticket  = new Ticket();
 		Assertions.assertNotEquals(p1, ticket, "An object should not be equal to an object of a different class");
-		
+	}
+
+	@Test
+	public void performanceCannotEqualWithNull() {
+
+		//Arrange
+		Performance p = new Performance(5.4f,Duration.ofMinutes(45),75 );
+
+		//Act
+		boolean result =  p.equals(null);
+
+		//Assert
+		Assertions.assertEquals(false,result);
+
 	}
 
 	@Test
