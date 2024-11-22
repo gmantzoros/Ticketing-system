@@ -79,28 +79,37 @@ public class EngineerJPATest {
 		Engineer engineer = query.getSingleResult();
 		Assertions.assertEquals("Nikos@mail.com",engineer.getEmail());
 	}
-	
+
 	@Test
 	public void canDeleteEngineer() {
-		
-		//Delete engineer with name Nikos already in db
+		// Begin transaction
 		em.getTransaction().begin();
-		Query deleteQuery = em.createQuery(
-	            "DELETE FROM User u WHERE TYPE(u) = Engineer and u.firstName = :firstName"
-	        );
-	    deleteQuery.setParameter("firstName", "Nikos"); 
-	    deleteQuery.executeUpdate();
-	    em.getTransaction().commit();
-	        
-	    //Confirm there is one engineer in the db left
-	    Query newQuery =  em.createQuery("SELECT u FROM User u WHERE TYPE(u) = Engineer");
-        List<Engineer> engineersInDbnew = newQuery.getResultList();
-        
-        assertEquals(1,engineersInDbnew.size());
-	        
-	      
+
+		// Set engineer_id to NULL for tickets assigned to the engineer
+		Query updateTicketsQuery = em.createQuery(
+				"UPDATE Ticket t SET t.engineer = NULL WHERE t.engineer.firstName = :firstName"
+		);
+		updateTicketsQuery.setParameter("firstName", "Nikos");
+		updateTicketsQuery.executeUpdate();
+
+		// Delete the engineer
+		Query deleteEngineerQuery = em.createQuery(
+				"DELETE FROM User u WHERE TYPE(u) = Engineer AND u.firstName = :firstName"
+		);
+		deleteEngineerQuery.setParameter("firstName", "Nikos");
+		deleteEngineerQuery.executeUpdate();
+
+		// Commit the transaction
+		em.getTransaction().commit();
+
+		// Confirm there is one engineer left in the database
+		Query newQuery = em.createQuery("SELECT u FROM User u WHERE TYPE(u) = Engineer");
+		List<Engineer> engineersInDbNew = newQuery.getResultList();
+
+		assertEquals(1, engineersInDbNew.size());
 	}
-	
+
+
 	@Test
 	public void canDeleteEngineerswithLowPerformance() {
 		

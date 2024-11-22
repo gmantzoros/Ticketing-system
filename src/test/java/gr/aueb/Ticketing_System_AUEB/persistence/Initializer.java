@@ -65,10 +65,13 @@ public class Initializer {
         Ticket ticket1 = new Ticket(LocalDateTime.now(), null, "System crash on startup", true, null); //Open Ticket
         ticket1.setCustomer(c1); //This is Customer1's Ticket
         ticket1.setSoftwareSystem(system1); //This ticket is associated to System1
+        ticket1.setEngineer(e1); //This ticket is assigned to Engineer1
 
         Ticket ticket2 = new Ticket(LocalDateTime.now().minusDays(5), LocalDateTime.now(), "Login issues after update", false, 8); //Closed Ticket
         ticket2.setCustomer(c2); //This is Customer2's Ticket
-        ticket1.setSoftwareSystem(system2); //This ticket is associated to System2
+        ticket2.setSoftwareSystem(system2); //This ticket is associated to System2
+        ticket2.setEngineer(e2); //This ticket is assigned to Engineer2
+
 
         //Task Creation
         //Tasks for Ticket1 (system crash) (tasks not completed)

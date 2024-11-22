@@ -92,7 +92,14 @@ public class SoftwareSystemJPATest {
         	);
         getquery.setParameter("systemName", "Ubuntu"); 
         SoftwareSystem system = getquery.getSingleResult();
-        
+
+        // Nullify the foreign key in the tickets referencing the SoftwareSystem
+        Query updateTicketsQuery = em.createQuery(
+                "UPDATE Ticket t SET t.softwareSystem = null WHERE t.softwareSystem = :system"
+        );
+        updateTicketsQuery.setParameter("system", system);
+        updateTicketsQuery.executeUpdate();
+
         //Update engineers
         Query query2 = em.createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem = :system");
         query2.setParameter("system", system);

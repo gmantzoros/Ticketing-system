@@ -1,6 +1,7 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import jakarta.persistence.EntityManager;
@@ -143,8 +144,36 @@ public class TicketJPATest {
         closedTickets.forEach(ticket -> {
             Assertions.assertFalse(ticket.getOpen());
             Assertions.assertNotNull(ticket.getClosedTime());
+            //todo mby add time frame search
         });
     }
+
+    @Test
+    void canFindClosedTicketsInTimeFrame() {
+        // Define the time frame for the search
+        LocalDateTime startTime = LocalDateTime.of(2024, 1, 1, 0, 0); // Example start time
+        LocalDateTime endTime = LocalDateTime.of(2024, 12, 31, 23, 59); // Example end time
+
+        // Find closed tickets within the time frame
+        List<Ticket> closedTicketsInTimeFrame = em.createQuery(
+                        "SELECT t FROM Ticket t WHERE t.isOpen = false AND t.closedTime BETWEEN :startTime AND :endTime",
+                        Ticket.class)
+                .setParameter("startTime", startTime)
+                .setParameter("endTime", endTime)
+                .getResultList();
+
+        // Test if the tickets meet the conditions
+        Assertions.assertFalse(closedTicketsInTimeFrame.isEmpty(), "Should find at least one closed ticket in the time frame");
+        closedTicketsInTimeFrame.forEach(ticket -> {
+            Assertions.assertFalse(ticket.getOpen(), "Ticket should be closed");
+            Assertions.assertNotNull(ticket.getClosedTime(), "Ticket should have a closed time");
+            Assertions.assertTrue(ticket.getClosedTime().isAfter(startTime) || ticket.getClosedTime().isEqual(startTime),
+                    "Closed time should be on or after start time");
+            Assertions.assertTrue(ticket.getClosedTime().isBefore(endTime) || ticket.getClosedTime().isEqual(endTime),
+                    "Closed time should be on or before end time");
+        });
+    }
+
 
     @Test
     void canFindOpenTickets() {
@@ -160,4 +189,48 @@ public class TicketJPATest {
             Assertions.assertNull(ticket.getClosedTime());
         });
     }
+
+    @Test
+    void canFindTicketsByCustomer() {
+        // Find tickets from a certain customer
+        Customer specificCustomer = em.createQuery(
+                        "SELECT c FROM Customer c WHERE c.email = :email", Customer.class)
+                .setParameter("email", "Bob@mail.com") //find Bob's ticket (Bob is customer from Initializer)
+                .getSingleResult();
+
+        // Find tickets belonging to the specific customer
+        List<Ticket> customerTickets = em.createQuery(
+                        "SELECT t FROM Ticket t WHERE t.customer = :customer", Ticket.class)
+                .setParameter("customer", specificCustomer)
+                .getResultList();
+
+        // Test if the tickets belong to the specific customer
+        Assertions.assertFalse(customerTickets.isEmpty(), "Should find at least one ticket for the customer");
+        customerTickets.forEach(ticket -> {
+            Assertions.assertEquals(specificCustomer, ticket.getCustomer(), "Ticket should belong to the specified customer");
+        });
+    }
+
+    @Test
+    void canFindTicketsByEngineer() {
+        // Create or fetch a specific engineer for testing
+        Engineer specificEngineer = em.createQuery(
+                        "SELECT e FROM Engineer e WHERE e.email = :email", Engineer.class)
+                .setParameter("email", "Nikos@mail.com") // certain Engineer email
+                .getSingleResult();
+
+        // Find tickets assigned to the specific engineer
+        List<Ticket> engineerTickets = em.createQuery(
+                        "SELECT t FROM Ticket t WHERE t.engineer = :engineer", Ticket.class)
+                .setParameter("engineer", specificEngineer)
+                .getResultList();
+
+        // Test if the tickets are assigned to the specific engineer
+        Assertions.assertFalse(engineerTickets.isEmpty(), "Should find at least one ticket for the engineer");
+        engineerTickets.forEach(ticket -> {
+            Assertions.assertEquals(specificEngineer, ticket.getEngineer(), "Ticket should be assigned to the specified engineer");
+        });
+    }
+
+
 }
