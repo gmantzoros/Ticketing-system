@@ -102,7 +102,7 @@ public class TicketJPATest {
         ticket.setReviewScore(9);
         em.getTransaction().commit();
 
-        // Clear persistence context
+        // Clear persistence context to ensure cache isn't used and entity manager gets fresh data
         em.clear();
 
         // Test that the changes went through

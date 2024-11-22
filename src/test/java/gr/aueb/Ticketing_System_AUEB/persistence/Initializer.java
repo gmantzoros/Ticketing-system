@@ -71,7 +71,7 @@ public class Initializer {
         ticket1.setSoftwareSystem(system2); //This ticket is associated to System2
 
         //Task Creation
-        //Tasks for Ticket1 (system crash)
+        //Tasks for Ticket1 (system crash) (tasks not completed)
         Task diagnosisTask = new Task("Diagnose system crash cause", false);
         diagnosisTask.setTicket(ticket1); //This is Ticket1's Task 1
 
