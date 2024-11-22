@@ -84,7 +84,19 @@ public class SoftwareSystemJPATest {
         //Delete one of two
        
         em.getTransaction().begin();
-
+        //nullify engineers with that software system name
+        //first get the system
+        TypedQuery<SoftwareSystem> getquery = em.createQuery(
+        	    "SELECT s FROM SoftwareSystem s WHERE s.systemName = :systemName",
+        	    SoftwareSystem.class
+        	);
+        getquery.setParameter("systemName", "Ubuntu"); 
+        SoftwareSystem system = getquery.getSingleResult();
+        
+        //Update engineers
+        Query query2 = em.createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem = :system");
+        query2.setParameter("system", system);
+        query2.executeUpdate();
         // Create the delete query
         Query deleteQuery = em.createQuery(
             "DELETE FROM SoftwareSystem s WHERE s.systemName = :systemName"

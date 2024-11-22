@@ -4,6 +4,7 @@ import gr.aueb.Ticketing_System_AUEB.domain.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -25,6 +26,7 @@ public class Initializer {
         em.createNativeQuery("delete from tickets").executeUpdate(); //delete tickets table
         em.createNativeQuery("delete from users").executeUpdate(); //delete users table
         em.createNativeQuery("delete from softwaresystems").executeUpdate(); //delete software systems table
+        
         tx.commit();
     }
     
@@ -48,6 +50,15 @@ public class Initializer {
         //Software System Creation
         SoftwareSystem system1 = new SoftwareSystem("Ubuntu");
         SoftwareSystem system2 = new SoftwareSystem("Windows 7");
+        
+        //Engineer Creation
+        
+       
+        
+        Engineer e1 = new Engineer("Nikos", "Smith", "Nikos@mail.com", "Nikos1","Nikospass", system1, 5.4f, Duration.ofMinutes(45), 75);
+        
+        Engineer e2 = new Engineer("Thanos", "Lock", "Thanos@mail.com", "Thanos2", "Thanospassword1", system2, 8.2f, Duration.ofMinutes(35), 122);
+        
 
         //Ticket Creation
         //Constructor is (createdTime, closedTime, description, isOpen, reviewScore)
@@ -97,13 +108,17 @@ public class Initializer {
         //======Transaction execution======
         EntityTransaction tx = em.getTransaction();
         tx.begin();
-
+        //Persist Admins
+        em.persist(ad1);
         //Persist Customers
         em.persist(c1);
         em.persist(c2);
         //Persist Software Systems
         em.persist(system1);
         em.persist(system2);
+        //Persist Engineers
+        em.persist(e1);
+        em.persist(e2);
         //Persist Tickets
         em.persist(ticket1);
         em.persist(ticket2);
