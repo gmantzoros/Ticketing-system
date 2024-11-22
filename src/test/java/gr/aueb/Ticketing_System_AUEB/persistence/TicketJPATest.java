@@ -1,9 +1,10 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
+import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.Query;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -45,7 +46,31 @@ public class TicketJPATest {
         Assertions.assertNotNull(ticket.getSoftwareSystem(), "Ticket should have a software system");
     }
 
-    //Todo create a canCreateTicket test (you need to add Customer and Software System tho)
+    @Test
+    public void canCreateTicket(){
+        //For Ticket creation we need customer and software system examples
+        Customer customer = new Customer("Charles","White","Cwhite@mail.com","Charles123","CharlesSecurePw");
+        SoftwareSystem system = new SoftwareSystem("Windows 11");
+
+        //Creating Ticket
+        Ticket ticket = new Ticket(LocalDateTime.now(), null, "System randomly stops", true, null); //Open Ticket
+        ticket.setCustomer(customer); //Assign ticket's customer
+        ticket.setSoftwareSystem(system); //Assign ticket's system
+
+        //Add customer,system,ticket to db
+        EntityTransaction tx = em.getTransaction();
+        tx.begin();
+        em.persist(customer);
+        em.persist(system);
+        em.persist(ticket);
+        tx.commit();
+
+        //Verify ticket was correctly saved to db
+        Ticket ticket_db = em.createQuery("SELECT t FROM Ticket t WHERE t.description = :desc", Ticket.class)
+                .setParameter("desc", "System randomly stops")
+                .getSingleResult();
+        Assertions.assertEquals("System randomly stops", ticket_db.getDescription()); //Check it's the correct ticket
+    }
 
     @Test
     void canFindSpecificTicket() {
