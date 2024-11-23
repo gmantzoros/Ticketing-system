@@ -169,13 +169,19 @@ public class EngineerJPATest {
 		 query.setParameter("email", "Nikos@mail.com");
 		 Engineer e1 = query.getSingleResult();
 		 
+		 //Create new software system
+		 SoftwareSystem newSystem = new SoftwareSystem("macOS");
+		
 		 //Update the engineer
+		 
+		 e1.setSystem(newSystem);
 		 e1.setUserName("NikosnewUsername");
 		 e1.setPassword("NikosnewPassword");
 		 
 		 //Persist the engineer
 		 EntityTransaction tx = em.getTransaction();
 		 tx.begin();
+		 em.persist(newSystem);
 		 em.persist(e1);  
 		 tx.commit();
 		 
@@ -183,6 +189,7 @@ public class EngineerJPATest {
 		 Engineer updatede1 = query.getSingleResult();
 		 Assertions.assertEquals("NikosnewUsername", updatede1.getUserName());
 		 Assertions.assertEquals("NikosnewPassword", updatede1.getPassword());
+		 Assertions.assertEquals("macOS", updatede1.getSystem().getSystemName());
 		 
 	}
 	
