@@ -168,5 +168,67 @@ public class CustomerJPATest
         assertEquals(2,customersFromDb.size());
         assertEquals(1,customersFromDbNew.size());
     }
+
+    @Test
+    public void canLoginWithValidUsernameAndPassword(){
+
+        //Arrange
+        String correctUserName = "BobTheUser";
+        String correctPass = "BobSecurePw";
+
+        //Act
+        Query validLoginQuery = em.createQuery(
+                "select c from Customer c "
+                 + "where c.userName = :un "
+                 + "and c.password = :pw");
+        validLoginQuery.setParameter("un", correctUserName);
+        validLoginQuery.setParameter("pw", correctPass);
+
+        List<Customer> customerList = validLoginQuery.getResultList();
+        Customer validCustomer = customerList.get(0);
+
+        //Assert
+        Assertions.assertEquals(1,customerList.size());
+        Assertions.assertEquals("Bob",validCustomer.getFirstName());
+        Assertions.assertEquals("Brown",validCustomer.getLastName());
+        Assertions.assertEquals("Bob@mail.com",validCustomer.getEmail());
+        Assertions.assertEquals("BobTheUser",validCustomer.getUserName());
+        Assertions.assertEquals("BobSecurePw",validCustomer.getPassword());
+    }
+
+    @Test
+    public void cannotLoginWithInvalidCredentials()
+    {
+        //Arrange
+        String correctUserName = "BobTheUser";
+        String correctPass = "BobSecurePw";
+        String wrongUserName = "BobTheUserrr";
+        String wrongPass = "BobSecurePwww";
+
+        //Act
+        //Customer inserts correct username and wrong password
+        Query invalidPwLoginQuery = em.createQuery(
+                "select c from Customer c "
+                        + "where c.userName = :un "
+                        + "and c.password = :pw");
+        invalidPwLoginQuery.setParameter("un", correctUserName);
+        invalidPwLoginQuery.setParameter("pw", wrongPass);
+
+        List<Customer> customerListEmpty = invalidPwLoginQuery.getResultList();
+
+        //Customer inserts wrong username and correct password
+        Query invalidUnLoginQuery = em.createQuery(
+                "select c from Customer c "
+                        + "where c.userName = :un "
+                        + "and c.password = :pw");
+        invalidUnLoginQuery.setParameter("un", wrongUserName);
+        invalidUnLoginQuery.setParameter("pw", correctPass);
+
+        List<Customer> customerListEmpty2 = invalidUnLoginQuery.getResultList();
+
+        //Assert
+        Assertions.assertEquals(0,customerListEmpty.size());
+        Assertions.assertEquals(0,customerListEmpty2.size());
+    }
 }
 
