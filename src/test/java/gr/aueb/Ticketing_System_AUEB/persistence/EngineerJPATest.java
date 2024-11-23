@@ -1,5 +1,6 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
+import gr.aueb.Ticketing_System_AUEB.domain.Customer;
 import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import gr.aueb.Ticketing_System_AUEB.domain.Performance;
@@ -243,5 +244,67 @@ public class EngineerJPATest {
 		
 	}
 	
+	@Test
+	public void canLoginWithValidCredentials() {
+		
+		String correctUserName = "Nikos1";
+        String correctPass = "Nikospass";
+        
+        //Try the username and password combination
+        Query validLoginQuery = em.createQuery(
+                "select e from Engineer e "
+                 + "where e.userName = :un "
+                 + "and e.password = :pw");
+        validLoginQuery.setParameter("un", correctUserName);
+        validLoginQuery.setParameter("pw", correctPass);
+        List<Engineer> engineerList = validLoginQuery.getResultList();
+        Engineer validEngineer = engineerList.get(0);
+        
+        //Success
+        Assertions.assertEquals(1,engineerList.size());
+        Assertions.assertEquals("Nikos",validEngineer.getFirstName());
+        Assertions.assertEquals("Smith",validEngineer.getLastName());
+        Assertions.assertEquals("Nikos@mail.com",validEngineer.getEmail());
+        Assertions.assertEquals("Nikos1",validEngineer.getUserName());
+        Assertions.assertEquals("Nikospass",validEngineer.getPassword());
+        Assertions.assertEquals("Ubuntu",validEngineer.getSystem().getSystemName());
+        Assertions.assertEquals(5.4f,validEngineer.getPerformance().getRating());
+        Assertions.assertEquals(Duration.ofMinutes(45),validEngineer.getPerformance().getAverageTime());
+        Assertions.assertEquals(75,validEngineer.getPerformance().getSolvedTickets());
+        
+		
+	}
+	
+	@Test
+	public void cannotLoginWithInvalidCredentials(){
+		 	String correctUserName = "Nikos1";
+	        String correctPass = "Nikospass";
+	        String wrongUserName = "Nikos2";
+	        String wrongPass = "NikosWrongpass";
+	        
+	      //Engineer inserts correct username and wrong password
+	        Query invalidPwLoginQuery = em.createQuery(
+	                "select e from Engineer e "
+	                        + "where e.userName = :un "
+	                        + "and e.password = :pw");
+	        invalidPwLoginQuery.setParameter("un", correctUserName);
+	        invalidPwLoginQuery.setParameter("pw", wrongPass);
+
+	        List<Engineer> engineerListEmpty = invalidPwLoginQuery.getResultList();
+
+	        //Engineer inserts wrong username and correct password
+	        Query invalidUnLoginQuery = em.createQuery(
+	                "select e from Engineer e "
+	                        + "where e.userName = :un "
+	                        + "and e.password = :pw");
+	        invalidUnLoginQuery.setParameter("un", wrongUserName);
+	        invalidUnLoginQuery.setParameter("pw", correctPass);
+
+	        List<Engineer> engineerListEmpty2 = invalidUnLoginQuery.getResultList();
+
+	        
+	        Assertions.assertEquals(0,engineerListEmpty.size());
+	        Assertions.assertEquals(0,engineerListEmpty2.size());
+	}
 	
 }
