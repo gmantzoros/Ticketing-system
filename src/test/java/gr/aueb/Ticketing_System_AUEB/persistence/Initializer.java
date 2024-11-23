@@ -21,7 +21,8 @@ public class Initializer {
     public void eraseData() {
         EntityTransaction tx = em.getTransaction();
         tx.begin();
-        //ToDo: Add deletions of tables to clean db
+        //Add deletions of tables to clean db
+        em.createNativeQuery("delete from discussion_messages").executeUpdate(); //delete discussion messages table
         em.createNativeQuery("delete from tasks").executeUpdate(); //delete tasks table
         em.createNativeQuery("delete from tickets").executeUpdate(); //delete tickets table
         em.createNativeQuery("delete from users").executeUpdate(); //delete users table
@@ -108,20 +109,37 @@ public class Initializer {
         fixLoginPreviousTasks.add(dbConnectionTask); //Add Task 2 as previous task
         fixLoginTask.setPreviousTasks(fixLoginPreviousTasks); //Set previous tasks for task 3
 
+        // Create Discussion Messages
+        DiscussionMessage dm1 = new DiscussionMessage("System crash occurs when booting", LocalDateTime.now().minusDays(2));
+        dm1.setTicket(ticket1); // Associate with Ticket 1
+        dm1.setUser(c1); // Associated with Customer 1 who reported the issue
+
+        DiscussionMessage dm2 = new DiscussionMessage("Analyzing logs. Found memory leak.", LocalDateTime.now().minusDays(1));
+        dm2.setTicket(ticket1); // Associate with Ticket 1
+        dm2.setUser(e1); // Associated with Engineer 1 who is handling the ticket
+
+        DiscussionMessage dm3 = new DiscussionMessage("Issue resolved by updating drivers.", LocalDateTime.now());
+        dm3.setTicket(ticket2); // Associate with Ticket 2
+        dm3.setUser(e2); // Associated with Engineer 2 who is handling the ticket
+
         //======Transaction execution======
         EntityTransaction tx = em.getTransaction();
         tx.begin();
         //Persist Admins
         em.persist(ad1);
+
         //Persist Customers
         em.persist(c1);
         em.persist(c2);
+
         //Persist Software Systems
         em.persist(system1);
         em.persist(system2);
+
         //Persist Engineers
         em.persist(e1);
         em.persist(e2);
+
         //Persist Tickets
         em.persist(ticket1);
         em.persist(ticket2);
@@ -135,6 +153,11 @@ public class Initializer {
         em.persist(authCheckTask);
         em.persist(dbConnectionTask);
         em.persist(fixLoginTask);
+
+        //Persist Discussion Messages
+        em.persist(dm1);
+        em.persist(dm2);
+        em.persist(dm3);
 
         tx.commit();
         em.close();

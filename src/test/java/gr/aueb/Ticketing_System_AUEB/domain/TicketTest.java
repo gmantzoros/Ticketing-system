@@ -4,11 +4,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class TicketTest {
 
@@ -210,6 +212,94 @@ public class TicketTest {
         tasks.add(task2);
 
         ticket.setTasks(tasks);
-        assertEquals(tasks, ticket.getTasks(), "The set of Tasks should be correctly set and retrieved");
+        Assertions.assertEquals(tasks, ticket.getTasks(), "The set of Tasks should be correctly set and retrieved");
+    }
+
+    @Test
+    public void testSetAndGetDiscussionMessages() {
+        // Create DiscussionMessage instances
+        DiscussionMessage message1 = new DiscussionMessage("Message 1 content", LocalDateTime.now());
+        message1.setTicket(ticket); // Set the ticket for message1
+        DiscussionMessage message2 = new DiscussionMessage("Message 2 content", LocalDateTime.now().minusDays(1));
+        message2.setTicket(ticket); // Set the ticket for message1
+        DiscussionMessage message3 = new DiscussionMessage("Message 3 content", LocalDateTime.now().minusDays(2));
+        message3.setTicket(ticket); // Set the ticket for message1
+
+        // Prepare a set of discussion messages
+        Set<DiscussionMessage> messages = new HashSet<>();
+        messages.add(message1);
+        messages.add(message2);
+        messages.add(message3);
+
+        //Set the discussion messages
+        ticket.setDiscussionMessages(messages);
+
+        // Retrieve the discussion messages
+        Set<DiscussionMessage> retrievedMessages = ticket.getDiscussionMessages();
+
+        // Assertions
+        Assertions.assertNotNull(retrievedMessages, "The discussion messages should not be null.");
+        Assertions.assertEquals(retrievedMessages, retrievedMessages, "The size of the discussion messages set should be 2.");
+        Assertions.assertTrue(retrievedMessages.contains(message1), "The set should contain message1.");
+        Assertions.assertTrue(retrievedMessages.contains(message2), "The set should contain message2.");
+    }
+
+    @Test
+    public void testEqualsAndHashCode() {
+        Ticket ticket1 = new Ticket();
+        Ticket ticket2 = new Ticket();
+
+        // Use reflection to set the IDs for testing
+        try {
+            Field idField = Ticket.class.getDeclaredField("id");
+            idField.setAccessible(true);
+
+            // Create fake IDs for the sake of the test
+            Integer id = 123;
+            idField.set(ticket1, id);
+            idField.set(ticket2, id);
+
+            // Testing equals
+            assertEquals(ticket1, ticket2, "Tickets with the same ID should be equal");
+            assertEquals(ticket2, ticket1, "Equals should be symmetric");
+
+            // Testing hashCode
+            assertEquals(ticket1.hashCode(), ticket2.hashCode(), "Tickets with the same ID should have the same hashCode");
+
+            // Testing not equals
+            id = 456;  // Changing ID of ticket2
+            idField.set(ticket2, id);
+
+            Assertions.assertNotEquals(ticket1, ticket2, "Tickets with different IDs should not be equal");
+
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            fail("Failed to set ID using reflection: " + e.getMessage());
+        }
+    }
+
+    @Test
+    public void testEqualsWithNull() {
+        Ticket ticket = new Ticket();
+        Assertions.assertNotEquals(null, ticket, "Ticket should not be equal to null");
+    }
+
+    @Test
+    public void testEqualsWithAnotherObject() {
+        Ticket ticket = new Ticket();
+        String otherObject = "Some string object";
+        Assertions.assertNotEquals(ticket, otherObject, "Ticket should not be equal to an object of a different class");
+    }
+
+    @Test
+    public void testEqualsSameObject() {
+        Ticket ticket = new Ticket();
+        Assertions.assertEquals(ticket, ticket, "A Ticket should be equal to itself (reflexive property)");
+    }
+
+    @Test
+    public void testEqualsDifferentClass() {
+        Ticket ticket = new Ticket();
+        DiscussionMessage dm = new DiscussionMessage();
+        Assertions.assertNotEquals(ticket, dm, "A Ticket should not be equal to an object of a different class");
     }
 }

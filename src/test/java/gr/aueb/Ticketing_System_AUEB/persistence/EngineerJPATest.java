@@ -92,6 +92,14 @@ public class EngineerJPATest {
 		updateTicketsQuery.setParameter("firstName", "Nikos");
 		updateTicketsQuery.executeUpdate();
 
+		// Set engineer_id (user_id) to NULL for Discussion Messages written by the engineer
+		Query updateDiscussionMessagesQuery = em.createQuery(
+				"UPDATE DiscussionMessage dm SET dm.user = NULL WHERE dm.user.firstName = :firstName"
+		);
+		updateDiscussionMessagesQuery.setParameter("firstName", "Nikos");
+		updateDiscussionMessagesQuery.executeUpdate();
+
+
 		// Delete the engineer
 		Query deleteEngineerQuery = em.createQuery(
 				"DELETE FROM User u WHERE TYPE(u) = Engineer AND u.firstName = :firstName"

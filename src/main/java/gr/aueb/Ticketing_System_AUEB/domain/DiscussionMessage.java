@@ -1,6 +1,8 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -12,10 +14,10 @@ public class DiscussionMessage {
     private Integer id;
 
     @ManyToOne //Many Discussion Messages are associated with One ticket
-    @JoinColumn(name = "ticket_id") //Foreign key column
+    @JoinColumn(name = "ticket_id", nullable = false) //Foreign key column
     private Ticket ticket;
 
-    @OneToOne //One Discussion Message is associated with One User
+    @ManyToOne //Many Discussion Messages are associated with One User
     @JoinColumn(name = "user_id")  // This is the foreign key in the DiscussionMessage table
     private User user;  // This can refer to a Customer or Engineer (since User is abstract) (Jpa now allows it to be either Customer or Engineer)
 
@@ -54,5 +56,34 @@ public class DiscussionMessage {
         this.sentTime = sentTime;
     }
 
-    // Additional checks: content should not be an empty string, sentdate should have a minimum e.g. after 2020
+    public Integer getId() {
+        return id;
+    }
+
+    public Ticket getTicket() {
+        return ticket;
+    }
+
+    public void setTicket(Ticket ticket) {
+        this.ticket = ticket;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof DiscussionMessage discussionMessage)) return false;
+        return Objects.equals(id, discussionMessage.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
 }
