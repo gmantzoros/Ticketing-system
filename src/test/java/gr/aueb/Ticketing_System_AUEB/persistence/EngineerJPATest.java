@@ -10,7 +10,7 @@ import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Assertions;
+
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -156,6 +156,33 @@ public class EngineerJPATest {
 	    Assertions.assertEquals("Thanos", remainingEngineers.get(1).getFirstName());
 	     Assertions.assertEquals("HighPerf", remainingEngineers.get(2).getFirstName());
 		
+	}
+	
+	@Test
+	public void canEditEngineer() {
+		//Get the engineer 
+		 TypedQuery<Engineer> query = em.createQuery(
+			        "SELECT u FROM User u WHERE TYPE(u) = Engineer AND  u.email = :email ", 
+			        Engineer.class
+			    );
+		 query.setParameter("email", "Nikos@mail.com");
+		 Engineer e1 = query.getSingleResult();
+		 
+		 //Update the engineer
+		 e1.setUserName("NikosnewUsername");
+		 e1.setPassword("NikosnewPassword");
+		 
+		 //Persist the engineer
+		 EntityTransaction tx = em.getTransaction();
+		 tx.begin();
+		 em.persist(e1);  
+		 tx.commit();
+		 
+		 //Verify the change
+		 Engineer updatede1 = query.getSingleResult();
+		 Assertions.assertEquals("NikosnewUsername", updatede1.getUserName());
+		 Assertions.assertEquals("NikosnewPassword", updatede1.getPassword());
+		 
 	}
 	
 	@Test
