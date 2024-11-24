@@ -3,7 +3,9 @@ package gr.aueb.Ticketing_System_AUEB.persistence;
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
 import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
+import gr.aueb.Ticketing_System_AUEB.domain.Task;
 import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
+import gr.aueb.Ticketing_System_AUEB.domain.DiscussionMessage;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import java.time.LocalDateTime;
@@ -144,7 +146,7 @@ public class TicketJPATest {
         closedTickets.forEach(ticket -> {
             Assertions.assertFalse(ticket.getOpen());
             Assertions.assertNotNull(ticket.getClosedTime());
-            //todo mby add time frame search
+            
         });
     }
 
@@ -230,6 +232,71 @@ public class TicketJPATest {
         engineerTickets.forEach(ticket -> {
             Assertions.assertEquals(specificEngineer, ticket.getEngineer(), "Ticket should be assigned to the specified engineer");
         });
+    }
+    
+    @Test
+    public void ticketDeletionDeletesTasks() {
+    	
+    	//Verify a task exists (loaded from Initializer)
+    	Task task = em.createQuery("SELECT t FROM Task t WHERE t.description = :desc", Task.class)
+                .setParameter("desc", "Diagnose system crash cause")
+                .getSingleResult();
+        Assertions.assertNotNull(task); 
+        Assertions.assertEquals("Diagnose system crash cause", task.getDescription()); // Verify the description matches
+        Integer taskId = task.getId();
+        
+        //Delete its associated ticket (from Initializer)
+        
+        Ticket ticket = em.createQuery("SELECT t FROM Ticket t WHERE t.description = :desc", Ticket.class)
+                .setParameter("desc", "System crash on startup")
+                .getSingleResult();
+        Integer ticketId = ticket.getId();
+
+       
+        em.getTransaction().begin();
+        Ticket ticketToDelete = em.find(Ticket.class, ticketId);
+        em.remove(ticketToDelete);
+        em.getTransaction().commit();
+
+        // Test that the ticket is actually deleted
+        Assertions.assertNull(em.find(Ticket.class, ticketId), "Ticket should be deleted");
+        
+        //Verify the task is deleted as well
+       
+        Assertions.assertNull(em.find(Task.class, taskId), "Task should be deleted");
+       
+    }
+    @Test
+    public void ticketDeletionDeletesDiscussionMessages() {
+    	
+    	//Verify a dm exists (loaded from Initializer)
+    	DiscussionMessage dm = em.createQuery("SELECT dm FROM DiscussionMessage dm WHERE dm.content = :desc", DiscussionMessage.class)
+                .setParameter("desc", "System crash occurs when booting")
+                .getSingleResult();
+        Assertions.assertNotNull(dm); 
+        Assertions.assertEquals("System crash occurs when booting", dm.getContent()); // Verify the description matches
+        Integer dmId = dm.getId();
+        
+        //Delete its associated ticket (from Initializer)
+        
+        Ticket ticket = em.createQuery("SELECT t FROM Ticket t WHERE t.description = :desc", Ticket.class)
+                .setParameter("desc", "System crash on startup")
+                .getSingleResult();
+        Integer ticketId = ticket.getId();
+
+       
+        em.getTransaction().begin();
+        Ticket ticketToDelete = em.find(Ticket.class, ticketId);
+        em.remove(ticketToDelete);
+        em.getTransaction().commit();
+
+        // Test that the ticket is actually deleted
+        Assertions.assertNull(em.find(Ticket.class, ticketId), "Ticket should be deleted");
+        
+        //Verify the task is deleted as well
+       
+        Assertions.assertNull(em.find(DiscussionMessage.class, dmId), "Discussion Message should be deleted");
+    	
     }
 
 
