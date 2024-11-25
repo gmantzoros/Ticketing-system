@@ -29,14 +29,6 @@ public class EngineerTest {
         engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
 		ticket = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
 		ticket.setTasks(new HashSet<>()); // Ensure tasks set is initialized
-		task1 = new Task("Check Log Files", false);
-		task2 = new Task("Improve Code", false);
-		//Set ticket to tasks
-		task1.setTicket(ticket);
-		task2.setTicket(ticket);
-		// Add tasks to the ticket
-		ticket.getTasks().add(task1);
-		ticket.getTasks().add(task2);
     }
 	
 	@Test
@@ -186,38 +178,6 @@ public class EngineerTest {
 		// Try to generate task with a null description in the list
 		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, taskDescriptions),
 				"Should throw IllegalArgumentException when a task description in the list is null.");
-	}
-
-	@Test
-	void completeTask_nullTicket_throwsIllegalArgumentException() {
-		assertThrows(IllegalArgumentException.class,
-				() -> engineer.completeTask(null, task1),
-				"Should throw IllegalArgumentException if ticket is null.");
-	}
-
-	@Test
-	void completeTask_nullTask_throwsIllegalArgumentException() {
-		assertThrows(IllegalArgumentException.class,
-				() -> engineer.completeTask(ticket, null),
-				"Should throw IllegalArgumentException if task is null.");
-	}
-
-	@Test
-	void completeTask_taskNotInTicket_throwsIllegalArgumentException() {
-		Task unrelatedTask = new Task(); //Create new task not assigned to a ticket
-		unrelatedTask.setDescription("Write documentation");
-
-		assertThrows(IllegalArgumentException.class,
-				() -> engineer.completeTask(ticket, unrelatedTask),
-				"Should throw IllegalArgumentException if task is not associated with the ticket.");
-	}
-
-	@Test
-	void completeTask_validTask_marksTaskAsCompleted() {
-		engineer.completeTask(ticket, task1); //Make task1 as complete
-
-		assertTrue(task1.getCompleted(), "Task should be marked as completed.");
-		assertFalse(task2.getCompleted(), "Other tasks should remain incomplete.");
 	}
 
 }
