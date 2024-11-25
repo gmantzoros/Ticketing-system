@@ -89,21 +89,6 @@ public class Engineer extends User {
             ticket.getTasks().add(newTask); // Add the task to the ticket's task set
         }
     }
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Engineer that = (Engineer) o;
-        return 	email == that.email && 
-        		lastName == that.lastName &&   
-                firstName == that.firstName &&
-                assignedSystem == that.assignedSystem;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(email, lastName, firstName, assignedSystem);
-    }
 
     /**
      * Marks a specified task as completed for the given ticket.
@@ -131,5 +116,19 @@ public class Engineer extends User {
         task.setCompleted(true);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Engineer that = (Engineer) o;
+        return 	email == that.email && 
+        		lastName == that.lastName &&   
+                firstName == that.firstName &&
+                assignedSystem == that.assignedSystem;
+    }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(email, lastName, firstName, assignedSystem);
+    }
 }

@@ -19,6 +19,8 @@ public class EngineerTest {
 	private SoftwareSystem system1;
 	private Engineer engineer;
 	private Ticket ticket;
+	private Task task1;
+	private Task task2;
 	
 	
 	
@@ -29,6 +31,14 @@ public class EngineerTest {
         engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
 		ticket = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
 		ticket.setTasks(new HashSet<>()); // Ensure tasks set is initialized
+		task1 = new Task("Check Log Files", false);
+		task2 = new Task("Improve Code", false);
+		//Set ticket to tasks
+		task1.setTicket(ticket);
+		task2.setTicket(ticket);
+		// Add tasks to the ticket
+		ticket.getTasks().add(task1);
+		ticket.getTasks().add(task2);
     }
 	
 	@Test
@@ -143,7 +153,7 @@ public class EngineerTest {
 
 		// Test that they are generated correctly
 		Set<Task> tasks = ticket.getTasks();
-		assertEquals(3, tasks.size(), "The ticket should have 3 tasks.");
+		assertEquals(5, tasks.size(), "The ticket should have 5 tasks."); //3 now +2 from beforeEach
 
 		// Verify each task
 		for (Task task : tasks) {
@@ -179,7 +189,39 @@ public class EngineerTest {
 		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, taskDescriptions),
 				"Should throw IllegalArgumentException when a task description in the list is null.");
 	}
-	
+
+	@Test
+	void completeTask_nullTicket_throwsIllegalArgumentException() {
+		assertThrows(IllegalArgumentException.class,
+				() -> engineer.completeTask(null, task1),
+				"Should throw IllegalArgumentException if ticket is null.");
+	}
+
+	@Test
+	void completeTask_nullTask_throwsIllegalArgumentException() {
+		assertThrows(IllegalArgumentException.class,
+				() -> engineer.completeTask(ticket, null),
+				"Should throw IllegalArgumentException if task is null.");
+	}
+
+	@Test
+	void completeTask_taskNotInTicket_throwsIllegalArgumentException() {
+		Task unrelatedTask = new Task(); //Create new task not assigned to a ticket
+		unrelatedTask.setDescription("Write documentation");
+
+		assertThrows(IllegalArgumentException.class,
+				() -> engineer.completeTask(ticket, unrelatedTask),
+				"Should throw IllegalArgumentException if task is not associated with the ticket.");
+	}
+
+	@Test
+	void completeTask_validTask_marksTaskAsCompleted() {
+		engineer.completeTask(ticket, task1); //Make task1 as complete
+
+		assertTrue(task1.getCompleted(), "Task should be marked as completed.");
+		assertFalse(task2.getCompleted(), "Other tasks should remain incomplete.");
+	}
+
 	@Test
 	void equalEngineers() {
 		SoftwareSystem system2 = new SoftwareSystem("Windows 98");
