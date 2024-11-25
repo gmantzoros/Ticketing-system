@@ -104,7 +104,7 @@ public class PerformanceTest {
 		Assertions.assertEquals(perf1.hashCode(), perf2.hashCode(),
 				"Hash codes should be the same for objects with identical field values.");
 
-		// Modify ticket2 to have different values
+		// Modify performance to have different values
 		perf2.setRating(4);
 
 		// Ensure the hash codes are different for objects with different field values
