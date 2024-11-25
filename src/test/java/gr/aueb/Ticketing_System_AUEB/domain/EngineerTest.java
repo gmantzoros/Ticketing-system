@@ -347,6 +347,89 @@ public class EngineerTest {
 		);
 		assertEquals("Ticket cannot be null", exception.getMessage());
 	}
+	
+	@Test
+	void canCloseHisOpenTicketWithCompletedTasks() {
+		
+		//Add a ticket to his Open ticket list
+		engineer.addOpenTicket(ticket);
+		//Complete the tasks
+		engineer.completeTask(ticket, task1);
+		engineer.completeTask(ticket, task2);
+		//The ticket should be able to be closed now
+		boolean result = engineer.canCloseTicket(ticket);
+		Assertions.assertTrue(result, "The ticket should be closable when all tasks are completed.");
+	}
+	
+	@Test
+	void cannotCloseSomeoneElsesTicket() {
+		
+		
+		//Complete the tasks
+		engineer.completeTask(ticket, task1);
+		engineer.completeTask(ticket, task2);
+		//The ticket is not in the engineer's open tickets list so it should not be closeable
+		boolean result = engineer.canCloseTicket(ticket);
+		Assertions.assertFalse(result, "The ticket should not be closable if its not his.");
+	}
+	
+	@Test
+	void cannotCloseNullTicket() {
+		
+		//Cannot close null ticket
+		boolean result = engineer.canCloseTicket(null);
+		Assertions.assertFalse(result, "Cannot close null ticket");
+	}
+	
+	@Test
+	void cannotCloseTicketWithNullTasks() {
+		
+		Ticket newTicket = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
+		newTicket.setTasks(new HashSet<>()); 
+	    newTicket.setTasks(null); // Set tasks to null
+	    engineer.addOpenTicket(newTicket);
+	    boolean result = engineer.canCloseTicket(newTicket);
+	    Assertions.assertFalse(result, "The ticket should not be closable when tasks are null.");
+	}
+	
+	@Test
+	void cannoCloseTicketWithEmptyTasks() {
+		
+		Ticket newTicket1 = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
+		newTicket1.setTasks(new HashSet<>()); 
+	    engineer.addOpenTicket(newTicket1);
+	    boolean result = engineer.canCloseTicket(newTicket1);
+	    Assertions.assertFalse(result, "The ticket should not be closable when tasks are empty.");
+	}
+	
+	@Test
+	void cannoCloseTicketWithANullTask() {
+		
+		//Add a ticket to his Open ticket list
+		engineer.addOpenTicket(ticket);
+		//Tasks 1 and 2 are completed
+		engineer.completeTask(ticket, task1);
+		engineer.completeTask(ticket, task2);
+		
+		//Add a null task
+		ticket.getTasks().add(null);
+		boolean result = engineer.canCloseTicket(ticket);
+	    Assertions.assertFalse(result, "The ticket should not be closable when a task is null.");
+		
+	}
+	
+	@Test
+	void cannoCloseTicketWithAnUncompletedTask() {
+		
+		//Add a ticket to his Open ticket list
+		engineer.addOpenTicket(ticket);
+		//Tasks 1 is completed but not task 2
+		engineer.completeTask(ticket, task1);
+		
+		boolean result = engineer.canCloseTicket(ticket);
+	    Assertions.assertFalse(result, "The ticket should not be closable when a task is not completed.");
+		
+	}
 
 }
 	

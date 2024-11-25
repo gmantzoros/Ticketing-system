@@ -164,6 +164,38 @@ public class Engineer extends User {
 
         openTickets.remove(t);
     }
+    
+    /**
+     * Checks if a ticket from the Engineer's set of open tickets that has completed tasks can be closed.
+     *
+     * @param t the {@code Ticket} to be closed.
+     */
+    public boolean canCloseTicket(Ticket t) {
+    	
+    	//Check if  ticket is null
+    	if (t == null) {
+            return false; // Cannot close ticket if  ticket is null
+        }
+    	
+    	//Check if ticket belongs to engineer
+    	if (!this.getOpenTickets().contains(t)) {
+    	        return false; // ticket is not part of this engineer's open tickets
+    	    }
+    	
+    	// Retrieve tasks 
+    	Set<Task> tasks = t.getTasks(); 
+    	if (tasks == null || tasks.isEmpty()) {
+    	        return false; // Cannot close ticket if tasks are null or empty
+    	}
+    	
+    	//check if all tasks are completed
+    	for (Task task : tasks) {
+    	        if (task == null || !task.getCompleted()) {
+    	            return false; // Return false if a task is null or not completed
+    	        }
+    	}
+    	return true;
+    }
 
     @Override
     public boolean equals(Object o) {
