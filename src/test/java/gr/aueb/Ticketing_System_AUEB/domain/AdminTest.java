@@ -11,9 +11,11 @@ public class AdminTest {
     private SoftwareSystem s1,s2;
     private Engineer e1,e2,e3;
     private Ticket t1,t2,t3,t4;
+    private Admin admin;
 
     @BeforeEach
     public void setup(){
+        admin = new Admin();
         s1 = new SoftwareSystem("Ubuntu");
         s2 = new SoftwareSystem("Windows 95");
         e1 = new Engineer();e1.setFirstName("Kwstas");
