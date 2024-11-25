@@ -5,10 +5,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TaskTest {
 
@@ -103,8 +104,14 @@ public class TaskTest {
 
     @Test
     public void testEqualsWithNull() {
+        //Arrange
         Task task = new Task();
-        Assertions.assertNotEquals(null, task, "Task should not be equal to null");
+
+        //Act
+        boolean res = task.equals(null);
+
+        //Assert
+        Assertions.assertFalse(res,"Task should not be equal to null");
     }
 
     @Test
@@ -113,5 +120,34 @@ public class TaskTest {
         Ticket ticket = new Ticket();
 
         Assertions.assertNotEquals(task, ticket, "Task should not equal Ticket");
+    }
+
+    @Test
+    public void cannonBeEqualWithDifferentFields()
+    {
+        //Arrange
+
+        //creating 2 random tickets
+        Ticket t1 = new Ticket(LocalDateTime.now(), null, "System crash on startup", true, null);
+        Ticket t2 = new Ticket(LocalDateTime.now(), LocalDateTime.now().plusDays(1), "No network", false, null);
+
+        //creating tasks that differ in a single field
+        task.setTicket(t1);
+
+        Task task2 = new Task();
+        task2.setTicket(t1);
+        task2.setDescription("another description");
+
+        Task task3 = new Task();
+        task3.setTicket(t2);
+        task3.setDescription("Sample Description");
+
+        //Act
+        boolean res1 = task.equals(task2);
+        boolean res2 = task.equals(task3);
+
+        //Assert
+        assertFalse(res1);
+        assertFalse(res2);
     }
 }
