@@ -89,4 +89,31 @@ public class Engineer extends User {
         }
     }
 
+    /**
+     * Marks a specified task as completed for the given ticket.
+     *
+     * @param ticket the ticket containing the task to be completed
+     * @param task   the task to mark as completed
+     * @throws IllegalArgumentException if the ticket is null
+     * @throws IllegalArgumentException if the task is null
+     * @throws IllegalArgumentException if the task is not associated with the ticket
+     */
+    public void completeTask(Ticket ticket, Task task) {
+        if (ticket == null) {
+            throw new IllegalArgumentException("Ticket cannot be null.");
+        }
+        if (task == null) {
+            throw new IllegalArgumentException("Task cannot be null.");
+        }
+
+        // Check if the task is part of the ticket's tasks
+        if (!ticket.getTasks().contains(task)) {
+            throw new IllegalArgumentException("Task is not associated with the provided ticket.");
+        }
+
+        // Mark the task as completed
+        task.setCompleted(true);
+    }
+
+
 }
