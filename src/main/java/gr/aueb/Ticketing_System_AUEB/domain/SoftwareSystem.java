@@ -58,6 +58,10 @@ public class SoftwareSystem {
 			throw new IllegalArgumentException("Engineer cannot be null");
 		}
 
+		if (responsibleEngineers.contains(e)) {
+			throw new IllegalArgumentException("Duplicate engineer cannot be added");
+		}
+
 		responsibleEngineers.add(e);
 	}
 

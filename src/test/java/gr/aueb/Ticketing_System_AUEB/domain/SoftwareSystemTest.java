@@ -14,11 +14,16 @@ public class SoftwareSystemTest {
 
 	 private SoftwareSystem system1;
 	 private SoftwareSystem system2;
+	 private Engineer eng;
 	
 	 @BeforeEach
 	 public void createSoftwareSystem(){
-	        system1 = new SoftwareSystem("Ubuntu");
-		 	system2 = new SoftwareSystem("Windows 10");
+		 system1 = new SoftwareSystem("Ubuntu");
+		 system2 = new SoftwareSystem("Windows 10");
+
+		 eng = new Engineer("Nikos", "Smith", "Nikos@mail.com",
+				 "Nikos1","Nikospass", system2, 5.4f,
+				 Duration.ofMinutes(45), 75);
 	 }
 	 
 	 @Test
@@ -64,18 +69,51 @@ public class SoftwareSystemTest {
 
 	@Test
 	void canAddValidEngineer() {
-		//Arrange
-		Engineer e = new Engineer("Nikos", "Smith", "Nikos@mail.com",
-								  "Nikos1","Nikospass", system2, 5.4f,
-											Duration.ofMinutes(45), 75);
-
 		//Act
-		system2.addResponsibleEngineer(e);
+		system2.addResponsibleEngineer(eng);
 
 		//Assert
 		var respEngineers = system2.getResponsibleEngineers();
 		assertEquals(1,respEngineers.size());
-		assertTrue(respEngineers.contains(e), "Engineer should be added to the list");
+		assertTrue(respEngineers.contains(eng), "Engineer should be added to the list");
+	}
+
+	@Test
+	void cannotAddDuplicateEngineer(){
+		//Arrange
+		system2.addResponsibleEngineer(eng);
+		Engineer e2 = new Engineer("Nikos", "Smith", "Nikos@mail.com",
+				"Nikos1","Nikospass", system2, 5.4f,
+				Duration.ofMinutes(45), 75);
+
+		//Act-Assert
+		assertThrows(IllegalArgumentException.class, () -> {
+			system2.addResponsibleEngineer(e2);
+		});
+
+	}
+
+	@Test
+	void canAddMultipleValidEngineers() {
+		//Arrange
+		Engineer e2 = new Engineer("Nikos2", "Smith", "Nikos@mail.com",
+				"Nikos2","Nikospass", system2, 5.4f,
+				Duration.ofMinutes(45), 75);
+		Engineer e3 = new Engineer("Nikos3", "Smith", "Nikos@mail.com",
+				"Nikos3","Nikospass", system2, 5.4f,
+				Duration.ofMinutes(45), 75);
+
+		//Act
+		system2.addResponsibleEngineer(eng);
+		system2.addResponsibleEngineer(e2);
+		system2.addResponsibleEngineer(e3);
+
+		//Assert
+		var respEngineers = system2.getResponsibleEngineers();
+		assertEquals(3,respEngineers.size());
+		assertTrue(respEngineers.contains(eng), "Engineer should be added to the list");
+		assertTrue(respEngineers.contains(e2), "Engineer should be added to the list");
+		assertTrue(respEngineers.contains(e3), "Engineer should be added to the list");
 	}
 
 	@Test
@@ -90,21 +128,18 @@ public class SoftwareSystemTest {
 	@Test
 	void canRemoveValidEngineer() {
 		//Arrange
-		Engineer e = new Engineer("Nikos", "Smith", "Nikos@mail.com",
-				"Nikos1","Nikospass", system2, 5.4f,
-				Duration.ofMinutes(45), 75);
-		system2.addResponsibleEngineer(e);
+		system2.addResponsibleEngineer(eng);
 		Set<Engineer> engineersBeforeRemoval = new HashSet<Engineer>(system2.getResponsibleEngineers()); //make a copy
 
 		//Action
-		system2.removeResponsibleEngineer(e);
+		system2.removeResponsibleEngineer(eng);
 
 		//Assert
 		Set<Engineer> engineersAfterRemoval = system2.getResponsibleEngineers();
 
 		assertEquals(1,engineersBeforeRemoval.size());
 		assertEquals(0,engineersAfterRemoval.size());
-		assertFalse(engineersAfterRemoval.contains(e), "Engineer should be removed from the list");
+		assertFalse(engineersAfterRemoval.contains(eng), "Engineer should be removed from the list");
 	}
 
 	@Test
@@ -115,7 +150,4 @@ public class SoftwareSystemTest {
 		});
 		assertEquals("Engineer cannot be null", exception.getMessage());
 	}
-
-
-
 }
