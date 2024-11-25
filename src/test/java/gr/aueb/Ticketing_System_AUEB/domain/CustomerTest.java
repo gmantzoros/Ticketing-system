@@ -6,16 +6,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.LocalDateTime;
+import java.util.HashSet;
+
 public class CustomerTest
 {
 
     private Customer c1;
+    private Ticket ticket;
 
     @BeforeEach
     public void makeCustomer()
     {
         //In c1 the 'id' field will get the default initialization, namely 0
         c1= new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
+        ticket = new Ticket(LocalDateTime.now(), null, "Website issue", true, null);
+        ticket.setDiscussionMessages(new HashSet<>());
     }
 
     @Test
@@ -176,6 +182,53 @@ public class CustomerTest
             c1.setPassword(testPassword);
         });
         Assertions.assertEquals("Password must have between 8 and 30 characters", exception_pw.getMessage());
+    }
+
+    @Test
+    void sendMessage_validInputs_messageAddedToTicket() {
+        // Msg Content
+        String messageContent = "Can you provide an update on this issue?";
+
+        // Send the message
+        c1.sendMessage(ticket, messageContent);
+
+        // Assert
+        Assertions.assertEquals(1, ticket.getDiscussionMessages().size(), "Ticket should have one discussion message.");
+        DiscussionMessage message = ticket.getDiscussionMessages().iterator().next();
+        Assertions.assertEquals(messageContent, message.getContent(), "Message content should match.");
+        Assertions.assertEquals(ticket, message.getTicket(), "Message should be associated with the correct ticket.");
+        Assertions.assertEquals(c1, message.getUser(), "Message should be sent by the correct customer.");
+        Assertions.assertNotNull(message.getSentTime(), "Message should have a sent time.");
+    }
+
+    @Test
+    void sendMessage_nullTicket_throwsIllegalArgumentException() {
+        // Add content
+        String messageContent = "This is a test message.";
+
+        // Try to send msg without ticket
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> c1.sendMessage(null, messageContent));
+        Assertions.assertEquals("Ticket cannot be null.", exception.getMessage());
+    }
+
+    @Test
+    void sendMessage_nullContent_throwsIllegalArgumentException() {
+        // Null msg content
+        String messageContent = null;
+
+        // Try to send msg with null content
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> c1.sendMessage(ticket, messageContent));
+        Assertions.assertEquals("Message content cannot be null or blank.", exception.getMessage());
+    }
+
+    @Test
+    void sendMessage_blankContent_throwsIllegalArgumentException() {
+        // Blank content
+        String messageContent = "   "; // Blank content
+
+        // Try to send msg with blank content
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> c1.sendMessage(ticket, messageContent));
+        Assertions.assertEquals("Message content cannot be null or blank.", exception.getMessage());
     }
 
 }
