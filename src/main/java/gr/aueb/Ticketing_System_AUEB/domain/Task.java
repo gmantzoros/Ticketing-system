@@ -60,6 +60,7 @@ public class Task {
         return isCompleted;
     }
 
+
     public void setCompleted(Boolean completed) {
         isCompleted = completed;
     }
@@ -86,12 +87,13 @@ public class Task {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Task task)) return false;
-        return Objects.equals(id, task.id);
+        if (o == null || getClass() != o.getClass()) return false;
+        Task task = (Task) o;
+        return Objects.equals(getId(), task.getId()) && Objects.equals(getTicket(), task.getTicket()) && Objects.equals(getDescription(), task.getDescription());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id);
+        return Objects.hash(getId(), getTicket(), getDescription());
     }
 }

@@ -6,11 +6,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class EngineerTest {
 	
 	private SoftwareSystem system1;
 	private Engineer engineer;
+	private Ticket ticket;
 	
 	
 	
@@ -19,6 +25,8 @@ public class EngineerTest {
 		
 		system1 = new SoftwareSystem("Ubuntu");
         engineer = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+		ticket = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
+		ticket.setTasks(new HashSet<>()); // Ensure tasks set is initialized
     }
 	
 	@Test
@@ -105,8 +113,71 @@ public class EngineerTest {
             e1.setEmail(mail);
         });
     }
-		
+
+	@Test
+	void generateTasks_nullTicket_throwsIllegalArgumentException() {
+		// Set tasks
+		List<String> taskDescriptions = Arrays.asList("Analyze bug", "Fix code");
+
+		// Try to generate task without the ticket
+		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(null, taskDescriptions),
+				"Should throw IllegalArgumentException when ticket is null.");
 	}
+
+	@Test
+	void generateTasks_nullTaskDescriptions_throwsIllegalArgumentException() {
+		// try to generate tasks without description
+		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, null),
+				"Should throw IllegalArgumentException when task descriptions are null.");
+	}
+
+	@Test
+	void generateTasks_validInput_createsTasksSuccessfully() {
+		// Set up Tasks
+		List<String> taskDescriptions = Arrays.asList("Analyze bug", "Fix code", "Write tests");
+
+		// Generate the tasks
+		engineer.generateTasks(ticket, taskDescriptions);
+
+		// Test that they are generated correctly
+		Set<Task> tasks = ticket.getTasks();
+		assertEquals(3, tasks.size(), "The ticket should have 3 tasks.");
+
+		// Verify each task
+		for (Task task : tasks) {
+			assertNotNull(task.getDescription(), "Task description should not be null.");
+			assertFalse(task.getCompleted(), "Task should not be marked as completed initially.");
+			assertEquals(ticket, task.getTicket(), "Task should be associated with the correct ticket.");
+		}
+	}
+
+	@Test
+	void generateTasks_emptyTaskDescriptions_throwsIllegalArgumentException() {
+		// Try to generate tasks with empty descriptions
+		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, Arrays.asList()),
+				"Should throw IllegalArgumentException when task descriptions are empty.");
+	}
+
+	@Test
+	void generateTasks_blankTaskDescription_throwsIllegalArgumentException() {
+		// Have a blank description
+		List<String> taskDescriptions = Arrays.asList("Analyze bug", " ", "Write tests");
+
+		// Try to generate task with blank description
+		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, taskDescriptions),
+				"Should throw IllegalArgumentException when a task description is blank.");
+	}
+
+	@Test
+	void generateTasks_nullTaskDescriptionInList_throwsIllegalArgumentException() {
+		// Set up Tasks with a null description
+		List<String> taskDescriptions = Arrays.asList("Analyze bug", null, "Write tests");
+
+		// Try to generate task with a null description in the list
+		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, taskDescriptions),
+				"Should throw IllegalArgumentException when a task description in the list is null.");
+	}
+}
 	
 	
 	
