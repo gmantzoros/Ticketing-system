@@ -188,12 +188,13 @@ public class Ticket {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Ticket ticket)) return false;
-        return Objects.equals(id, ticket.id);
+        if (o == null || getClass() != o.getClass()) return false;
+        Ticket ticket = (Ticket) o;
+        return Objects.equals(getId(), ticket.getId()) && Objects.equals(getCustomer(), ticket.getCustomer()) && Objects.equals(getSoftwareSystem(), ticket.getSoftwareSystem()) && Objects.equals(getDescription(), ticket.getDescription());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id);
+        return Objects.hash(getId(), getCustomer(), getSoftwareSystem(), getDescription());
     }
 }

@@ -154,7 +154,7 @@ public class EngineerTest {
 	@Test
 	void generateTasks_emptyTaskDescriptions_throwsIllegalArgumentException() {
 		// Try to generate tasks with empty descriptions
-		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, Arrays.asList()),
+		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, List.of()),
 				"Should throw IllegalArgumentException when task descriptions are empty.");
 	}
 
