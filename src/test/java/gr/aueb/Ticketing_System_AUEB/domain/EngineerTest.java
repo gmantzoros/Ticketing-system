@@ -475,6 +475,56 @@ public class EngineerTest {
 		
 	}
 
+	@Test
+	void sendMessage_validInputs_messageAddedToTicket() {
+		// Arrange
+		ticket.setDiscussionMessages(new HashSet<>()); //Start with nothing
+
+		String messageContent = "I will address this issue shortly.";
+
+		// Send the message
+		engineer.sendMessage(ticket, messageContent);
+
+		// Validate the message was sent correctly
+		assertEquals(1, ticket.getDiscussionMessages().size(), "Ticket should have one discussion message.");
+		DiscussionMessage message = ticket.getDiscussionMessages().iterator().next();
+		assertEquals(messageContent, message.getContent(), "Message content should match.");
+		assertEquals(ticket, message.getTicket(), "Message should be associated with the correct ticket.");
+		assertEquals(engineer, message.getUser(), "Message should be sent by the correct engineer.");
+		assertNotNull(message.getSentTime(), "Message should have a sent time.");
+	}
+
+	@Test
+	void sendMessage_nullTicket_throwsIllegalArgumentException() {
+		// Only have msg content
+		String messageContent = "This is a test message.";
+
+		// Try to send message without ticket
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> engineer.sendMessage(null, messageContent));
+		assertEquals("Ticket cannot be null.", exception.getMessage());
+	}
+
+	@Test
+	void sendMessage_nullContent_throwsIllegalArgumentException() {
+		// null content in msg
+		String messageContent = null;
+
+		// Try to send message without content
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> engineer.sendMessage(ticket, messageContent));
+		assertEquals("Message content cannot be null or blank.", exception.getMessage());
+	}
+
+	@Test
+	void sendMessage_blankContent_throwsIllegalArgumentException() {
+		// blank content in msg
+		String messageContent = "   "; // Blank content
+
+		// Try to send message with blank content
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> engineer.sendMessage(ticket, messageContent));
+		assertEquals("Message content cannot be null or blank.", exception.getMessage());
+	}
+
+
 }
 	
 	

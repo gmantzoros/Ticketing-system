@@ -216,6 +216,37 @@ public class Engineer extends User {
     	t.setOpen(false);
     }
 
+    /**
+     * Sends a message as the Engineer to the discussion of a given ticket.
+     *
+     * @param ticket  the {@code Ticket} to which the message is sent.
+     * @param content the content of the message.
+     * @throws IllegalArgumentException if the ticket is {@code null}.
+     * @throws IllegalArgumentException if the content is {@code null} or blank.
+     */
+    public void sendMessage(Ticket ticket, String content) {
+        // Validate ticket
+        if (ticket == null) {
+            throw new IllegalArgumentException("Ticket cannot be null.");
+        }
+
+        // Validate content
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("Message content cannot be null or blank.");
+        }
+
+        // Create a new DiscussionMessage
+        DiscussionMessage message = new DiscussionMessage(content, LocalDateTime.now());
+
+        // Set associations
+        message.setTicket(ticket);
+        message.setUser(this); // 'this' refers to the Engineer sending the message
+
+        // Add the message to the ticket's discussion messages list
+        ticket.getDiscussionMessages().add(message);
+    }
+
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
