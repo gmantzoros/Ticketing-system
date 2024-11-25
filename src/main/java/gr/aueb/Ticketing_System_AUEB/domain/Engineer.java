@@ -146,6 +146,9 @@ public class Engineer extends User {
         if(! t.getOpen()){
             throw new IllegalArgumentException("Cannot add a closed ticket to openTickets set");
         }
+        if (openTickets.contains(t)) {
+			throw new IllegalArgumentException("Duplicate ticket cannot be added");
+		}
 
         openTickets.add(t);
     }

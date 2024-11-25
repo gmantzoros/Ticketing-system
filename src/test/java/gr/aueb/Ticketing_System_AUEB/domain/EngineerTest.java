@@ -349,6 +349,18 @@ public class EngineerTest {
 	}
 	
 	@Test
+	void cannotAddDuplicateTicket(){
+		//Arrange
+		engineer.addOpenTicket(ticket);
+		Ticket t2 = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
+		//Act-Assert
+		assertThrows(IllegalArgumentException.class, () -> {
+			engineer.addOpenTicket(t2);
+		});
+
+	}
+	
+	@Test
 	void canCloseHisOpenTicketWithCompletedTasks() {
 		
 		//Add a ticket to his Open ticket list
