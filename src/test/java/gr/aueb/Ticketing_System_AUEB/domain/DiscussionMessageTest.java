@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public class DiscussionMessageTest
@@ -111,7 +112,10 @@ public class DiscussionMessageTest
     @Test
     public void testEqualsWithNull() {
         DiscussionMessage message = new DiscussionMessage("Test Message", LocalDateTime.now());
-        Assertions.assertNotEquals(null, message, "DiscussionMessage should not be equal to null");
+
+        boolean res = message.equals(null);
+
+        Assertions.assertFalse(res,"DiscussionMessage should not be equal to null");
     }
 
     @Test
@@ -133,6 +137,50 @@ public class DiscussionMessageTest
         DiscussionMessage message = new DiscussionMessage("Test Message", LocalDateTime.now());
         String otherObject = "Some string object";
         Assertions.assertNotEquals(message, otherObject, "A DiscussionMessage should not be equal to an object of a different class");
+    }
+
+    @Test
+    public void cannonBeEqualWithDifferentFields()
+    {
+        //Arrange
+
+        //creating 2 random tickets
+        Ticket t1 = new Ticket(LocalDateTime.now(), null, "System crash on startup", true, null);
+        Ticket t2 = new Ticket(LocalDateTime.now(), LocalDateTime.now().plusDays(1), "No network", false, null);
+
+        //creating 2 random customers
+        Customer c1 = new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobSecurePw");
+        Customer c2 = new Customer("George","Ross","George@mail.com","GeorgeR","BetterPw");
+
+        //creating messages that differ in a single field
+        //dm = new DiscussionMessage("Starting message",DATETIME_1);
+        dm.setTicket(t1);
+        dm.setUser(c1);
+
+        DiscussionMessage dm2 = new DiscussionMessage();
+        dm2.setContent("Starting message different");
+        dm2.setTicket(t1);
+        dm2.setUser(c1);
+
+        DiscussionMessage dm3 = new DiscussionMessage();
+        dm3.setContent("Starting message");
+        dm3.setTicket(t2);
+        dm3.setUser(c1);
+
+        DiscussionMessage dm4 = new DiscussionMessage();
+        dm4.setContent("Starting message");
+        dm4.setTicket(t1);
+        dm4.setUser(c2);
+
+        //Act
+        boolean res1 = dm.equals(dm2);
+        boolean res2 = dm.equals(dm3);
+        boolean res3 = dm.equals(dm4);
+
+        //Assert
+        assertFalse(res1);
+        assertFalse(res2);
+        assertFalse(res3);
     }
 
 }
