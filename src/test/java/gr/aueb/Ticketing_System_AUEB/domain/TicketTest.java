@@ -280,8 +280,14 @@ public class TicketTest {
 
     @Test
     public void testEqualsWithNull() {
+        //Arrange
         Ticket ticket = new Ticket();
-        Assertions.assertNotEquals(null, ticket, "Ticket should not be equal to null");
+
+        //Act
+        boolean result = ticket.equals(null);
+
+        //Assert
+        Assertions.assertFalse(result);
     }
 
     @Test
@@ -302,5 +308,38 @@ public class TicketTest {
         Ticket ticket = new Ticket();
         DiscussionMessage dm = new DiscussionMessage();
         Assertions.assertNotEquals(ticket, dm, "A Ticket should not be equal to an object of a different class");
+    }
+
+    @Test
+    public void ticketsWithDifferentFieldsCannotBeEqual()
+    {
+        //Arrange
+        Customer c1 = new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobSecurePw");
+        Customer c2 = new Customer("George","Ross","George@mail.com","GeorgeR","BetterPw");
+
+        SoftwareSystem s1 = new SoftwareSystem("Ubuntu");
+        SoftwareSystem s2 = new SoftwareSystem("Windows 7");
+
+        Ticket t1 = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
+        t1.setCustomer(c1);
+        t1.setSoftwareSystem(s1);
+        Ticket t2 = new Ticket(LocalDateTime.now(), null, "Diff ticket description", true, null);
+        Ticket t3 = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
+        t3.setCustomer(c2);
+        t3.setSoftwareSystem(s1);
+        Ticket t4 = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
+        t4.setCustomer(c1);
+        t3.setSoftwareSystem(s2);
+
+        //Act
+        boolean res1 = t1.equals(t2);
+        boolean res2 = t1.equals(t3);
+        boolean res3 = t1.equals(t4);
+
+        //Assert
+        Assertions.assertFalse(res1);
+        Assertions.assertFalse(res2);
+        Assertions.assertFalse(res3);
+
     }
 }
