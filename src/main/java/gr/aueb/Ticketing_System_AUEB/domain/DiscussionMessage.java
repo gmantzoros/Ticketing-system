@@ -78,12 +78,13 @@ public class DiscussionMessage {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof DiscussionMessage discussionMessage)) return false;
-        return Objects.equals(id, discussionMessage.id);
+        if (o == null || getClass() != o.getClass()) return false;
+        DiscussionMessage that = (DiscussionMessage) o;
+        return Objects.equals(getId(), that.getId()) && Objects.equals(getTicket(), that.getTicket()) && Objects.equals(getUser(), that.getUser()) && Objects.equals(getContent(), that.getContent()) && Objects.equals(getSentTime(), that.getSentTime());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id);
+        return Objects.hash(getId(), getTicket(), getUser(), getContent(), getSentTime());
     }
 }

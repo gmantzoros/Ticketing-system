@@ -239,7 +239,7 @@ public class TicketTest {
 
         // Assertions
         Assertions.assertNotNull(retrievedMessages, "The discussion messages should not be null.");
-        //Assertions.assertEquals(3, retrievedMessages.size(), "The size of the discussion messages set should be 2.");
+        Assertions.assertEquals(3, retrievedMessages.size(), "The size of the discussion messages set should be 3.");
         Assertions.assertTrue(retrievedMessages.contains(message1), "The set should contain message1.");
         Assertions.assertTrue(retrievedMessages.contains(message2), "The set should contain message2.");
         Assertions.assertTrue(retrievedMessages.contains(message3), "The set should contain message3.");
