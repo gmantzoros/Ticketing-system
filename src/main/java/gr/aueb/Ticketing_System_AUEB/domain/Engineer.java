@@ -2,8 +2,10 @@ package gr.aueb.Ticketing_System_AUEB.domain;
 
 import jakarta.persistence.*;
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @DiscriminatorValue("ENGINEER")
@@ -15,6 +17,10 @@ public class Engineer extends User {
 	
 	@Embedded
 	private Performance performance;
+
+    //One Engineer can have many open tickets
+    @OneToMany(mappedBy = "engineer",fetch = FetchType.LAZY)
+    private Set<Ticket> openTickets = new HashSet<>();
 	
 	/**
      * Default constructor of Engineer
@@ -114,6 +120,49 @@ public class Engineer extends User {
 
         // Mark the task as completed
         task.setCompleted(true);
+    }
+
+    /**
+     * Retrieves the set of the Engineer's currently open tickets.
+     *
+     * @return a {@code Set<Ticket>} containing all open tickets.
+     */
+    public Set<Ticket> getOpenTickets(){
+        return openTickets;
+    }
+
+    /**
+     * Adds an open ticket to the Engineer's set of open tickets.
+     *
+     * @param t the {@code Ticket} to be added.
+     * @throws IllegalArgumentException if the ticket is {@code null}.
+     * @throws IllegalArgumentException if the ticket is not open.
+     */
+    public void addOpenTicket(Ticket t){
+        if(t==null){
+            throw new IllegalArgumentException("Ticket cannot be null");
+        }
+
+        if(! t.getOpen()){
+            throw new IllegalArgumentException("Cannot add a closed ticket to openTickets set");
+        }
+
+        openTickets.add(t);
+    }
+
+    /**
+     * Removes a ticket from the Engineer's set of open tickets.
+     *
+     * @param t the {@code Ticket} to be removed.
+     * @throws IllegalArgumentException if the ticket is {@code null}.
+     */
+    public void removeOpenTicket(Ticket t){
+
+        if(t==null){
+            throw new IllegalArgumentException("Ticket cannot be null");
+        }
+
+        openTickets.remove(t);
     }
 
     @Override

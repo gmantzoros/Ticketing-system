@@ -276,6 +276,78 @@ public class EngineerTest {
 		Assertions.assertNotEquals(e1.hashCode(), e2.hashCode(),
 				"Hash codes should be different when the objects have different field values.");
 	}
+
+	@Test
+	void canGetOpenTickets() {
+		// Act: Retrieve the set of open tickets
+		Set<Ticket> openTickets = engineer.getOpenTickets();
+
+		// Assert: The set should be empty
+		assertNotNull(openTickets, "Open tickets set should not be null");
+		assertTrue(openTickets.isEmpty(), "Open tickets set should initially be empty");
+	}
+
+	@Test
+	void canAddOpenTicket() {
+		// Act: Add an open ticket to the manager
+		engineer.addOpenTicket(ticket);
+
+		// Assert: The openTickets set should contain the added ticket
+		var openTickets = engineer.getOpenTickets();
+		assertNotNull(openTickets);
+		assertEquals(1, openTickets.size(), "Open tickets set should have size 1");
+		assertTrue(openTickets.contains(ticket), "Open ticket should be added to the set");
+	}
+
+	@Test
+	void addingNullTicketThrowsException() {
+		// Act & Assert: Adding a null ticket should throw an exception
+		IllegalArgumentException exception = assertThrows(
+				IllegalArgumentException.class,
+				() -> engineer.addOpenTicket(null),
+				"Adding a null ticket should throw IllegalArgumentException"
+		);
+		assertEquals("Ticket cannot be null", exception.getMessage());
+	}
+
+	@Test
+	void addingClosedTicketThrowsException() {
+		// Arrange: TicketManager and a closed ticket
+		Ticket closedTicket = new Ticket(LocalDateTime.now(), LocalDateTime.now().plusDays(1), "Fix critical bug", false, null);
+
+		// Act & Assert: Adding a closed ticket should throw an exception
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> engineer.addOpenTicket(closedTicket),
+				"Adding a closed ticket should throw IllegalArgumentException"
+		);
+		assertEquals("Cannot add a closed ticket to openTickets set", exception.getMessage());
+	}
+
+	@Test
+	void canRemoveOpenTicket() {
+		// Arrange: Add an open ticket to the manager
+		engineer.addOpenTicket(ticket);
+		assertTrue(engineer.getOpenTickets().contains(ticket), "Open ticket should initially be in the set");
+
+		// Act: Remove the ticket
+		engineer.removeOpenTicket(ticket);
+
+		// Assert: The ticket should no longer be in the set
+		assertFalse(engineer.getOpenTickets().contains(ticket), "Open ticket should be removed from the set");
+		assertEquals(0, engineer.getOpenTickets().size(), "Open tickets set should be empty after removal");
+	}
+
+	@Test
+	void removingNullTicketThrowsException() {
+
+		// Act & Assert: Removing a null ticket should throw an exception
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> engineer.removeOpenTicket(null),
+				"Removing a null ticket should throw IllegalArgumentException"
+		);
+		assertEquals("Ticket cannot be null", exception.getMessage());
+	}
+
 }
 	
 	
