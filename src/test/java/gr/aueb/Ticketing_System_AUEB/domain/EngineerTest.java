@@ -1,6 +1,8 @@
 package gr.aueb.Ticketing_System_AUEB.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,8 +19,6 @@ public class EngineerTest {
 	private SoftwareSystem system1;
 	private Engineer engineer;
 	private Ticket ticket;
-	private Task task1;
-	private Task task2;
 	
 	
 	
@@ -143,7 +143,7 @@ public class EngineerTest {
 
 		// Test that they are generated correctly
 		Set<Task> tasks = ticket.getTasks();
-		assertEquals(5, tasks.size(), "The ticket should have 5 tasks."); //3 now + 2 from beforeEach
+		assertEquals(3, tasks.size(), "The ticket should have 3 tasks.");
 
 		// Verify each task
 		for (Task task : tasks) {
@@ -179,7 +179,61 @@ public class EngineerTest {
 		assertThrows(IllegalArgumentException.class, () -> engineer.generateTasks(ticket, taskDescriptions),
 				"Should throw IllegalArgumentException when a task description in the list is null.");
 	}
+	
+	@Test
+	void equalEngineers() {
+		SoftwareSystem system2 = new SoftwareSystem("Windows 98");
+		Engineer e1 = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+		Engineer e2 = new Engineer("Kostas", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+		Engineer e3 = new Engineer("giannis", "Telakis", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+		Engineer e4 = new Engineer("giannis", "papadopoulos", "kostas@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+		Engineer e5 = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system2, 5.4f, Duration.ofMinutes(45), 75);
+		Assertions.assertEquals(engineer, e1, "Objects with identical field values should be equal");
+		// Test for objects with different field values
+		Assertions.assertNotEquals(engineer, e2, "Objects with different field values should not be equal");
+		Assertions.assertNotEquals(engineer, e3, "Objects with different field values should not be equal");
+		Assertions.assertNotEquals(engineer, e4, "Objects with different field values should not be equal");
+		Assertions.assertNotEquals(engineer, e5, "Objects with different field values should not be equal");
+		// Test for comparison with null
+		Assertions.assertNotEquals(null, engineer, "An object should not be equal to null");
+		// Test for comparison with an object of a different class
+		Ticket ticket  = new Ticket();
+		Assertions.assertNotEquals(engineer, ticket, "An object should not be equal to an object of a different class");
+	}
+	
+	@Test
+	public void engineerCannotEqualWithNull() {
 
+		//Arrange
+		Engineer e1 = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+
+		//Act
+		boolean result =  e1.equals(null);
+
+		//Assert
+		Assertions.assertEquals(false,result);
+
+	}
+	
+	@Test
+	public void testHashCode() {
+		// Create two identical objects
+		Engineer e1 = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+		
+
+		Engineer e2 = new Engineer("giannis", "papadopoulos", "giannis@example.com", "john", "valid12345", system1, 5.4f, Duration.ofMinutes(45), 75);
+
+		// Ensure the hash codes are the same for identical objects
+		Assertions.assertEquals(e1.hashCode(), e2.hashCode(),
+				"Hash codes should be the same for objects with identical field values.");
+
+		// Modify engineer2 to have different values
+		e2.setFirstName("Ioannis");
+
+		// Ensure the hash codes are different for objects with different field values
+		Assertions.assertNotEquals(e1.hashCode(), e2.hashCode(),
+				"Hash codes should be different when the objects have different field values.");
+	}
 }
 	
 	
