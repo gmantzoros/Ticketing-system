@@ -2,6 +2,7 @@ package gr.aueb.Ticketing_System_AUEB.domain;
 
 import jakarta.persistence.*;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -198,6 +199,21 @@ public class Engineer extends User {
     	        }
     	}
     	return true;
+    }
+    
+    /**
+     * Closes a ticket from the Engineer's set of open tickets that has completed tasks and can be closed.
+     *
+     * @param t the {@code Ticket} to be closed.
+     */
+    public void closeTicket(Ticket t) {
+    	
+    	if (!this.canCloseTicket(t)) {
+            throw new IllegalStateException("The ticket cannot be closed. Ensure all conditions are met.");
+        }
+    	this.removeOpenTicket(t);
+    	t.setClosedTime(LocalDateTime.now());
+    	t.setOpen(false);
     }
 
     @Override

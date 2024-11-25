@@ -442,6 +442,38 @@ public class EngineerTest {
 	    Assertions.assertFalse(result, "The ticket should not be closable when a task is not completed.");
 		
 	}
+	
+	@Test
+	void canCloseTicket() {
+		
+		Assertions.assertEquals(true,ticket.getOpen(),"The ticket should be open.");
+		//Add a ticket to his Open ticket list
+		engineer.addOpenTicket(ticket);
+		//Tasks 1 and 2 are completed 
+		engineer.completeTask(ticket, task1);
+		engineer.completeTask(ticket, task2);
+		engineer.closeTicket(ticket);
+		
+	    Assertions.assertEquals(false,ticket.getOpen(),"The ticket should be closed.");
+		
+	}
+	
+	@Test
+	void cannotCloseTicket() {
+		
+		Assertions.assertEquals(true,ticket.getOpen(),"The ticket should be open.");
+		//Add a ticket to his Open ticket list
+		engineer.addOpenTicket(ticket);
+		//Task 1  is completed but not Task 2
+		engineer.completeTask(ticket, task1);
+		assertThrows(IllegalStateException.class, () -> {
+			engineer.closeTicket(ticket);
+		});
+		
+		
+	    Assertions.assertEquals(true,ticket.getOpen(),"The ticket should be closed.");
+		
+	}
 
 }
 	
