@@ -26,6 +26,29 @@ public class Customer extends User {
     }
 
     /**
+     * Starts a new ticket for this customer.
+     *
+     * @param description      Description of the ticket issue.
+     * @param softwareSystem   The software system associated with the ticket.
+     * @return The newly created ticket.
+     * @throws IllegalArgumentException if the description is null or blank.
+     */
+    public Ticket startNewTicket(String description, SoftwareSystem softwareSystem) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException("Ticket description cannot be null or blank.");
+        }
+
+        Ticket ticket = new Ticket();
+        ticket.setCreatedTime(LocalDateTime.now());
+        ticket.setDescription(description);
+        ticket.setOpen(true); // A new ticket is open by default
+        ticket.setCustomer(this); // Associate the ticket with this customer
+        ticket.setSoftwareSystem(softwareSystem); //Associate the ticket with this software system
+
+        return ticket;
+    }
+
+    /**
      * Sends a message to the discussion of a ticket.
      *
      * @param ticket  The ticket to which the message is being sent.

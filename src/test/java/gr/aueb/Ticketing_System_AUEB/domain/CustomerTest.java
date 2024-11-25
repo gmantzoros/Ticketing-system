@@ -14,6 +14,7 @@ public class CustomerTest
 
     private Customer c1;
     private Ticket ticket;
+    private SoftwareSystem system;
 
     @BeforeEach
     public void makeCustomer()
@@ -22,6 +23,7 @@ public class CustomerTest
         c1= new Customer("Bob","Brown","Bob@mail.com","BobTheUser","BobPassword");
         ticket = new Ticket(LocalDateTime.now(), null, "Website issue", true, null);
         ticket.setDiscussionMessages(new HashSet<>());
+        system = new SoftwareSystem("Windows 11");
     }
 
     @Test
@@ -230,5 +232,41 @@ public class CustomerTest
         IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> c1.sendMessage(ticket, messageContent));
         Assertions.assertEquals("Message content cannot be null or blank.", exception.getMessage());
     }
+
+    @Test
+    void startNewTicket_validInputs_createsTicket() {
+        // Set ticket description
+        String description = "Issue with login functionality.";
+
+        // Start the new ticket
+        Ticket ticket = c1.startNewTicket(description, system);
+
+        // Assert
+        Assertions.assertNotNull(ticket, "Ticket should not be null.");
+        Assertions.assertEquals(description, ticket.getDescription(), "Description should match the input.");
+        Assertions.assertTrue(ticket.getOpen(), "New ticket should be open.");
+        Assertions.assertEquals(c1, ticket.getCustomer(), "Ticket should be associated with the correct customer.");
+        Assertions.assertEquals(system, ticket.getSoftwareSystem(), "Ticket should be associated with the correct software system.");
+        Assertions.assertNotNull(ticket.getCreatedTime(), "Ticket should have a created time.");
+        Assertions.assertTrue(ticket.getCreatedTime().isBefore(LocalDateTime.now().plusSeconds(1)), "Created time should be recent.");
+    }
+
+    @Test
+    void startNewTicket_nullDescription_throwsIllegalArgumentException() {
+        // Try to start a ticket with null description
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> c1.startNewTicket(null, system));
+        Assertions.assertEquals("Ticket description cannot be null or blank.", exception.getMessage());
+    }
+
+    @Test
+    void startNewTicket_blankDescription_throwsIllegalArgumentException() {
+        // Try to start a ticket with blank description
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> c1.startNewTicket("   ", system));
+        Assertions.assertEquals("Ticket description cannot be null or blank.", exception.getMessage());
+    }
+
+
 
 }
