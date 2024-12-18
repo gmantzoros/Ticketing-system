@@ -15,9 +15,25 @@ public class TaskTest {
 
     private Task task;
 
+    private Task subtaskA;
+    private Task subtaskB;
+    private Task mainTask;
+
     @BeforeEach
     void createTask(){
         task = new Task("Sample Description", false);
+
+        //Initialize  main and secondary tasks
+        subtaskA = new Task("First prerequisite", false);
+        subtaskB = new Task("Second prerequisite", false);
+        mainTask = new Task("The main task", false);
+
+        //populate mainTask with 2 prerequisites
+        Set<Task> subtasks = new HashSet<>();
+        subtasks.add(subtaskA);
+        subtasks.add(subtaskB);
+        mainTask.setPreviousTasks(subtasks);
+
     }
 
     @Test
@@ -149,5 +165,22 @@ public class TaskTest {
         //Assert
         assertFalse(res1);
         assertFalse(res2);
+    }
+
+    @Test
+    public void cannotCompleteWithoutPrerequisites(){
+        assertFalse(mainTask.canCompleteTask());
+    }
+
+    @Test
+    public void canCompleteWithCompletedPrerequisites(){
+
+        // 1/2 preqs completed
+        subtaskA.setCompleted(true);
+        assertFalse(mainTask.canCompleteTask());
+
+        // 2/2 preqs completed
+        subtaskB.setCompleted(true);
+        assertTrue(mainTask.canCompleteTask());
     }
 }

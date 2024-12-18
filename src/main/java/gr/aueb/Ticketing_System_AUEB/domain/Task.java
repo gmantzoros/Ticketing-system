@@ -45,6 +45,8 @@ public class Task {
         this.isCompleted = isCompleted;
     }
 
+
+    // Getters & Setters
     public String getDescription() {
         return description;
     }
@@ -59,7 +61,6 @@ public class Task {
     public Boolean getCompleted() {
         return isCompleted;
     }
-
 
     public void setCompleted(Boolean completed) {
         isCompleted = completed;
@@ -85,6 +86,8 @@ public class Task {
         this.previousTasks = previousTasks;
     }
 
+    // Equals & hash Code
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -95,5 +98,18 @@ public class Task {
     @Override
     public int hashCode() {
         return Objects.hash(getId(), getTicket(), getDescription());
+    }
+
+    /**
+     * Evaluates whether a task can be completed, based on the state of its prerequisites
+     * @return If the task can be completed
+     */
+    public boolean canCompleteTask(){
+
+        //to close a task all task that it depends on must also be closed
+        for (Task task : previousTasks){
+            if(!task.getCompleted()) return false; //if even one prerequisite is not completed then task cannot complete
+        }
+        return true;
     }
 }
