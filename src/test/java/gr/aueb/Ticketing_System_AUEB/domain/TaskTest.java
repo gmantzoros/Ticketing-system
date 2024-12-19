@@ -168,6 +168,63 @@ public class TaskTest {
     }
 
     @Test
+    void canAddPrerequisiteTask() {
+        // Act
+        task.addPrerequisiteTask(subtaskA);
+        //Assert
+        assertTrue(task.getPreviousTasks().contains(subtaskA));
+    }
+
+    @Test
+    void cannotAddDuplicateTask() {
+        // Act
+        task.addPrerequisiteTask(subtaskA);
+        //Assert
+        assertTrue(task.getPreviousTasks().contains(subtaskA));
+        assertEquals(1,task.getPreviousTasks().size() );
+    }
+
+    @Test
+    void cannotAddNullPrerequisiteTask() {
+        // Act-Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
+                task.addPrerequisiteTask(null));
+        assertEquals("Task cannot be null", exception.getMessage());
+    }
+
+    @Test
+    void testRemovePrerequisiteTask() {
+        // Arrange
+        task.addPrerequisiteTask(subtaskA);
+        task.addPrerequisiteTask(subtaskB);
+
+        //Act
+        task.removePrerequisiteTask(subtaskA); // Remove an existing task
+
+        //Assert
+        assertFalse(task.getPreviousTasks().contains(subtaskA));
+        assertEquals(1, task.getPreviousTasks().size());
+        task.removePrerequisiteTask(subtaskA); // Remove a non-existing task (should do nothing)
+        assertEquals(1, task.getPreviousTasks().size());
+    }
+
+    @Test
+    void removeWithNoPrerequisiteTasksPresentDoesNothing() {
+        // Act
+        task.removePrerequisiteTask(subtaskB);
+        // Assert
+        assertTrue(task.getPreviousTasks().isEmpty());
+    }
+
+    @Test
+    void cannotRemoveNullPrerequisiteTask() {
+        // Act-Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
+                task.removePrerequisiteTask(null));
+        assertEquals("Task cannot be null", exception.getMessage());
+    }
+
+    @Test
     public void cannotCompleteWithoutPrerequisites(){
         assertFalse(mainTask.canCompleteTask());
     }

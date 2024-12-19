@@ -100,6 +100,28 @@ public class Task {
         return Objects.hash(getId(), getTicket(), getDescription());
     }
 
+    //Additional Functionality
+
+    /**
+     * Adds a task to the prerequisites
+     * @param task The task to be added
+     */
+    public void addPrerequisiteTask(Task task){
+        if(task==null) throw new IllegalArgumentException("Task cannot be null");
+        previousTasks.add(task); //it will not be added if it already exists
+    }
+
+    /**
+     * Removes a task from the prerequisites
+     * @param task The task to be added
+     */
+    public void removePrerequisiteTask(Task task){
+        if(task==null) throw new IllegalArgumentException("Task cannot be null");
+        if(previousTasks.isEmpty()) return;
+        previousTasks.remove(task);
+    }
+
+
     /**
      * Evaluates whether a task can be completed, based on the state of its prerequisites
      * @return If the task can be completed
