@@ -18,6 +18,8 @@ public class TicketTest {
     //Dependencies
     private DiscussionMessage messageA;
     private DiscussionMessage messageB;
+    private Task taskA;
+    private Task taskB;
 
     //SUT
     private Ticket ticket;
@@ -28,6 +30,8 @@ public class TicketTest {
 
         messageA = new DiscussionMessage("Message A",DATETIME_1);
         messageB = new DiscussionMessage("Message B",DATETIME_1);
+        taskA = new Task("First task", false);
+        taskB = new Task("Second task", false);
     }
 
     @Test
@@ -407,5 +411,58 @@ public class TicketTest {
                 ticket.removeDiscussionMessage(null));
         assertEquals("Discussion message cannot be null", exception.getMessage());
     }
+
+    @Test
+    void cannotCloseTicketWithZeroTasks() {
+        // Act
+        boolean result = ticket.canCloseTicket();
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void cannotCloseTicketWithIncompleteTasks() {
+        // Arrange
+        var ticketTasks = ticket.getTasks();
+        ticketTasks.add(taskA);
+
+        // Act
+        boolean result = ticket.canCloseTicket();
+
+        // Assert
+        assertFalse(taskA.getCompleted()); //task not completed
+        assertFalse(result); //thus ticket cannot close
+    }
+
+    @Test
+    void cannotCloseTicketWithNullTask() {
+        // Arrange
+        var ticketTasks = ticket.getTasks();
+        ticketTasks.add(null); //adding a null ticket on purpose
+
+        // Act
+        boolean result = ticket.canCloseTicket();
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void canCloseTicketWhenAllTasksAreCompleted() {
+        // Arrange
+        var ticketTasks = ticket.getTasks();
+        ticketTasks.add(taskA);
+        ticketTasks.add(taskB);
+        taskA.setCompleted(true);
+        taskB.setCompleted(true);
+
+        // Act
+        boolean result = ticket.canCloseTicket();
+
+        // Assert
+        assertTrue(result);
+    }
+
+
 
 }

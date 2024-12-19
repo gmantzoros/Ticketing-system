@@ -219,4 +219,25 @@ public class Ticket {
         if(discussionMessages.isEmpty()) return;
         discussionMessages.remove(dm);
     }
+
+    /**
+     * Evaluates whether the ticket can be closed based on its tasks
+     * @return true if all the required tasks have been completed
+     */
+    public boolean canCloseTicket(){
+        // Retrieve tasks
+        if(tasks ==  null) return false;
+
+        if (tasks.isEmpty()) {
+            return false; // Cannot close ticket if it has 0 tasks
+        }
+
+        //check if all tasks are completed
+        for (Task task : tasks) {
+            if (task == null || !task.getCompleted()) {
+                return false; // Return false if a task is null or not completed
+            }
+        }
+        return true;
+    }
 }

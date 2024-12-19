@@ -185,20 +185,8 @@ public class Engineer extends User {
     	if (!this.getOpenTickets().contains(t)) {
     	        return false; // ticket is not part of this engineer's open tickets
     	    }
-    	
-    	// Retrieve tasks 
-    	Set<Task> tasks = t.getTasks(); 
-    	if (tasks == null || tasks.isEmpty()) {
-    	        return false; // Cannot close ticket if tasks are null or empty
-    	}
-    	
-    	//check if all tasks are completed
-    	for (Task task : tasks) {
-    	        if (task == null || !task.getCompleted()) {
-    	            return false; // Return false if a task is null or not completed
-    	        }
-    	}
-    	return true;
+
+        return t.canCloseTicket(); //if ticket cannot close this function will also return false
     }
     
     /**
