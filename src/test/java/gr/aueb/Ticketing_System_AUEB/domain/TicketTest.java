@@ -9,16 +9,25 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TicketTest {
 
+    private static final LocalDateTime DATETIME_1 = LocalDateTime.of(2024, 2, 2,12,45);
+
+    //Dependencies
+    private DiscussionMessage messageA;
+    private DiscussionMessage messageB;
+
+    //SUT
     private Ticket ticket;
 
     @BeforeEach
     void createTicket() {
         ticket = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
+
+        messageA = new DiscussionMessage("Message A",DATETIME_1);
+        messageB = new DiscussionMessage("Message B",DATETIME_1);
     }
 
     @Test
@@ -152,7 +161,7 @@ public class TicketTest {
     public void canSetIsOpenTrueWithNullClosedTime() {
         ticket.setClosedTime(null); // Ensure closedTime is null
         Assertions.assertDoesNotThrow(() -> ticket.setOpen(true)); // Should not throw
-        Assertions.assertTrue(ticket.getOpen());
+        assertTrue(ticket.getOpen());
     }
 
     @Test
@@ -240,9 +249,9 @@ public class TicketTest {
         // Assertions
         Assertions.assertNotNull(retrievedMessages, "The discussion messages should not be null.");
         Assertions.assertEquals(3, retrievedMessages.size(), "The size of the discussion messages set should be 3.");
-        Assertions.assertTrue(retrievedMessages.contains(message1), "The set should contain message1.");
-        Assertions.assertTrue(retrievedMessages.contains(message2), "The set should contain message2.");
-        Assertions.assertTrue(retrievedMessages.contains(message3), "The set should contain message3.");
+        assertTrue(retrievedMessages.contains(message1), "The set should contain message1.");
+        assertTrue(retrievedMessages.contains(message2), "The set should contain message2.");
+        assertTrue(retrievedMessages.contains(message3), "The set should contain message3.");
     }
 
     @Test
@@ -342,4 +351,61 @@ public class TicketTest {
         Assertions.assertFalse(res3);
 
     }
+
+    @Test
+    void canAddDiscussionMessage() {
+        // Act
+        ticket.addDiscussionMessage(messageA);
+        // Assert
+        assertTrue(ticket.getDiscussionMessages().contains(messageA));
+        assertEquals(1, ticket.getDiscussionMessages().size());
+    }
+
+    @Test
+    void cannotAddDuplicateDiscussionMessage() {
+        // Act
+        ticket.addDiscussionMessage(messageA);
+        ticket.addDiscussionMessage(messageA); //Try to add the same message again
+        // Assert
+        assertEquals(1, ticket.getDiscussionMessages().size());
+    }
+
+    @Test
+    void cannotAddNullDiscussionMessage() {
+        // Act-Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
+                ticket.addDiscussionMessage(null));
+        assertEquals("Discussion message cannot be null", exception.getMessage());
+    }
+
+    @Test
+    void canRemoveDiscussionMessage() {
+        // Arrange
+        ticket.addDiscussionMessage(messageA);
+        ticket.addDiscussionMessage(messageB);
+
+        // Act
+        ticket.removeDiscussionMessage(messageA); // Remove an existing message
+
+        // Assert
+        assertFalse(ticket.getDiscussionMessages().contains(messageA));
+        assertEquals(1, ticket.getDiscussionMessages().size());
+    }
+
+    @Test
+    void removeWithNoDiscussionMessagesPresentDoesNothing() {
+        // Act
+        ticket.removeDiscussionMessage(messageB);
+        // Assert
+        assertTrue(ticket.getDiscussionMessages().isEmpty());
+    }
+
+    @Test
+    void cannotRemoveNullDiscussionMessage() {
+        // Act-Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
+                ticket.removeDiscussionMessage(null));
+        assertEquals("Discussion message cannot be null", exception.getMessage());
+    }
+
 }

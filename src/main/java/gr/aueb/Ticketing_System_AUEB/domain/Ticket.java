@@ -186,6 +186,7 @@ public class Ticket {
         this.discussionMessages = discussionMessages;
     }
 
+    // Equals and hash code
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -196,5 +197,26 @@ public class Ticket {
     @Override
     public int hashCode() {
         return Objects.hash(getId(), getCustomer(), getSoftwareSystem(), getDescription());
+    }
+
+    // Additional domain functionality
+
+    /**
+     * Adds a task to the prerequisites
+     * @param dm The task to be added
+     */
+    public void addDiscussionMessage(DiscussionMessage dm){
+        if(dm==null) throw new IllegalArgumentException("Discussion message cannot be null");
+        discussionMessages.add(dm); //it will not be added if it already exists
+    }
+
+    /**
+     * Removes a task from the prerequisites
+     * @param dm The task to be added
+     */
+    public void removeDiscussionMessage(DiscussionMessage dm){
+        if(dm==null) throw new IllegalArgumentException("Discussion message cannot be null");
+        if(discussionMessages.isEmpty()) return;
+        discussionMessages.remove(dm);
     }
 }
