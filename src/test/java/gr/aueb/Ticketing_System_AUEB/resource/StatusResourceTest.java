@@ -26,6 +26,8 @@ public class StatusResourceTest
         when().get(API_ROOT + STATUS )
                 .then()
                 .statusCode(200);
+     
+     
     }
 
 }
