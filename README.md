@@ -7,7 +7,7 @@ information on the problem, the dates of creation and closing and can be evaluat
 is created, it is assigned automatically to the most suitable engineer, the one with the least workload,  i.e. who has the least open tickets at 
 the time, or, in case of a tie, the one who has resolved the fewest tickets that day. The enginner is responsible for creating **tasks** that align with the objectives of the ticket. Each **task** must be fully completed and verified before the ticket can be marked as closed. The customer and the engineer can discuss on the open ticket. The ticket is closed by the engineer once the issue is resolved.  
 Other than registering, the human entities must first login to their account, before carrying out any of their other actions.
-The key actions of the human entities in the software, namely Customer, Engineer and Admin, are described below:
+The key actions of the human entities in the software, namely Customer, Engineer and Admin, are described below :
 
 A Customer:  
 - Can create an account by providing their personal info ( e.g. first name, last name, email, phone).
