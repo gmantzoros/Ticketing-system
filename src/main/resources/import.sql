@@ -4,4 +4,3 @@ DELETE FROM tasks;
 DELETE FROM tickets;
 DELETE FROM users;
 DELETE FROM softwaresystems;
-

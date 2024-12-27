@@ -5,6 +5,7 @@ target/*
 
 #Ignore db files
 test.mv.db
+test.trace.db
 
 # Ignore IDE config folders
 .vs
