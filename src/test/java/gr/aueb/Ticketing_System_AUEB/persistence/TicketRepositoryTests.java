@@ -1,0 +1,272 @@
+package gr.aueb.Ticketing_System_AUEB.persistence;
+
+import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
+import gr.aueb.Ticketing_System_AUEB.domain.DiscussionMessage;
+import gr.aueb.Ticketing_System_AUEB.domain.Task;
+import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
+import gr.aueb.Ticketing_System_AUEB.domain.User;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
+
+@QuarkusTest
+public class TicketRepositoryTests extends IntegrationBase {
+
+    //SUT
+    private final TicketRepository _ticketRepo =  new TicketRepository();
+    private final UserRepository _userRepo = new UserRepository();
+
+    @Test
+    public void importIsOK(){
+        var ticketCount = _ticketRepo.count();
+        Assertions.assertEquals(2,ticketCount, "There should be 2 Imported Tickets in the database");
+    }
+
+    @Test
+    public void testGetTickets() {
+        var tickets = _ticketRepo.getTickets();
+        Assertions.assertEquals(2, tickets.size(), "There should be 2 Tickets in the database");
+    }
+
+    @Test
+    public void testGetTicketById() {
+        var ticket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(ticket.isPresent(), "Ticket with ID 2001 should exist in the database");
+        Assertions.assertEquals("System crash on startup", ticket.get().getDescription(), "Ticket with ID 2001 should have the correct description");
+    }
+
+    @Test
+    @Transactional
+    public void testUpdateTicketDescription() {
+        // Retrieve an existing ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+
+        // Update the ticket's description
+        _ticketRepo.updateTicketDescription(existingTicket.get().getId(), "Updated Description");
+
+        // Retrieve the updated ticket
+        Optional<Ticket> updatedTicket = _ticketRepo.findTicketById(existingTicket.get().getId());
+
+        // Verify the ticket's description has been updated
+        Assertions.assertTrue(updatedTicket.isPresent(), "Updated ticket should be retrievable");
+        Assertions.assertEquals("Updated Description", updatedTicket.get().getDescription(), "Ticket description should be updated");
+    }
+
+    @Test
+    @Transactional
+    public void testGetOpenTicketsByCustomer() {
+        // Retrieve open tickets for a customer with ID 10002
+        List<Ticket> openTickets = _ticketRepo.getOpenTicketsByCustomer(10002);
+
+        // Verify that the list of open tickets is not empty
+        Assertions.assertFalse(openTickets.isEmpty(), "There should be open tickets for the customer with ID 10002");
+
+        // Verify that all retrieved tickets belong to the customer and are open
+        for (Ticket ticket : openTickets) {
+            Assertions.assertEquals(10002, ticket.getCustomer().getId(), "Ticket should belong to the customer with ID 10002");
+            Assertions.assertTrue(ticket.getOpen(), "Ticket should be open");
+        }
+    }
+
+    @Test
+    @Transactional
+    public void testGetClosedTicketsByCustomer() {
+        // Retrieve closed tickets for a customer with ID 10003
+        List<Ticket> closedTickets = _ticketRepo.getClosedTicketsByCustomer(10003);
+
+        // Verify that the list of closed tickets is not empty
+        Assertions.assertFalse(closedTickets.isEmpty(), "There should be closed tickets for the customer with ID 10003");
+
+        // Verify that all retrieved tickets belong to the customer and are closed
+        for (Ticket ticket : closedTickets) {
+            Assertions.assertEquals(10003, ticket.getCustomer().getId(), "Ticket should belong to the customer with ID 10003");
+            Assertions.assertFalse(ticket.getOpen(), "Ticket should be closed");
+        }
+    }
+
+    @Test
+    @Transactional
+    public void testGetOpenTicketsByEngineer() {
+        // Retrieve open tickets for an engineer with ID 10004
+        List<Ticket> openTickets = _ticketRepo.getOpenTicketsByEngineer(10004);
+
+        // Verify that the list of open tickets is not empty
+        Assertions.assertFalse(openTickets.isEmpty(), "There should be open tickets for the engineer with ID 10004");
+
+        // Verify that all retrieved tickets belong to the engineer and are open
+        for (Ticket ticket : openTickets) {
+            Assertions.assertEquals(10004, ticket.getEngineer().getId(), "Ticket should belong to the engineer with ID 10004");
+            Assertions.assertTrue(ticket.getOpen(), "Ticket should be open");
+        }
+    }
+
+    @Test
+    @Transactional
+    public void testGetClosedTicketsByEngineer() {
+        // Retrieve closed tickets for an engineer with ID 10005
+        List<Ticket> closedTickets = _ticketRepo.getClosedTicketsByEngineer(10005);
+
+        // Verify that the list of closed tickets is not empty
+        Assertions.assertFalse(closedTickets.isEmpty(), "There should be closed tickets for the engineer with ID 10005");
+
+        // Verify that all retrieved tickets belong to the engineer and are closed
+        for (Ticket ticket : closedTickets) {
+            Assertions.assertEquals(10005, ticket.getEngineer().getId(), "Ticket should belong to the engineer with ID 10005");
+            Assertions.assertFalse(ticket.getOpen(), "Ticket should be closed");
+        }
+    }
+
+    @Test
+    @Transactional
+    public void testMarkTaskAsCompleteAndCloseTicketAndSubmitReview() {
+        // Retrieve an existing open ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+        Assertions.assertTrue(existingTicket.get().getOpen(), "Ticket with ID 2001 should be open");
+
+        //Mark Tasks as completed
+        existingTicket.get().getTasks().forEach(task -> _ticketRepo.markTaskAsComplete(existingTicket.get().getId(), task.getId()));
+        //Make sure all the tasks are completed
+        Assertions.assertTrue(existingTicket.get().getTasks().stream().allMatch(Task::getCompleted), "All tasks should be marked as completed");
+
+        // Close the ticket
+        _ticketRepo.closeTicket(existingTicket.get().getId());
+
+        // Retrieve the updated ticket and verify it is closed
+        Optional<Ticket> closedTicket = _ticketRepo.findTicketById(existingTicket.get().getId());
+        Assertions.assertTrue(closedTicket.isPresent(), "Closed ticket should be retrievable");
+        Assertions.assertFalse(closedTicket.get().getOpen(), "Ticket should be closed");
+
+        // Submit a review for the closed ticket
+        _ticketRepo.submitReview(closedTicket.get().getId(), 9);
+
+        // Retrieve the updated ticket and verify the review score
+        Optional<Ticket> reviewedTicket = _ticketRepo.findTicketById(closedTicket.get().getId());
+        Assertions.assertTrue(reviewedTicket.isPresent(), "Reviewed ticket should be retrievable");
+        Assertions.assertEquals(9, reviewedTicket.get().getReviewScore(), "Ticket review score should be updated");
+    }
+
+    @Test
+    @Transactional
+    public void testGetTasksByTicket() {
+        // Retrieve tasks for a ticket with ID 2001
+        List<Task> tasks = _ticketRepo.getTasksByTicket(2001);
+
+        // Make sure there are 3 imported tasks for the ticket
+        Assertions.assertEquals(3, tasks.size(), "There should be 3 tasks for the ticket with ID 2001");
+
+        // Verify that the list of tasks is not empty
+        Assertions.assertFalse(tasks.isEmpty(), "There should be tasks for the ticket with ID 2001");
+
+        // Verify that all retrieved tasks belong to the ticket
+        for (Task task : tasks) {
+            Assertions.assertEquals(2001, task.getTicket().getId(), "Task should belong to the ticket with ID 2001");
+        }
+    }
+
+    @Test
+    @Transactional
+    public void testAddTaskToTicket() {
+        // Retrieve an existing ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+
+        // Create a new task
+        Task newTask = new Task("New Task", false);
+
+        // Add the new task to the ticket
+        _ticketRepo.addTaskToTicket(existingTicket.get().getId(), newTask, null);
+
+        // Retrieve the updated ticket
+        Optional<Ticket> updatedTicket = _ticketRepo.findTicketById(existingTicket.get().getId());
+
+        // Verify the new task has been added to the ticket
+        Assertions.assertTrue(updatedTicket.isPresent(), "Updated ticket should be retrievable");
+        Assertions.assertTrue(updatedTicket.get().getTasks().contains(newTask), "New task should be added to the ticket");
+    }
+
+    @Test
+    @Transactional
+    public void testAddPrerequisiteTask() {
+        // Retrieve an existing ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+
+        // Retrieve an existing task
+        Optional<Task> existingTask = _ticketRepo.getTasksByTicket(2001).stream().findFirst();
+        Assertions.assertTrue(existingTask.isPresent(), "Task for ticket with ID 2001 should exist in the database");
+
+        // Create a new task
+        Task newTask = new Task("New Task", false);
+
+        // Add the new task as a prerequisite to the existing task
+        existingTask.get().addPrerequisiteTask(newTask);
+
+        // Retrieve the updated task
+        Optional<Task> updatedTask = _ticketRepo.getTasksByTicket(2001).stream().filter(task -> task.getId().equals(existingTask.get().getId())).findFirst();
+
+        // Verify the new task has been added as a prerequisite to the existing task
+        Assertions.assertTrue(updatedTask.isPresent(), "Updated task should be retrievable");
+        Assertions.assertTrue(updatedTask.get().getPreviousTasks().contains(newTask), "New task should be added as a prerequisite to the existing task");
+    }
+
+    @Test
+    @Transactional
+    public void testDeleteTicketById() {
+        // Retrieve an existing ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+
+        // Delete the ticket
+        _ticketRepo.deleteTicketById(2001);
+
+        // Verify the ticket has been deleted
+        Optional<Ticket> deletedTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertFalse(deletedTicket.isPresent(), "Ticket with ID 2001 should not be present in the database");
+    }
+
+    @Test
+    @Transactional
+    public void testGetDiscussionMessagesByTicket() {
+        // Retrieve discussion messages for a ticket with ID 2001
+        List<DiscussionMessage> messages = _ticketRepo.getDiscussionMessagesByTicket(2001);
+
+        // Verify that the list of discussion messages is not empty
+        Assertions.assertFalse(messages.isEmpty(), "There should be discussion messages for the ticket with ID 2001");
+
+        //Verify that there are 2 imported messages for the ticket 2001
+        Assertions.assertEquals(2, messages.size(), "There should be 2 discussion messages for the ticket with ID 2001");
+
+        // Verify that all retrieved messages belong to the ticket
+        for (DiscussionMessage message : messages) {
+            Assertions.assertEquals(2001, message.getTicket().getId(), "Message should belong to the ticket with ID 2001");
+        }
+    }
+
+    @Test
+    @Transactional
+    public void testAddMessageToTicket() {
+        // Retrieve an existing ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+
+        // Retrieve an existing user
+        Optional<User> existingUser = Optional.ofNullable(_userRepo.findById(10002));
+        Assertions.assertTrue(existingUser.isPresent(), "User with ID 10002 should exist in the database");
+
+        // Add a new message to the ticket
+        String messageContent = "This is a new discussion message.";
+        _ticketRepo.addMessageToTicket(existingTicket.get().getId(), existingUser.get(), messageContent);
+
+        // Retrieve the updated list of discussion messages for the ticket
+        List<DiscussionMessage> messages = _ticketRepo.getDiscussionMessagesByTicket(existingTicket.get().getId());
+
+        // Verify that the new message has been added
+        Assertions.assertTrue(messages.stream().anyMatch(message -> message.getContent().equals(messageContent)), "The new message should be added to the ticket");
+    }
+}

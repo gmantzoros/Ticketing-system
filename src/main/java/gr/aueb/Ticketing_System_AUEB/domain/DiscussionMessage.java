@@ -22,6 +22,8 @@ public class DiscussionMessage {
     private User user;  // This can refer to a Customer or Engineer (since User is abstract) (Jpa now allows it to be either Customer or Engineer)
 
     private String content;
+
+    @Column(name = "sent_time")
     private LocalDateTime sentTime;
 
     /**

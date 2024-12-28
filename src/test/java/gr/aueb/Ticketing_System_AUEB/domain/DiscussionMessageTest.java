@@ -87,7 +87,7 @@ public class DiscussionMessageTest
             idField.setAccessible(true);
 
             // Create fake IDs for the sake of the test
-            Integer id = 123;
+            Integer id = 5555;
             idField.set(message1, id);
             idField.set(message2, id);
 
