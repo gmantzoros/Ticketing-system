@@ -1,5 +1,6 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
+import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.transaction.Transactional;
@@ -11,7 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static io.restassured.RestAssured.given;
 
 @QuarkusTest
-public class UserResourceTests
+public class UserResourceTests extends IntegrationBase
 {
     public static String API_ROOT  = "http://localhost:8081";
     public static final String USER = "/user";
