@@ -2,6 +2,7 @@ target/*
 .classpath
 .settings
 .project
+.factorypath
 
 #Ignore db files
 test.mv.db
