@@ -56,8 +56,13 @@ public class Engineer extends User {
         this.performance = new Performance(rating, averageTime, solvedTickets);
     }
     
+    
     public SoftwareSystem getSystem() {
         return assignedSystem;
+    }
+    
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public void setSystem(SoftwareSystem system) {

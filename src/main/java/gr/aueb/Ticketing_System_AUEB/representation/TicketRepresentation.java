@@ -9,6 +9,7 @@ public class TicketRepresentation {
     public Integer id;
     public String description;
     public LocalDateTime createdTime;
+    
     public LocalDateTime closedTime;
     public Boolean isOpen;
     public Integer reviewScore;

@@ -24,6 +24,10 @@ public class Customer extends User {
     public Customer(String firstName, String lastName, String email, String userName, String password) {
         super(firstName, lastName, email, userName, password);
     }
+    
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
     /**
      * Starts a new ticket for this customer.

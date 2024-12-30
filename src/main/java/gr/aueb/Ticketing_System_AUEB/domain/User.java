@@ -70,6 +70,8 @@ public abstract class User
     {
         return id;
     }
+    
+    
 
     public String getFirstName() {
         return firstName;
