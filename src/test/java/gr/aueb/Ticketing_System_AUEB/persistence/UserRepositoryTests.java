@@ -1,5 +1,6 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
+import gr.aueb.Ticketing_System_AUEB.domain.Customer;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Assertions;
 import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
@@ -7,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 @QuarkusTest
 public class UserRepositoryTests extends IntegrationBase {
+
+    //Arrange
+    private Customer _custNew = new Customer("jack","ross","jack@mail.com","JackAwesomeUser","jacksSecurePw");
 
     //SUT
     private UserRepository _userRepo =  new UserRepository();
@@ -35,4 +39,89 @@ public class UserRepositoryTests extends IntegrationBase {
         Assertions.assertEquals(1,customerList.size());
     }
 
+    @Test
+    public void canFindExistingEntries(){
+        //Act
+        var existingCustomer = _userRepo.findById(10002);
+
+        //Assert
+        Assertions.assertNotNull(existingCustomer);
+        Assertions.assertEquals("Bob"         ,existingCustomer.getFirstName());
+        Assertions.assertEquals("Brown"       ,existingCustomer.getLastName());
+        Assertions.assertEquals("Bob@mail.com",existingCustomer.getEmail());
+        Assertions.assertEquals("BobTheUser"  ,existingCustomer.getUserName());
+        Assertions.assertEquals("BobSecurePw" ,existingCustomer.getPassword());
+    }
+
+    @Test
+    public void canUpdateUser(){
+
+        //Act
+        _userRepo.updateUser(10002,_custNew);
+
+        //Assert
+        var updatedCustomer = _userRepo.findById(10002);
+        Assertions.assertNotNull(updatedCustomer);
+        Assertions.assertEquals("jack"            , updatedCustomer.getFirstName());
+        Assertions.assertEquals("ross"            , updatedCustomer.getLastName());
+        Assertions.assertEquals("jack@mail.com"   , updatedCustomer.getEmail());
+        Assertions.assertEquals("JackAwesomeUser" , updatedCustomer.getUserName());
+        Assertions.assertEquals("jacksSecurePw"   , updatedCustomer.getPassword());
+
+    }
+
+    @Test
+    public void cannotUpdateWithNullNewUserInfo() {
+        // Act
+        _userRepo.updateUser(10002, null);
+
+        // Assert - entry is unchanged
+        var sameCustomer = _userRepo.findById(10002);
+        Assertions.assertNotNull(sameCustomer);
+        Assertions.assertEquals("Bob", sameCustomer.getFirstName());
+    }
+
+    @Test
+    public void testUpdateUser_UserNotFound() {
+        // Act
+        _userRepo.updateUser(999, _custNew); // Non-existing user ID
+
+        // Assert
+        Assertions.assertNull(_userRepo.findById(999)); // Ensure no new user was created
+    }
+
+    @Test
+    public void canGetPerformanceWithValidEngineerId() {
+
+        // Act
+        var actualPerformance = _userRepo.getEngineerPerformance(10004); //existing engineer Id
+
+        // Assert
+        Assertions.assertNotNull(actualPerformance);
+        Assertions.assertEquals(5.4f,actualPerformance.getRating());
+        Assertions.assertEquals(75  ,actualPerformance.getSolvedTickets());
+
+    }
+
+    @Test
+    public void cannotGetPerformanceWithInvalidEngineerId() {
+
+        // Act
+        var actualPerformance1 = _userRepo.getEngineerPerformance(0); //Invalid engineer Id
+        var actualPerformance2 = _userRepo.getEngineerPerformance(-5); //Invalid engineer Id
+
+        // Assert
+        Assertions.assertNull(actualPerformance1);
+        Assertions.assertNull(actualPerformance2);
+    }
+
+    @Test
+    public void cannotGetPerformanceWithCustomerId() {
+
+        // Act
+        var nullPerformance = _userRepo.getEngineerPerformance(10002); //Using a customer Id
+
+        // Assert
+        Assertions.assertNull(nullPerformance);
+    }
 }

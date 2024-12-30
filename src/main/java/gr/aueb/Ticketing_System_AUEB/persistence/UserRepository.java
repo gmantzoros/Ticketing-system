@@ -1,6 +1,8 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
+import gr.aueb.Ticketing_System_AUEB.domain.Performance;
 import gr.aueb.Ticketing_System_AUEB.domain.User;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.RequestScoped;
@@ -23,5 +25,33 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
     public List<Customer> getAdmins() {
 
         return find("Select a from Admin a").list();
+    }
+
+    public void updateUser(Integer id, User newUserInfo){
+
+        if(newUserInfo == null) return;
+
+        var existingUser = findById(id);
+        if(existingUser==null) return;
+
+        //overwrite the existing elements
+        existingUser.setFirstName( newUserInfo.getFirstName() );
+        existingUser.setLastName(  newUserInfo.getLastName()  );
+        existingUser.setEmail(     newUserInfo.getEmail()     );
+        existingUser.setUserName(  newUserInfo.getUserName() );
+        existingUser.setPassword(  newUserInfo.getPassword()  );
+
+        persist(existingUser);
+    }
+
+    public Performance getEngineerPerformance(int engineerId){
+
+        if(engineerId<=0) return null;
+
+        var existingUser = find("SELECT e FROM Engineer e WHERE e.id = ?1", engineerId).firstResult();
+        if(existingUser==null) return null;
+
+        var engineer = (Engineer)existingUser; //query format ensures that user is instance of Engineer
+        return engineer.getPerformance();
     }
 }
