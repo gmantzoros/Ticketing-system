@@ -8,11 +8,12 @@ import java.time.LocalDateTime;
 public class TicketRepresentation {
     public Integer id;
     public String description;
-    public SoftwareSystemRepresentation softwareSystem;
     public LocalDateTime createdTime;
     public LocalDateTime closedTime;
     public Boolean isOpen;
     public Integer reviewScore;
+
+    public SoftwareSystemRepresentation softwareSystem;
     public CustomerRepresentation customer;
     public EngineerRepresentation engineer;
 }
