@@ -12,4 +12,8 @@ public class EngineerRepresentation
     public String email;
     public String userName;
     public String password;
+
+    //Engineer-only fields
+    public PerformanceRepresentation performanceRepresentation;
+    public SoftwareSystemRepresentation softSystRepresentation;
 }
