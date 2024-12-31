@@ -66,6 +66,9 @@ public class Task {
         isCompleted = completed;
     }
 
+    public void setId(int newId) {
+        id = newId;
+    }
     public Integer getId() {
         return id;
     }
