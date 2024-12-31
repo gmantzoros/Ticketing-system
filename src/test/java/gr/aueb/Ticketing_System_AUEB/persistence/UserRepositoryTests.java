@@ -28,9 +28,46 @@ public class UserRepositoryTests extends IntegrationBase {
     }
 
     @Test
+    public void canGetCustomer(){
+        //Act
+        var customer = _userRepo.getCustomerById(10002);
+
+        //Assert
+        Assertions.assertNotNull(customer);
+        Assertions.assertEquals("Bob",customer.getFirstName());
+    }
+
+    @Test
+    public void cannotGetCustomerWithEngineerId(){
+        //Act
+        var customer = _userRepo.getCustomerById(10004);
+        //Assert
+        Assertions.assertNull(customer);
+    }
+
+    @Test
     public void canGetEngineersSeperately(){
         var customerList = _userRepo.getEngineers();
         Assertions.assertEquals(2,customerList.size());
+    }
+
+    @Test
+    public void canGetEngineer(){
+        //Act
+        var engineer = _userRepo.getEngineerById(10004);
+
+        //Assert
+        Assertions.assertNotNull(engineer);
+        Assertions.assertEquals("Nikos", engineer.getFirstName());
+    }
+
+    @Test
+    public void cannotGetEngineerWithCustomerId(){
+        //Act
+        var engineer = _userRepo.getEngineerById(10002);
+
+        //Assert
+        Assertions.assertNull(engineer);
     }
 
     @Test

@@ -17,15 +17,26 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return find("Select c from Customer c").list();
     }
 
+    public Customer getCustomerById(int customerId) {
+
+        return find("Select c from Customer c WHERE c.id=?1",customerId).firstResult();
+    }
+
     public List<Customer> getEngineers() {
 
         return find("Select e from Engineer e").list();
+    }
+
+    public Engineer getEngineerById(int enginnerId) {
+
+        return find("Select e from Engineer e WHERE e.id=?1",enginnerId).firstResult();
     }
 
     public List<Customer> getAdmins() {
 
         return find("Select a from Admin a").list();
     }
+
 
     public boolean exists(String candidateUserName){
 
