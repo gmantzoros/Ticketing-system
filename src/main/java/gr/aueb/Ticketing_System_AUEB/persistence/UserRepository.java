@@ -27,6 +27,13 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return find("Select a from Admin a").list();
     }
 
+    public boolean exists(String candidateUserName){
+
+        var existingUser = find("SELECT u FROM User u WHERE u.userName=?1",candidateUserName).firstResult();
+        if(existingUser==null) return false;
+        return true;
+    }
+
     public void updateUser(Integer id, User newUserInfo){
 
         if(newUserInfo == null) return;

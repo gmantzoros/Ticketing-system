@@ -124,4 +124,22 @@ public class UserRepositoryTests extends IntegrationBase {
         // Assert
         Assertions.assertNull(nullPerformance);
     }
+
+    @Test
+    public void canDetectExistingUser(){
+        //Act
+        var res = _userRepo.exists("BobTheUser");
+
+        //Assert
+        Assertions.assertTrue(res);
+    }
+
+    @Test
+    public void canDetectNonExistingUser(){
+        //Act
+        var res = _userRepo.exists("BobTheUser9");
+
+        //Assert
+        Assertions.assertFalse(res);
+    }
 }
