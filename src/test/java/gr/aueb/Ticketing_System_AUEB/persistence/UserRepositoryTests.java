@@ -2,6 +2,7 @@ package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
 import org.junit.jupiter.api.Test;
@@ -91,6 +92,7 @@ public class UserRepositoryTests extends IntegrationBase {
     }
 
     @Test
+    @Transactional
     public void canUpdateUser(){
 
         //Act

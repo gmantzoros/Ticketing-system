@@ -59,7 +59,7 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         existingUser.setUserName(  newUserInfo.getUserName() );
         existingUser.setPassword(  newUserInfo.getPassword()  );
 
-        persist(existingUser);
+        persistAndFlush(existingUser);
     }
 
     public Performance getEngineerPerformance(int engineerId){

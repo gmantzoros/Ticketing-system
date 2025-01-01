@@ -1,7 +1,5 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
-import gr.aueb.Ticketing_System_AUEB.domain.Customer;
-import gr.aueb.Ticketing_System_AUEB.domain.User;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.CustomerMapper;
 import gr.aueb.Ticketing_System_AUEB.representation.CustomerRepresentation;
@@ -104,7 +102,7 @@ public class UserResource
     @Path("/engineer/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
-    public Response getEngineerbyId(@PathParam("id") int engId){
+    public Response getEngineerById(@PathParam("id") int engId){
 
         var engineer = _userRepo.getEngineerById(engId);
 
@@ -117,4 +115,49 @@ public class UserResource
 
         return Response.ok(engRepr).build();
     }
+
+    @PUT
+    @Path("/engineer/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateEngineerById(@PathParam("id") int engId, EngineerRepresentation engRepr){
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build();
+
+        var engineer = _userRepo.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        //get the info from representaion
+        var engineerFromRepr = _engMapper.toEngineer(engRepr);
+
+        //Update the valid engineer
+        _userRepo.updateUser(engId,engineerFromRepr);
+
+        return Response.status(204).build();
+    }
+
+    @PUT
+    @Path("/customer/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateCustomerById(@PathParam("id") int custId, CustomerRepresentation custRepr){
+        //Reject invalid ids
+        if(custId<=0) return Response.status(400).build();
+
+        var customer = _userRepo.getCustomerById(custId);
+        if(customer ==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        //get the info from representaion
+        var customerFromRepr = _custMapper.toCustomer(custRepr);
+
+        //Update the valid customer
+        _userRepo.updateUser(custId,customerFromRepr);
+
+        return Response.status(204).build();
+    }
+
 }

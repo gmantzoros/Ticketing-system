@@ -23,7 +23,7 @@ public class UserResourceTests extends IntegrationBase
     private String _customerJsonInvalidPw;
     private String _engJsonFull;
     private String _engJsonInvalid;
-    private String _customerUpdatedJsonFull;
+    private String _userUpdatedJsonFull;
 
     private UserRepository _userRepo =  new UserRepository();
 
@@ -52,7 +52,7 @@ public class UserResourceTests extends IntegrationBase
             }
         """;
 
-        _customerUpdatedJsonFull = """
+        _userUpdatedJsonFull = """
             {
                 "firstName": "Jeffrey",
                 "lastName": "Doe",
@@ -243,5 +243,95 @@ public class UserResourceTests extends IntegrationBase
         when().get(API_ROOT + USER + "/engineer/10002")
                 .then()
                 .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateEngineerWithInvalidId()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/engineer/-2")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateEngineerWithCustomerId()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/engineer/10002")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateEngineerWithNonExistentId()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/engineer/102")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void canUpdateEngineer()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/engineer/10004")
+                .then()
+                .statusCode(204); // Assert the response status
+
+        //Check the dB for the updated value
+        var engineer = _userRepo.getEngineerById(10004);
+        Assertions.assertNotNull(engineer);
+        Assertions.assertEquals("Jeffrey", engineer.getFirstName());
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateCustomerWithInvalidId()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/customer/-2")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateCustomerWithEngineerId()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/customer/10004")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateCustomerWithNonExistentId()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/engineer/102")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void canUpdateCustomer()
+    {
+        given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
+                .when().put(API_ROOT + USER + "/customer/10002")
+                .then()
+                .statusCode(204); // Assert the response status
+
+        //Check the dB for the updated value
+        var customer = _userRepo.getCustomerById(10002);
+        Assertions.assertNotNull(customer);
+        Assertions.assertEquals("Jeffrey", customer.getFirstName());
     }
 }
