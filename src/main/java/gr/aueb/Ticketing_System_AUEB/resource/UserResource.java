@@ -1,10 +1,8 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
+import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
-import gr.aueb.Ticketing_System_AUEB.representation.CustomerMapper;
-import gr.aueb.Ticketing_System_AUEB.representation.CustomerRepresentation;
-import gr.aueb.Ticketing_System_AUEB.representation.EngineerMapper;
-import gr.aueb.Ticketing_System_AUEB.representation.EngineerRepresentation;
+import gr.aueb.Ticketing_System_AUEB.representation.*;
 import gr.aueb.Ticketing_System_AUEB.util.Validator;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -20,12 +18,15 @@ public class UserResource
     //dependencies
     @Inject
     UserRepository _userRepo;
+    @Inject
+    SoftwareSystemRepository _softSysRepo;
 
     @Inject
     CustomerMapper _custMapper;
 
     @Inject
     EngineerMapper _engMapper;
+
 
     @POST
     @Path("/customer")
@@ -156,6 +157,34 @@ public class UserResource
 
         //Update the valid customer
         _userRepo.updateUser(custId,customerFromRepr);
+
+        return Response.status(204).build();
+    }
+
+    @PUT
+    @Path("/engineer/{engId}/softSystem/{softSysId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateEngineerById(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build();
+        if(softSysId<=0) return Response.status(400).build();
+
+        //Get Engineer
+        var engineer = _userRepo.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        //Get SoftwareSystem
+        var softSys = _softSysRepo.findSystemById(softSysId);
+        if(softSys.isEmpty()){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        //Update the software system of the engineer
+        engineer.setSystem(softSys.get());
+        _userRepo.persist(engineer);
 
         return Response.status(204).build();
     }

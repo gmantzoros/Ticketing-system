@@ -87,6 +87,15 @@ public class UserResourceTests extends IntegrationBase
     public void importIsOK(){
         var userCount = _userRepo.count();
         Assertions.assertEquals(5,userCount);
+
+        var engineer = _userRepo.getEngineerById(10004);
+        Assertions.assertNotNull(engineer);
+        Assertions.assertEquals(10001, engineer.getSystem().getId());
+        Assertions.assertEquals("Ubuntu", engineer.getSystem().getSystemName());
+
+        var customer = _userRepo.getCustomerById(10002);
+        Assertions.assertNotNull(customer);
+        Assertions.assertEquals("Bob", customer.getFirstName());
     }
 
     @Test
@@ -334,4 +343,52 @@ public class UserResourceTests extends IntegrationBase
         Assertions.assertNotNull(customer);
         Assertions.assertEquals("Jeffrey", customer.getFirstName());
     }
+
+    @Test
+    @Transactional
+    public void canUpdateSoftSYsOfEngineer()
+    {
+        //Engineer 10004 has system 10001 as assgined system
+        when().put(API_ROOT + USER + "/engineer/10004/softSystem/10002")
+                .then()
+                .statusCode(204); // Assert the response status
+
+        //Check the dB for the updated value of the software system
+        var engineer = _userRepo.getEngineerById(10004);
+        Assertions.assertNotNull(engineer);
+        Assertions.assertEquals(10002, engineer.getSystem().getId());
+    }
+
+    @Test
+    void cannotUpdateSoftSysWithInvalidEngineerId() {
+
+        when().put(API_ROOT + USER + "/engineer/-2/softSystem/10001")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void cannotUpdateSoftSysWithInvalidSystemId() {
+
+        when().put(API_ROOT + USER + "/engineer/10004/softSystem/-2")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void cannotUpdateSoftSysWithNonExistentSystemId() {
+
+        when().put(API_ROOT + USER + "/engineer/10004/softSystem/8")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void cannotUpdateSoftSysWithCustomerId() {
+
+        when().put(API_ROOT + USER + "/engineer/10002/softSystem/10001")
+                .then()
+                .statusCode(404);
+    }
+
 }
