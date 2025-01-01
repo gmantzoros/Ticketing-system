@@ -72,4 +72,12 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         var engineer = (Engineer)existingUser; //query format ensures that user is instance of Engineer
         return engineer.getPerformance();
     }
+
+    public Customer findCustomerByUserName(String userName) {
+        return find("userName", userName).firstResult();
+    }
+
+    public Engineer findEngineerByUserName(String userName) {
+        return find("userName", userName).firstResult();
+    }
 }

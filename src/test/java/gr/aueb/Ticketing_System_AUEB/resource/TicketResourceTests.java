@@ -21,28 +21,11 @@ public class TicketResourceTests extends IntegrationBase {
         String ticketJson = """
             {
                 "description": "my problem",
-                "createdTime": "2021-06-01T12:00:00",
-                "isOpen": true,
-                "customer": {
-                    "id": 10002,
-                    "firstName": "Bob",
-                    "lastName": "Brown",
-                    "email": "Bob@mail.com",
-                    "userName": "BobTheUser",
-                    "password": "BobSecurePw"
-                },
-                "engineer": {
-                    "id": 10004,
-                    "firstName": "Nikos",
-                    "lastName": "Smith",
-                    "email": "Nikos@mail.com",
-                    "userName": "Nikos1",
-                    "password": "Nikospass"
-                },
                 "softwareSystem": {
                     "id": 10001,
                     "systemName": "Ubuntu"
-                }
+                },
+                "customer": "BobTheUser"
             }
         """;
 

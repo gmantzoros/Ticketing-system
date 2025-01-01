@@ -21,7 +21,7 @@ public class TicketMapperTest
     //SUT
     private Ticket _ticket;
     private Ticket _ticket2;
-    //private TicketRepresentation _ticketRepr;
+
     //SUT
     private TicketRepresentation _ticketRepr;
     private TicketRepresentation _ticketRepr2;
@@ -33,21 +33,6 @@ public class TicketMapperTest
         var softSysRepr = new SoftwareSystemRepresentation();
         softSysRepr.id = 6;
         softSysRepr.systemName = "Windows 8";
-
-        var engineerRepr = new EngineerRepresentation();
-        engineerRepr.id = 8;
-        engineerRepr.firstName = "Bob";
-        engineerRepr.lastName  = "Smith";
-        engineerRepr.email     = "Bob@mail.com";
-        engineerRepr.userName  = "BobTheUser";
-        engineerRepr.password  = "securePassword123";
-
-        var custRepr = new CustomerRepresentation();
-        custRepr.firstName="bob";
-        custRepr.lastName = "ross";
-        custRepr.email ="bob@mail.com";
-        custRepr.userName ="bobTheUser";
-        custRepr.password="bobsbSecurePw";
 
         //Dependencies - Entities
         SoftwareSystem softSys = new SoftwareSystem();
@@ -75,10 +60,15 @@ public class TicketMapperTest
         _ticket.setEngineer(engineer);
         _ticket.setCustomer(cust);
 
+        //add another ticket
         _ticket2 = new Ticket();
         _ticket2.setDescription("My files are gone!");
         _ticket2.setCreatedTime(_DATETIME1);
         _ticket2.setOpen(true);
+        _ticket2.setSoftwareSystem(softSys);
+        _ticket2.setEngineer(engineer);
+        _ticket2.setCustomer(cust);
+
         
         //SUT
         _ticketRepr = new TicketRepresentation();
@@ -89,13 +79,17 @@ public class TicketMapperTest
         _ticketRepr.reviewScore = 3;
 
         _ticketRepr.softwareSystem = softSysRepr;
-        _ticketRepr.engineer = engineerRepr;
-        _ticketRepr.customer = custRepr;
+        _ticketRepr.engineer = "BobTheUser3";
+        _ticketRepr.customer = "JackAwesomeUser";
 
+        //add another ticker representation
         _ticketRepr2 = new TicketRepresentation();
         _ticketRepr2.description = "My files are gone!";
         _ticketRepr2.createdTime = _DATETIME1;
         _ticketRepr2.isOpen = true;
+        _ticketRepr2.softwareSystem = softSysRepr;
+        _ticketRepr2.engineer = "BobTheUser3";
+        _ticketRepr2.customer = "JackAwesomeUser";
         
         
     }
@@ -112,32 +106,14 @@ public class TicketMapperTest
         Assertions.assertEquals(_ticket.getCreatedTime(), ticketRepr.createdTime);
         Assertions.assertEquals(_ticket.getClosedTime() , ticketRepr.closedTime);
         Assertions.assertEquals(_ticket.getReviewScore(), ticketRepr.reviewScore);
+        Assertions.assertEquals(_ticket.getEngineer().getUserName(), ticketRepr.engineer);
+        Assertions.assertEquals(_ticket.getCustomer().getUserName(), ticketRepr.customer);
 
         //Check software system representation field
         var softSysRepr = ticketRepr.softwareSystem;
         Assert.assertNotNull(softSysRepr);
         Assertions.assertEquals(_ticket.getSoftwareSystem().getId(), softSysRepr.id);
         Assertions.assertEquals(_ticket.getSoftwareSystem().getSystemName(), softSysRepr.systemName);
-
-        //Check engineer representation field
-        var engRepr = ticketRepr.engineer;
-        Assert.assertNotNull(engRepr);
-        Assertions.assertEquals(_ticket.getEngineer().getId(), engRepr.id);
-        Assertions.assertEquals(_ticket.getEngineer().getFirstName(), engRepr.firstName);
-        Assertions.assertEquals(_ticket.getEngineer().getLastName() , engRepr.lastName);
-        Assertions.assertEquals(_ticket.getEngineer().getEmail()    , engRepr.email);
-        Assertions.assertEquals(_ticket.getEngineer().getUserName() , engRepr.userName);
-        Assertions.assertNull(engRepr.password);//Password should not be visible to representation
-
-        //Check customer representation field
-        var custRepr = ticketRepr.customer;
-        Assert.assertNotNull(custRepr);
-        Assertions.assertEquals(_ticket.getCustomer().getId(), custRepr.id);
-        Assertions.assertEquals(_ticket.getCustomer().getFirstName(), custRepr.firstName);
-        Assertions.assertEquals(_ticket.getCustomer().getLastName() , custRepr.lastName);
-        Assertions.assertEquals(_ticket.getCustomer().getEmail()    , custRepr.email);
-        Assertions.assertEquals(_ticket.getCustomer().getUserName() , custRepr.userName);
-        Assertions.assertNull(custRepr.password);//Password should not be visible to representation
     }
 
     @Test
@@ -161,6 +137,8 @@ public class TicketMapperTest
         Assertions.assertEquals(_ticket.getCreatedTime(), ticketRepr.createdTime);
         Assertions.assertEquals(_ticket.getClosedTime() , ticketRepr.closedTime);
         Assertions.assertEquals(_ticket.getReviewScore(), ticketRepr.reviewScore);
+        Assertions.assertEquals(_ticket.getEngineer().getUserName(), ticketRepr.engineer);
+        Assertions.assertEquals(_ticket.getCustomer().getUserName(), ticketRepr.customer);
 
         var ticketRepr2 = ticketReprList.get(1);
         Assert.assertNotNull(ticketRepr2);
@@ -169,32 +147,14 @@ public class TicketMapperTest
         Assertions.assertEquals(_ticket2.getCreatedTime(), ticketRepr2.createdTime);
         Assertions.assertEquals(_ticket2.getClosedTime() , ticketRepr2.closedTime);
         Assertions.assertEquals(_ticket2.getReviewScore(), ticketRepr2.reviewScore);
+        Assertions.assertEquals(_ticket2.getEngineer().getUserName(), ticketRepr2.engineer);
+        Assertions.assertEquals(_ticket2.getCustomer().getUserName(), ticketRepr2.customer);
 
         //Check software system representation field
         var softSysRepr = ticketRepr.softwareSystem;
         Assert.assertNotNull(softSysRepr);
         Assertions.assertEquals(_ticket.getSoftwareSystem().getId(), softSysRepr.id);
         Assertions.assertEquals(_ticket.getSoftwareSystem().getSystemName(), softSysRepr.systemName);
-
-        //Check engineer representation field
-        var engRepr = ticketRepr.engineer;
-        Assert.assertNotNull(engRepr);
-        Assertions.assertEquals(_ticket.getEngineer().getId(), engRepr.id);
-        Assertions.assertEquals(_ticket.getEngineer().getFirstName(), engRepr.firstName);
-        Assertions.assertEquals(_ticket.getEngineer().getLastName() , engRepr.lastName);
-        Assertions.assertEquals(_ticket.getEngineer().getEmail()    , engRepr.email);
-        Assertions.assertEquals(_ticket.getEngineer().getUserName() , engRepr.userName);
-        Assertions.assertNull(engRepr.password);//Password should not be visible to representation
-
-        //Check customer representation field
-        var custRepr = ticketRepr.customer;
-        Assert.assertNotNull(custRepr);
-        Assertions.assertEquals(_ticket.getCustomer().getId(), custRepr.id);
-        Assertions.assertEquals(_ticket.getCustomer().getFirstName(), custRepr.firstName);
-        Assertions.assertEquals(_ticket.getCustomer().getLastName() , custRepr.lastName);
-        Assertions.assertEquals(_ticket.getCustomer().getEmail()    , custRepr.email);
-        Assertions.assertEquals(_ticket.getCustomer().getUserName() , custRepr.userName);
-        Assertions.assertNull(custRepr.password);//Password should not be visible to representation
     }
     
     @Test
@@ -209,32 +169,14 @@ public class TicketMapperTest
         Assertions.assertEquals(_ticketRepr.createdTime, ticket.getCreatedTime());
         Assertions.assertEquals(_ticketRepr.closedTime, ticket.getClosedTime());
         Assertions.assertEquals(_ticketRepr.reviewScore, ticket.getReviewScore());
+        Assertions.assertEquals(_ticketRepr.engineer, ticket.getEngineer().getUserName());
+        Assertions.assertEquals(_ticketRepr.customer, ticket.getCustomer().getUserName());
 
         //Check software system entity field
         var softSys = ticket.getSoftwareSystem();
         Assert.assertNotNull(softSys);
         Assertions.assertEquals(_ticketRepr.softwareSystem.id, softSys.getId());
         Assertions.assertEquals(_ticketRepr.softwareSystem.systemName, softSys.getSystemName());
-
-        //Check engineer entity field
-        var engineer = ticket.getEngineer();
-        Assert.assertNotNull(engineer);
-        Assertions.assertEquals(_ticketRepr.engineer.id, engineer.getId());
-        Assertions.assertEquals(_ticketRepr.engineer.firstName, engineer.getFirstName());
-        Assertions.assertEquals(_ticketRepr.engineer.lastName, engineer.getLastName());
-        Assertions.assertEquals(_ticketRepr.engineer.email, engineer.getEmail());
-        Assertions.assertEquals(_ticketRepr.engineer.userName, engineer.getUserName());
-        Assertions.assertEquals(_ticketRepr.engineer.password, engineer.getPassword());
-
-        //Check customer entity field
-        var customer = ticket.getCustomer();
-        Assert.assertNotNull(customer);
-        Assertions.assertEquals(_ticketRepr.customer.id, customer.getId());
-        Assertions.assertEquals(_ticketRepr.customer.firstName, customer.getFirstName());
-        Assertions.assertEquals(_ticketRepr.customer.lastName, customer.getLastName());
-        Assertions.assertEquals(_ticketRepr.customer.email, customer.getEmail());
-        Assertions.assertEquals(_ticketRepr.customer.userName, customer.getUserName());
-        Assertions.assertEquals(_ticketRepr.customer.password, customer.getPassword());
     }
     @Test
     public void canMapTicketRepresentationList(){
@@ -257,6 +199,8 @@ public class TicketMapperTest
         Assertions.assertEquals(_ticketRepr.createdTime, ticket.getCreatedTime());
         Assertions.assertEquals(_ticketRepr.closedTime, ticket.getClosedTime());
         Assertions.assertEquals(_ticketRepr.reviewScore, ticket.getReviewScore());
+        Assertions.assertEquals(_ticketRepr.engineer, ticket.getEngineer().getUserName());
+        Assertions.assertEquals(_ticketRepr.customer, ticket.getCustomer().getUserName());
 
         var ticket2 = ticketList.get(1);
         Assert.assertNotNull(ticket2);
@@ -265,32 +209,14 @@ public class TicketMapperTest
         Assertions.assertEquals(_ticketRepr2.createdTime, ticket2.getCreatedTime());
         Assertions.assertEquals(_ticketRepr2.closedTime, ticket2.getClosedTime());
         Assertions.assertEquals(_ticketRepr2.reviewScore, ticket2.getReviewScore());
+        Assertions.assertEquals(_ticketRepr2.engineer, ticket2.getEngineer().getUserName());
+        Assertions.assertEquals(_ticketRepr2.customer, ticket2.getCustomer().getUserName());
 
         //Check software system entity field
         var softSys = ticket.getSoftwareSystem();
         Assert.assertNotNull(softSys);
         Assertions.assertEquals(_ticketRepr.softwareSystem.id, softSys.getId());
         Assertions.assertEquals(_ticketRepr.softwareSystem.systemName, softSys.getSystemName());
-
-        //Check engineer entity field
-        var engineer = ticket.getEngineer();
-        Assert.assertNotNull(engineer);
-        Assertions.assertEquals(_ticketRepr.engineer.id, engineer.getId());
-        Assertions.assertEquals(_ticketRepr.engineer.firstName, engineer.getFirstName());
-        Assertions.assertEquals(_ticketRepr.engineer.lastName, engineer.getLastName());
-        Assertions.assertEquals(_ticketRepr.engineer.email, engineer.getEmail());
-        Assertions.assertEquals(_ticketRepr.engineer.userName, engineer.getUserName());
-        Assertions.assertEquals(_ticketRepr.engineer.password, engineer.getPassword());
-
-        //Check customer entity field
-        var customer = ticket.getCustomer();
-        Assert.assertNotNull(customer);
-        Assertions.assertEquals(_ticketRepr.customer.id, customer.getId());
-        Assertions.assertEquals(_ticketRepr.customer.firstName, customer.getFirstName());
-        Assertions.assertEquals(_ticketRepr.customer.lastName, customer.getLastName());
-        Assertions.assertEquals(_ticketRepr.customer.email, customer.getEmail());
-        Assertions.assertEquals(_ticketRepr.customer.userName, customer.getUserName());
-        Assertions.assertEquals(_ticketRepr.customer.password, customer.getPassword());
     }
     
 }

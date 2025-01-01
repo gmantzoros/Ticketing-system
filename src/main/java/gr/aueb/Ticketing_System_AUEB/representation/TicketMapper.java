@@ -13,10 +13,8 @@ public abstract class TicketMapper
 {
     // Entity to Representation
     @Mapping(source="t.softwareSystem", target ="softwareSystem")
-    @Mapping(source="t.engineer"      , target ="engineer")
-    @Mapping(target = "engineer.password", ignore = true) //When returning a representation the password is not mapped for safety
-    @Mapping(source="t.customer"      , target ="customer")
-    @Mapping(target = "customer.password", ignore = true) //When returning a representation the password is not mapped for safety
+    @Mapping(source="t.engineer.userName"      , target ="engineer")
+    @Mapping(source="t.customer.userName"      , target ="customer")
     @Mapping(source="t.open", target ="isOpen")
     public abstract TicketRepresentation toRepresentation(Ticket t);
 
@@ -24,12 +22,11 @@ public abstract class TicketMapper
     
     //Representation to Entity
     @Mapping(source="r.softwareSystem", target ="softwareSystem")
-    @Mapping(source="r.engineer"      , target ="engineer")
-    @Mapping(source="r.customer"      , target ="customer")
+    @Mapping(source="r.engineer"      , target ="engineer.userName")
+    @Mapping(source="r.customer"      , target ="customer.userName")
     @Mapping(source="r.createdTime", target ="createdTime")
     @Mapping(source="r.closedTime", target ="closedTime")
     @Mapping(source="r.isOpen", target ="open")
-    @Mapping(source = "engineer.id", target = "engineer.id") 
     public abstract Ticket toEntity(TicketRepresentation r);
 
     public abstract List<Ticket> toEntityList(List<TicketRepresentation> rList);

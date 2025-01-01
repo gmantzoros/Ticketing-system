@@ -8,13 +8,13 @@ import java.time.LocalDateTime;
 public class TicketRepresentation {
     public Integer id;
     public String description;
-    public LocalDateTime createdTime;
+    public LocalDateTime createdTime = LocalDateTime.now(); //default value now()
     
     public LocalDateTime closedTime;
-    public Boolean isOpen;
+    public Boolean isOpen = true; //default value true
     public Integer reviewScore;
 
     public SoftwareSystemRepresentation softwareSystem;
-    public CustomerRepresentation customer;
-    public EngineerRepresentation engineer;
+    public String customer;
+    public String engineer = "not-assigned"; //default value not-assigned
 }
