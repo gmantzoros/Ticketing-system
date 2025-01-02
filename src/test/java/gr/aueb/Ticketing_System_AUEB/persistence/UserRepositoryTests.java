@@ -2,11 +2,14 @@ package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
 import gr.aueb.Ticketing_System_AUEB.domain.DiscussionMessage;
+import gr.aueb.Ticketing_System_AUEB.domain.Performance;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
 import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
 
 @QuarkusTest
 public class UserRepositoryTests extends IntegrationBase {
@@ -163,6 +166,25 @@ public class UserRepositoryTests extends IntegrationBase {
 
         // Assert
         Assertions.assertNull(nullPerformance);
+    }
+
+    @Test
+    @Transactional
+    public void canSetPerformanceWithEngineerId() {
+        //Arrange
+        var newPerf = new Performance(8, Duration.ofDays(3),4);
+
+        // Act
+        var result = _userRepo.setEngineerPerformance(10004,newPerf);
+
+        // Assert
+        Assertions.assertTrue(result);
+
+        //Verify that the values have changed
+        var perfFromDb = _userRepo.getEngineerById(10004).getPerformance();
+        Assertions.assertEquals(newPerf.getSolvedTickets(), perfFromDb.getSolvedTickets());
+        Assertions.assertEquals(newPerf.getRating()       , perfFromDb.getRating());
+        Assertions.assertEquals(newPerf.getAverageTime()  , perfFromDb.getAverageTime());
     }
 
     @Test

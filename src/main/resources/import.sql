@@ -30,6 +30,10 @@ INSERT INTO tickets (id, created_time, closed_time, description, is_open, review
 VALUES (2001, '2024-12-28 12:00:00', NULL, 'System crash on startup', TRUE, NULL, 10002, 10001, 10004);
 INSERT INTO tickets (id, created_time, closed_time, description, is_open, review_score, customer_id, software_system_id, engineer_id)
 VALUES (2002, '2024-12-23 12:00:00', '2024-12-28 12:00:00', 'Login issues after update', FALSE, 8, 10003, 10002, 10005);
+INSERT INTO tickets (id, created_time, closed_time, description, is_open, review_score, customer_id, software_system_id, engineer_id)
+VALUES (2003, '2024-12-23 12:00:00', '2024-12-30 12:00:00', 'Crashes after update', FALSE, 4, 10003, 10002, 10005);
+INSERT INTO tickets (id, created_time, closed_time, description, is_open, review_score, customer_id, software_system_id, engineer_id)
+VALUES (2004, '2024-12-23 12:02:00', '2024-12-28 12:02:00', 'Cannot find folders after update', TRUE, 0, 10003, 10002, 10005);
 
 -- Insert Tasks for Ticket 1
 INSERT INTO tasks (id, description, is_completed, ticket_id)

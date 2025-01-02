@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.wildfly.common.Assert;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,13 +25,13 @@ public class TicketRepositoryTests extends IntegrationBase {
     @Test
     public void importIsOK(){
         var ticketCount = _ticketRepo.count();
-        Assertions.assertEquals(2,ticketCount, "There should be 2 Imported Tickets in the database");
+        Assertions.assertEquals(4,ticketCount, "There should be 4 Imported Tickets in the database");
     }
 
     @Test
     public void testGetTickets() {
         var tickets = _ticketRepo.getTickets();
-        Assertions.assertEquals(2, tickets.size(), "There should be 2 Tickets in the database");
+        Assertions.assertEquals(4, tickets.size(), "There should be 4 Tickets in the database");
     }
 
     @Test
@@ -323,6 +324,33 @@ public class TicketRepositoryTests extends IntegrationBase {
 
         Assertions.assertEquals(6,taskNumBefore);
         Assertions.assertEquals(5,taskNumAfter);
+    }
+
+    @Test
+    @Transactional
+    public void canExtractPerformanceFromTickets(){
+
+        //Act
+        var performance = _ticketRepo.getPerformance(10005);
+
+        //Assert
+        var expectedAverageDuration = Duration.ofDays(6);
+
+        Assertions.assertNotNull(performance);
+        Assertions.assertEquals(2,performance.getSolvedTickets());
+        Assertions.assertEquals(6,performance.getRating());
+        Assertions.assertEquals(expectedAverageDuration,performance.getAverageTime());
+    }
+
+    @Test
+    @Transactional
+    public void cannotExtractPerformanceOnEngineersWithNoClosedTickets(){
+
+        //Act
+        var performance = _ticketRepo.getPerformance(10004); //Engineer 10004 has no closed tickets
+
+        //Assert
+        Assertions.assertNull(performance);
     }
 
 }

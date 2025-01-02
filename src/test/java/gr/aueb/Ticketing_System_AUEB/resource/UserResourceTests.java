@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.Matchers.equalTo;
@@ -389,6 +391,46 @@ public class UserResourceTests extends IntegrationBase
         when().put(API_ROOT + USER + "/engineer/10002/softSystem/10001")
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    void cannotUpdatePerformanceWithInvalidId() {
+
+        when().get(API_ROOT + USER + "/engineer/-49/performance")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    void cannotUpdatePerformanceWithCustomerId() {
+
+        when().get(API_ROOT + USER + "/engineer/10002/performance")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void canUpdatePerformance() {
+        // Note: Engineer #10005 has 2 closed tickets in the seeded dB
+        when().get(API_ROOT + USER + "/engineer/10005/performance")
+                .then()
+                .statusCode(204);
+
+        //Verify that the new performance is in the dB
+        var performanceInDb = _userRepo.getEngineerPerformance(10005);
+        Assertions.assertEquals(2,performanceInDb.getSolvedTickets());
+        Assertions.assertEquals(6,performanceInDb.getRating());
+        Assertions.assertEquals(Duration.ofDays(6),performanceInDb.getAverageTime());
+
+    }
+
+    @Test
+    void cannotUpdatePerformanceOfEngineerWithNoClosedTickets() {
+
+        // Note: Engineer #10004 has no closed tickets in the seeded dB, but the request is still valid
+        when().get(API_ROOT + USER + "/engineer/10004/performance")
+                .then()
+                .statusCode(204);
     }
 
 }

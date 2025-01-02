@@ -1,6 +1,7 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
 import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
+import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
 import gr.aueb.Ticketing_System_AUEB.util.Validator;
@@ -20,6 +21,9 @@ public class UserResource
     UserRepository _userRepo;
     @Inject
     SoftwareSystemRepository _softSysRepo;
+
+    @Inject
+    TicketRepository _ticketRepo;
 
     @Inject
     CustomerMapper _custMapper;
@@ -188,5 +192,34 @@ public class UserResource
 
         return Response.status(204).build();
     }
+
+    @GET
+    @Path("/engineer/{engId}/performance")
+    @Transactional
+    public Response updateAndGetPerformance(@PathParam("engId") int engId){
+
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+
+        // Try to get Engineer with engId
+        var engineer = _userRepo.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        // Calculate the newest performance based on closed tickets
+        var performance = _ticketRepo.getPerformance(engId);
+        //No closed tickets means that performance cannot be calculated
+        if(performance==null) {
+            Response.status(204).build();
+        }
+
+
+        // Set the new performance to the dB
+        _userRepo.setEngineerPerformance(engId,performance);
+
+        return Response.status(204).build();
+    }
+
 
 }
