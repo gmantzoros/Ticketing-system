@@ -1,6 +1,7 @@
 package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+import gr.aueb.Ticketing_System_AUEB.domain.DiscussionMessage;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
@@ -181,4 +182,19 @@ public class UserRepositoryTests extends IntegrationBase {
         //Assert
         Assertions.assertFalse(res);
     }
+
+    //ToDO: Fix ticket dependency at user Repo before running this test
+    /*@Test
+    @Transactional
+    public void canDeleteCustomer(){
+        _userRepo.deleteCustomerById(10002); //deletes the dms fo the user along with the user
+
+        //Check the db after the deletion
+        var dmNumAfterDeletion = _userRepo.getEntityManager()
+                .createQuery("Select dm from DiscussionMessage dm", DiscussionMessage.class)
+                .getResultList().size();
+
+        //Assertions
+        Assertions.assertEquals(2,dmNumAfterDeletion);
+    }*/
 }

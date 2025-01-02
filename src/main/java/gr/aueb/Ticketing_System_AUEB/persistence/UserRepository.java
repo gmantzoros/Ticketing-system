@@ -80,4 +80,17 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
     public Engineer findEngineerByUserName(String userName) {
         return find("userName", userName).firstResult();
     }
+
+    public void deleteCustomerById(int custId){
+
+        //First we delete the dms that belong to the specific customer
+        var query = getEntityManager()
+                .createQuery("DELETE FROM DiscussionMessage dm WHERE dm.user.id = :userId").setParameter("userId", custId);
+        query.executeUpdate();
+
+        // ToDo: Update all tickets of the specific customer
+
+        //Delete the user
+        deleteById(custId);
+    }
 }

@@ -17,8 +17,8 @@ public class DiscussionMessage {
     @JoinColumn(name = "ticket_id", nullable = false) //Foreign key column
     private Ticket ticket;
 
-    @ManyToOne //Many Discussion Messages are associated with One User
-    @JoinColumn(name = "user_id")  // This is the foreign key in the DiscussionMessage table
+    @ManyToOne() //Many Discussion Messages are associated with One User
+    @JoinColumn(name = "user_id",nullable = true)  // This is the foreign key in the DiscussionMessage table
     private User user;  // This can refer to a Customer or Engineer (since User is abstract) (Jpa now allows it to be either Customer or Engineer)
 
     private String content;
