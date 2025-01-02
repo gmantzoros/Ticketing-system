@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 
+import java.util.List;
+import java.util.Map;
+
 @QuarkusTest
 public class SoftwareSystemResourceTests extends IntegrationBase{
 	
@@ -78,5 +81,47 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
             .then()
             .statusCode(400);
     }
+    
+    @Test
+    public void testGetAllSoftwareSystems() {
+    	// Test the GET endpoint
+        var response = given()
+            .when()
+            .get(API_ROOT + System)
+            .then()
+            .statusCode(200)
+            .contentType(ContentType.JSON)
+            .extract()
+            .response();
+        
+        List<Map<String, Object>> softwareSystems = response.jsonPath().getList("$");
+        Assertions.assertEquals(2, softwareSystems.size()); // 2 in the db
+    }
+    
+    @Test
+    public void testGetSystemById() {
+    	        var response = given()
+            .when()
+            .get(API_ROOT + System + "/10001")
+            .then()
+            .statusCode(200)
+            .contentType(ContentType.JSON)
+            .extract()
+            .response();
+        
+        Map<String, Object> softwareSystem = response.jsonPath().getMap("$");
+        Assertions.assertEquals("Ubuntu", softwareSystem.get("systemName")); //Already in db
+    
+    }
+    
+    @Test
+	public void testGetSystemByIdWithNullId() {
+		var response = given().when().get(API_ROOT + System + "/null").then().statusCode(400).extract().response();
+	}
+    
+    @Test
+	public void testGetSystemByIdWithNonExistentId() {
+		var response = given().when().get(API_ROOT + System + "/53").then().statusCode(404).extract().response();
+	}
 
 }

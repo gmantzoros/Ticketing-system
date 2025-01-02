@@ -58,7 +58,7 @@ public class UserResource
     @Path("/engineer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
-    public Response createCustomer(EngineerRepresentation engRepr){
+    public Response createEngineer(EngineerRepresentation engRepr){
 
         if(engRepr ==null){ //null customers are not allowed
             return Response.status(400).build();
@@ -83,7 +83,7 @@ public class UserResource
 
     @GET
     @Path("/customer/{id}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Response getCustomerbyId(@PathParam("id") int custId){
 
@@ -101,7 +101,7 @@ public class UserResource
 
     @GET
     @Path("/engineer/{id}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Response getEngineerById(@PathParam("id") int engId){
 
