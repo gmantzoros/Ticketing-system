@@ -301,4 +301,28 @@ public class TicketRepositoryTests extends IntegrationBase {
         Assertions.assertNotNull(customerWhoWroteDM);
         Assertions.assertNotNull(ticketWithTheDm);
     }
+
+    @Test
+    @Transactional
+    public void canDeleteTaskWithNoPrerequisites(){
+
+        //Check task number before deletion
+        var taskNumBefore = _ticketRepo.getEntityManager()
+                .createQuery("Select task from Task task", Task.class)
+                .getResultList().size();
+
+        //try to delete a task
+        var query = _ticketRepo.getEntityManager()
+                .createQuery("DELETE FROM Task WHERE id = :taskId").setParameter("taskId", 3006);
+        query.executeUpdate();
+
+        //Check task number after deletion
+        var taskNumAfter = _ticketRepo.getEntityManager()
+                .createQuery("Select task from Task task", Task.class)
+                .getResultList().size();
+
+        Assertions.assertEquals(6,taskNumBefore);
+        Assertions.assertEquals(5,taskNumAfter);
+    }
+
 }
