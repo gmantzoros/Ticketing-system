@@ -16,4 +16,7 @@ public class EngineerRepresentation
     //Engineer-only fields
     public PerformanceRepresentation performanceRepresentation;
     public SoftwareSystemRepresentation softSystRepresentation;
+
+    // Empty Default Constructor to allow the class to be properly detected by coverage tool
+    public EngineerRepresentation(){}
 }

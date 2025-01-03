@@ -1,10 +1,5 @@
 package gr.aueb.Ticketing_System_AUEB.representation;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-
 public class CustomerRepresentation
 {
     public int id;
@@ -13,4 +8,7 @@ public class CustomerRepresentation
     public String email;
     public String userName;
     public String password;
+
+    // Empty Default Constructor to allow the class to be properly detected by coverage tool
+    public CustomerRepresentation(){}
 }

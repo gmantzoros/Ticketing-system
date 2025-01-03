@@ -17,4 +17,7 @@ public class TicketRepresentation {
     public SoftwareSystemRepresentation softwareSystem;
     public String customer;
     public String engineer = "not-assigned"; //default value not-assigned
+
+    // Empty Default Constructor to allow the class to be properly detected by coverage tool
+    public TicketRepresentation(){}
 }
