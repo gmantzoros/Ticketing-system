@@ -267,7 +267,7 @@ public class TicketResourceTests extends IntegrationBase {
         // Retrieve closed tickets for engineer with ID: 10005 (username: Thanos2)
         given()
                 .when()
-                .get(API_ROOT + TICKET + "/engineer/10004/closed")
+                .get(API_ROOT + TICKET + "/engineer/10005/closed")
                 .then()
                 .statusCode(200) // Assert the response status
                 .contentType(ContentType.JSON) // Assert the response content type
@@ -282,6 +282,149 @@ public class TicketResourceTests extends IntegrationBase {
         given()
                 .when()
                 .get(API_ROOT + TICKET + "/engineer/99999/closed")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    // Tests for POST /ticket/{ticketId}/review endpoint
+
+    @Test
+    @Transactional
+    public void canSubmitReviewForClosedTicket() {
+        // JSON payload to send
+        String reviewJson = """
+            {
+                "reviewScore": 3
+            }
+        """;
+
+        // Send POST request and validate response
+        // Submit review for closed ticket with ID: 2005
+        given()
+                .contentType(ContentType.JSON)
+                .body(reviewJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2005/review")
+                .then()
+                .statusCode(204); // Assert the response status
+
+        // Validate that the reviewScore was updated
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/2005")
+                .then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("reviewScore", equalTo(3)); // Assert the reviewScore is updated
+    }
+
+    @Test
+    @Transactional
+    public void cannotSubmitReviewForOpenTicket() {
+        // JSON payload to send
+        String reviewJson = """
+            {
+                "reviewScore": 3
+            }
+        """;
+
+        // Send POST request and validate response
+        // Attempt to submit review for open ticket with ID: 2004
+        given()
+                .contentType(ContentType.JSON)
+                .body(reviewJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2004/review")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotSubmitReviewForNonExistentTicket() {
+        // JSON payload to send
+        String reviewJson = """
+            {
+                "reviewScore": 3
+            }
+        """;
+
+        // Send POST request and validate response
+        // Attempt to submit review for non-existent ticket with ID: 99999
+        given()
+                .contentType(ContentType.JSON)
+                .body(reviewJson)
+                .when()
+                .post(API_ROOT + TICKET + "/99999/review")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotSubmitReviewWithNullRating() {
+        // JSON payload with null rating
+        String reviewJson = """
+            {
+                "reviewScore": null
+            }
+        """;
+
+        // Send POST request and validate response
+        // Attempt to submit review for ticket with ID: 2003 but with null rating
+        given()
+                .contentType(ContentType.JSON)
+                .body(reviewJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2003/review")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotSubmitReviewToAnAlreadyReviewedTicket() {
+        // JSON payload with null rating
+        String reviewJson = """
+            {
+                "reviewScore": 3
+            }
+        """;
+
+        // Send POST request and validate response
+        // Attempt to submit review for ticket with ID: 2002 but the ticket is already reviewed
+        given()
+                .contentType(ContentType.JSON)
+                .body(reviewJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2002/review")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    // Tests for GET /ticket/{ticketId}/task endpoint
+
+    @Test
+    @Transactional
+    public void canRetrieveTasksByTicketId() {
+        // Retrieve tasks for ticket with ID: 2001
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/2001/task")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("id", everyItem(notNullValue())) // Ensure all IDs are not null
+                .body("description", everyItem(notNullValue())); // Ensure all descriptions are not null
+    }
+
+    @Test
+    @Transactional
+    public void cannotRetrieveTasksForNonExistentTicket() {
+        // Attempt to retrieve tasks for a non-existent ticket with ID: 99999
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/99999/task")
                 .then()
                 .statusCode(404); // Assert the response status
     }

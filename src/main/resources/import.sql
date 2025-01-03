@@ -24,6 +24,8 @@ INSERT INTO users (id,type, first_name, last_name, email, user_name, password, s
 VALUES (10004,'ENGINEER', 'Nikos', 'Smith', 'Nikos@mail.com', 'Nikos1', 'Nikospass', 10001, 5.4, 75);
 INSERT INTO users (id,type, first_name, last_name, email, user_name, password, software_system_id, rating, solved_tickets)
 VALUES (10005,'ENGINEER', 'Thanos', 'Lock', 'Thanos@mail.com', 'Thanos2', 'Thanospassword1', 10002, 8.2, 122);
+INSERT INTO users (id,type, first_name, last_name, email, user_name, password, software_system_id, rating, solved_tickets)
+VALUES (10006,'ENGINEER', 'George', 'Mathers', 'gmathers@mail.com', 'Mathers3', 'Georgepassword1', 10002, 8.4, 105);
 
 -- Insert Tickets
 INSERT INTO tickets (id, created_time, closed_time, description, is_open, review_score, customer_id, software_system_id, engineer_id)
@@ -34,6 +36,8 @@ INSERT INTO tickets (id, created_time, closed_time, description, is_open, review
 VALUES (2003, '2024-12-23 12:00:00', '2024-12-30 12:00:00', 'Crashes after update', FALSE, 4, 10003, 10002, 10005);
 INSERT INTO tickets (id, created_time, closed_time, description, is_open, review_score, customer_id, software_system_id, engineer_id)
 VALUES (2004, '2024-12-23 12:02:00', '2024-12-28 12:02:00', 'Cannot find folders after update', TRUE, 0, 10003, 10002, 10005);
+INSERT INTO tickets (id, created_time, closed_time, description, is_open, review_score, customer_id, software_system_id, engineer_id)
+VALUES (2005, '2024-12-23 12:00:00', '2024-12-28 12:00:00', 'Issues in drivers', FALSE, NULL, 10003, 10002, 10006);
 
 -- Insert Tasks for Ticket 1
 INSERT INTO tasks (id, description, is_completed, ticket_id)
@@ -50,8 +54,6 @@ INSERT INTO tasks (id, description, is_completed, ticket_id)
 VALUES (3005, 'Verify database connections', TRUE, 2002);
 INSERT INTO tasks (id, description, is_completed, ticket_id)
 VALUES (3006, 'Fix login system bugs', TRUE, 2002);
-
---Den kserw pws na valw ta task dependecies sta imports (h logikh douleuei wstoso otan ftiaxneis kainourgia apo ton kwdika)
 
 -- Insert Discussion Messages for tickets 1,2
 INSERT INTO discussion_messages (id, content, sent_time, ticket_id, user_id)

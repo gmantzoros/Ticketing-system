@@ -88,7 +88,7 @@ public class UserResourceTests extends IntegrationBase
     @Test
     public void importIsOK(){
         var userCount = _userRepo.count();
-        Assertions.assertEquals(5,userCount);
+        Assertions.assertEquals(6,userCount);
 
         var engineer = _userRepo.getEngineerById(10004);
         Assertions.assertNotNull(engineer);
@@ -114,7 +114,7 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(201); // Assert the response status
 
         var userCount = _userRepo.count();
-        Assertions.assertEquals(6,userCount); //Another user was added to the db
+        Assertions.assertEquals(7,userCount); //Another user was added to the db
     }
 
     @Test
@@ -154,7 +154,7 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(400); // Assert the response status
 
         var userCount = _userRepo.count();
-        Assertions.assertEquals(6,userCount); //Another user was added to the db
+        Assertions.assertEquals(7,userCount); //Another user was added to the db
     }
 
     @Test
@@ -171,7 +171,7 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(201); // Assert the response status
 
         var userCount = _userRepo.count();
-        Assertions.assertEquals(6,userCount); //Another user was added to the db
+        Assertions.assertEquals(7,userCount); //Another user was added to the db
     }
 
     @Test
@@ -211,7 +211,7 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(400); // Assert the response status
 
         var userCount = _userRepo.count();
-        Assertions.assertEquals(6,userCount); //Another user was added to the db
+        Assertions.assertEquals(7,userCount); //Another user was added to the db
     }
 
     @Test

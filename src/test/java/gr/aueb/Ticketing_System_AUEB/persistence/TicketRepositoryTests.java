@@ -25,13 +25,13 @@ public class TicketRepositoryTests extends IntegrationBase {
     @Test
     public void importIsOK(){
         var ticketCount = _ticketRepo.count();
-        Assertions.assertEquals(4,ticketCount, "There should be 4 Imported Tickets in the database");
+        Assertions.assertEquals(5,ticketCount, "There should be 5 Imported Tickets in the database");
     }
 
     @Test
     public void testGetTickets() {
         var tickets = _ticketRepo.getTickets();
-        Assertions.assertEquals(4, tickets.size(), "There should be 4 Tickets in the database");
+        Assertions.assertEquals(5, tickets.size(), "There should be 5 Tickets in the database");
     }
 
     @Test

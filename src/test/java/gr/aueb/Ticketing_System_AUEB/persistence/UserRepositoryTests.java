@@ -23,7 +23,7 @@ public class UserRepositoryTests extends IntegrationBase {
     @Test
     public void importIsOK(){
         var userCount = _userRepo.count();
-        Assertions.assertEquals(5,userCount);
+        Assertions.assertEquals(6,userCount);
     }
 
     @Test
@@ -53,7 +53,7 @@ public class UserRepositoryTests extends IntegrationBase {
     @Test
     public void canGetEngineersSeperately(){
         var customerList = _userRepo.getEngineers();
-        Assertions.assertEquals(2,customerList.size());
+        Assertions.assertEquals(3,customerList.size());
     }
 
     @Test

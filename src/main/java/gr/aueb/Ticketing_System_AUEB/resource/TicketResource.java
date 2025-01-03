@@ -1,12 +1,11 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
-import gr.aueb.Ticketing_System_AUEB.domain.Customer;
-import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
-import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
-import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
+import gr.aueb.Ticketing_System_AUEB.domain.*;
 import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
+import gr.aueb.Ticketing_System_AUEB.representation.TaskMapper;
+import gr.aueb.Ticketing_System_AUEB.representation.TaskRepresentation;
 import gr.aueb.Ticketing_System_AUEB.representation.TicketMapper;
 import gr.aueb.Ticketing_System_AUEB.representation.TicketRepresentation;
 import jakarta.enterprise.context.RequestScoped;
@@ -29,13 +28,16 @@ public class TicketResource {
     TicketRepository _ticketRepo;
 
     @Inject
+    TicketMapper _ticketMapper;
+
+    @Inject
     SoftwareSystemRepository _softwareSystemRepo;
 
     @Inject
     UserRepository _userRepo;
 
     @Inject
-    TicketMapper _ticketMapper;
+    TaskMapper _taskMapper;
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -168,6 +170,51 @@ public class TicketResource {
                 .collect(Collectors.toList());
 
         return Response.status(200).entity(closedTicketReprs).build();
+    }
+
+    @POST
+    @Path("/{ticketId}/review")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response submitTicketReview(@PathParam("ticketId") Integer ticketId, TicketRepresentation ticketRepr) {
+        if (ticketRepr == null || ticketRepr.reviewScore == null) {
+            return Response.status(400).entity("The rating is null.").build();
+        }
+
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        if (ticket.getOpen()) {
+            return Response.status(400).entity("Cannot submit a review for an open ticket.").build();
+        }
+
+        if(ticket.getReviewScore() != null){
+            return Response.status(400).entity("Cannot submit a review for a ticket that has already been reviewed.").build();
+        }
+
+        ticket.setReviewScore(ticketRepr.reviewScore);
+        _ticketRepo.persist(ticket);
+
+        return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/{ticketId}/task")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTasksByTicketId(@PathParam("ticketId") Integer ticketId) {
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        List<Task> tasks = _ticketRepo.getTasksByTicket(ticketId);
+        List<TaskRepresentation> taskReprs = tasks.stream()
+                .map(_taskMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(taskReprs).build();
     }
 
 
