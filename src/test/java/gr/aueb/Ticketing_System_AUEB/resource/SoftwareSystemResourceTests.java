@@ -123,5 +123,110 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
 	public void testGetSystemByIdWithNonExistentId() {
 		var response = given().when().get(API_ROOT + System + "/53").then().statusCode(404).extract().response();
 	}
+    
+    @Test
+    @Transactional
+    public void canUpdateSystemName() {
+        // JSON payload to update the system name
+        String updateSystemJson = """
+            {
+                "systemName": "Windows 11"
+            }
+        """;
+
+        // Send PUT request and validate response
+        //Update system name with ID: 10002
+        given()
+                .contentType(ContentType.JSON)
+                .body(updateSystemJson)
+                .when()
+                .put(API_ROOT + System + "/10002")
+                .then()
+                .statusCode(204); // Assert the response status
+    }
+    
+    @Test
+    @Transactional
+    public void cannotUpdateSystemNameWithNonExistentId() {
+        // JSON payload to update the system name
+        String updateSystemJson = """
+            {
+                "systemName": "Windows 11"
+            }
+        """;
+
+        // Send PUT request and validate response
+        //Update system name with ID: 10003 which does not exist
+        given()
+                .contentType(ContentType.JSON)
+                .body(updateSystemJson)
+                .when()
+                .put(API_ROOT + System + "/10003")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+    
+    @Test
+    @Transactional
+    public void cannotUpdateSystemNameWithNullName() {
+        // JSON payload to update the system name with null name
+        String updateSystemJson = """
+            {
+                "systemName": null
+            }
+        """;
+
+        // Send PUT request and validate response
+        //Update system name with ID: 10001 with null name
+        given()
+                .contentType(ContentType.JSON)
+                .body(updateSystemJson)
+                .when()
+                .put(API_ROOT + System + "/10001")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+    
+    @Test
+    @Transactional
+    public void cannotUpdateSystemNameWithAlreadyExistingName() {
+        // JSON payload to update the system name with already existing name
+        String updateSystemJson = """
+            {
+                "systemName": "Ubuntu"
+            }
+        """;
+
+        // Send PUT request and validate response
+        //Update system name with ID: 10002 with the name of another existing name
+        given()
+                .contentType(ContentType.JSON)
+                .body(updateSystemJson)
+                .when()
+                .put(API_ROOT + System + "/10002")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+    
+    @Test
+    @Transactional
+    public void canUpdateSystemNameWithTheSameName() {
+        // JSON payload to update the system name with its same name
+        String updateSystemJson = """
+            {
+                "systemName": "Ubuntu"
+            }
+        """;
+
+        // Send PUT request and validate response
+        //Update system name with ID: 10001 with the same name
+        given()
+                .contentType(ContentType.JSON)
+                .body(updateSystemJson)
+                .when()
+                .put(API_ROOT + System + "/10001")
+                .then()
+                .statusCode(204); // Assert the response status
+    }
 
 }

@@ -3,12 +3,14 @@ package gr.aueb.Ticketing_System_AUEB.resource;
 import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.SoftwareSystemMapper;
 import gr.aueb.Ticketing_System_AUEB.representation.SoftwareSystemRepresentation;
+import gr.aueb.Ticketing_System_AUEB.representation.TicketRepresentation;
 
 import java.util.List;
 
 import org.mapstruct.factory.Mappers;
 
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
+import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -16,6 +18,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.MediaType;
@@ -81,6 +84,29 @@ public class SoftwareSystemResource {
         var systRepr = Mappers.getMapper(SoftwareSystemMapper.class).toRepresentation(system);
 
         return Response.ok(systRepr).build();
+    }
+    
+    @PUT
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateSystemName(@PathParam("id") Integer id, SoftwareSystemRepresentation systRepr) {
+        if (systRepr == null || systRepr.systemName == null) {
+            return Response.status(400).entity("The system name is null.").build();
+        }
+        
+        SoftwareSystem system = _softwareSysRepo.findById(id);
+        if (system == null) {
+            return Response.status(404).entity("System with id " + id + " does not exist.").build();
+        }
+        
+        SoftwareSystem existingSystem = _softwareSysRepo.find("systemName", systRepr.systemName).firstResult();
+        if (existingSystem != null && !existingSystem.getId().equals(id)) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("System name already exists").build();
+        }
+        
+        _softwareSysRepo.updateSystemName(id, systRepr.systemName);
+        return Response.status(204).build();
     }
 
     
