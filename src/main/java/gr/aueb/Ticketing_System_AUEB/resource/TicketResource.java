@@ -217,6 +217,74 @@ public class TicketResource {
         return Response.status(200).entity(taskReprs).build();
     }
 
+    @POST
+    @Path("/{ticketId}/task/{prerequisiteTaskId}") // If there is not prerequisiteId, have null value
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response createTaskForTicket(
+            @PathParam("ticketId") Integer ticketId,
+            @PathParam("prerequisiteTaskId") String prerequisiteTaskId, // String for optional handling
+            TaskRepresentation taskRepr) {
+        // Validate the task representation
+        if (taskRepr == null || taskRepr.description == null) {
+            return Response.status(400).entity("The task description is null.").build();
+        }
+
+        // Fetch the ticket
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        // Create the task
+        Task task = new Task();
+        task.setDescription(taskRepr.description);
+        task.setCompleted(false);
+
+        // Handle optional prerequisiteTaskId
+        Integer prerequisiteId = null;
+        if (!prerequisiteTaskId.equals("null")) {
+            prerequisiteId = Integer.parseInt(prerequisiteTaskId);
+        }
+
+        // Check that the prequisiteTaskId matches a task in the ticket
+        if (prerequisiteId != null) {
+            List<Task> tasks = _ticketRepo.getTasksByTicket(ticketId);
+            Integer finalPrerequisiteId = prerequisiteId;
+            if (tasks.stream().noneMatch(t -> t.getId().equals(finalPrerequisiteId))) {
+                return Response.status(404).entity("Task with id " + prerequisiteId + " does not exist in the ticket.").build();
+            }
+        }
+
+        // Add task to the ticket
+        _ticketRepo.addTaskToTicket(ticketId, task, prerequisiteId);
+
+        return Response.status(201).entity("Task created successfully.").build();
+    }
+
+    @PUT
+    @Path("/{ticketId}/task/{taskId}/complete")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response markTaskAsComplete(@PathParam("ticketId") Integer ticketId, @PathParam("taskId") Integer taskId) {
+        //Check that the ticket exist
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        try {
+            _ticketRepo.markTaskAsComplete(ticketId, taskId);
+            return Response.status(204).build();
+        } catch (IllegalArgumentException e) { //Task not Found
+            return Response.status(404).entity(e.getMessage()).build();
+        } catch (IllegalStateException e) { //Prerequisite tasks are not completed
+            return Response.status(400).entity(e.getMessage()).build();
+        }
+    }
+
+
 
 
 

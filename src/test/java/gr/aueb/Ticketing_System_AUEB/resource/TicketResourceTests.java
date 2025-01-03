@@ -429,5 +429,147 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
+    // Tests for POST /ticket/{ticketId}/task/{prerequisiteTaskId} endpoint
+
+    @Test
+    @Transactional
+    public void canCreateTaskForTicketWithoutPrerequisite() {
+        // JSON payload to send
+        String taskJson = """
+            {
+                "description": "New task without prerequisite"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(taskJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/task/null")
+                .then()
+                .statusCode(201) // Assert the response status
+                .body(equalTo("Task created successfully.")); // Assert the response body
+    }
+
+    @Test
+    @Transactional
+    public void canCreateTaskForTicketWithPrerequisite() {
+        // JSON payload to send
+        String taskJson = """
+            {
+                "description": "New task with prerequisite"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(taskJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/task/3001")
+                .then()
+                .statusCode(201) // Assert the response status
+                .body(equalTo("Task created successfully.")); // Assert the response body
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTaskForNonExistentTicket() {
+        // JSON payload to send
+        String taskJson = """
+            {
+                "description": "Task for non-existent ticket"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(taskJson)
+                .when()
+                .post(API_ROOT + TICKET + "/99999/task/null")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTaskWithNonExistentPrerequisite() {
+        // JSON payload to send
+        String taskJson = """
+            {
+                "description": "Task with non-existent prerequisite"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(taskJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/task/99999")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTaskWithNullDescription() {
+        // JSON payload with null description
+        String taskJson = """
+            {
+                "description": null
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(taskJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/task/3001")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    // Tests for PUT /ticket/{ticketId}/task/{taskId}/complete endpoint
+
+    @Test
+    @Transactional
+    public void canMarkTaskAsComplete() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/task/3001/complete")
+                .then()
+                .statusCode(204); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotMarkNonExistentTaskAsComplete() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/task/99999/complete")
+                .then()
+                .statusCode(404); // Assert the response status //Task not found
+    }
+
+    @Test
+    @Transactional
+    public void cannotMarkTaskAsCompleteForNonExistentTicket() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/99999/task/3001/complete")
+                .then()
+                .statusCode(404); // Assert the response status //Ticket not found
+    }
+
 
 }

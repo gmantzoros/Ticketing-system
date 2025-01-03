@@ -4,5 +4,5 @@ public class TaskRepresentation
 {
     public Integer id;
     public String description;
-    public Boolean isCompleted;
+    public Boolean isCompleted = false; //assign default value false upon initialization
 }
