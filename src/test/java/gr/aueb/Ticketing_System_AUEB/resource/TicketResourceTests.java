@@ -571,5 +571,190 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status //Ticket not found
     }
 
+    // Tests for PUT /ticket/{ticketId}/close endpoint
 
+    @Test
+    @Transactional
+    public void canCloseTicket() {
+        //Close Tasks from Ticket 1
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/task/3001/complete")
+                .then()
+                .statusCode(204); // Assert the response status
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/task/3002/complete")
+                .then()
+                .statusCode(204); // Assert the response status
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/task/3003/complete")
+                .then()
+                .statusCode(204); // Assert the response status
+
+        //Now that all tasks are closed ticket should be able to close
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/close")
+                .then()
+                .statusCode(204); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCloseTicketWithOpenTasks() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2001/close")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCloseAlreadyClosedTicket() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/2002/close")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCloseNonExistentTicket() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .when()
+                .put(API_ROOT + TICKET + "/99999/close")
+                .then()
+                .statusCode(404); // Assert the response status //Ticket not found
+    }
+
+    // Tests for POST /ticket/{ticketId}/message/{userId} endpoint
+
+    @Test
+    @Transactional
+    public void canAddMessageToTicket() {
+        // JSON payload to send
+        String messageJson = """
+            {
+                "content": "my message"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(messageJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/message/10004")
+                .then()
+                .statusCode(201) // Assert the response status
+                .body(equalTo("Message added successfully.")); // Assert the response body
+    }
+
+    @Test
+    @Transactional
+    public void cannotAddMessageWithNullContent() {
+        // JSON payload with null content
+        String messageJson = """
+            {
+                "content": null
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(messageJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/message/10004")
+                .then()
+                .statusCode(400) // Assert the response status
+                .body(equalTo("The message content is null or empty.")); // Assert the response body
+    }
+
+    @Test
+    @Transactional
+    public void cannotAddMessageToNonExistentTicket() {
+        // JSON payload to send
+        String messageJson = """
+            {
+                "content": "my message"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(messageJson)
+                .when()
+                .post(API_ROOT + TICKET + "/99999/message/10004")
+                .then()
+                .statusCode(404) // Assert the response status
+                .body(equalTo("Ticket with id 99999 does not exist.")); // Assert the response body
+    }
+
+    @Test
+    @Transactional
+    public void cannotAddMessageFromNonExistentUser() {
+        // JSON payload to send
+        String messageJson = """
+            {
+                "content": "my message"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(messageJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/message/99999")
+                .then()
+                .statusCode(404) // Assert the response status
+                .body(equalTo("User with id 99999 does not exist.")); // Assert the response body
+    }
+
+    // Tests for GET /ticket/{ticketId}/discussion endpoint
+
+    @Test
+    @Transactional
+    public void canRetrieveTicketDiscussion() {
+        // Send GET request and validate response
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/2001/discussion")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("$", not(empty())) // Ensure the response is not empty
+                .body("content", everyItem(notNullValue())) // Ensure all contents are not null
+                .body("userName", everyItem(notNullValue())) // Ensure all users are not null
+                .body("sentTime", everyItem(notNullValue())); // Ensure all timestamps are not null
+    }
+
+    @Test
+    @Transactional
+    public void cannotRetrieveDiscussionForNonExistentTicket() {
+        // Send GET request and validate response
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/99999/discussion")
+                .then()
+                .statusCode(404) // Assert the response status
+                .body(equalTo("Ticket with id 99999 does not exist.")); // Assert the response body
+    }
 }

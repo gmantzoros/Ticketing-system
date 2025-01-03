@@ -59,6 +59,7 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         message.setTicket(ticket);
         message.setUser(user);
         message.setContent(messageContent);
+        message.setSentTime(LocalDateTime.now());
         ticket.addDiscussionMessage(message);
         persist(ticket);
     });

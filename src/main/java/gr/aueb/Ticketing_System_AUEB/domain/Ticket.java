@@ -232,6 +232,8 @@ public class Ticket {
             return false; // Cannot close ticket if it has 0 tasks
         }
 
+        if(!isOpen) return false; // Cannot close ticket if it is already closed
+
         //check if all tasks are completed
         for (Task task : tasks) {
             if (task == null || !task.getCompleted()) {

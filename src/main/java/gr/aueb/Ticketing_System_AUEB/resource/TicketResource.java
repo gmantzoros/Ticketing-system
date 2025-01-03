@@ -4,10 +4,7 @@ import gr.aueb.Ticketing_System_AUEB.domain.*;
 import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
-import gr.aueb.Ticketing_System_AUEB.representation.TaskMapper;
-import gr.aueb.Ticketing_System_AUEB.representation.TaskRepresentation;
-import gr.aueb.Ticketing_System_AUEB.representation.TicketMapper;
-import gr.aueb.Ticketing_System_AUEB.representation.TicketRepresentation;
+import gr.aueb.Ticketing_System_AUEB.representation.*;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.json.bind.annotation.JsonbProperty;
@@ -38,6 +35,9 @@ public class TicketResource {
 
     @Inject
     TaskMapper _taskMapper;
+
+    @Inject
+    DiscussionMessageMapper _DiscussionMessageMapper;
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -284,10 +284,69 @@ public class TicketResource {
         }
     }
 
+    @PUT
+    @Path("/{ticketId}/close")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response closeTicket(@PathParam("ticketId") Integer ticketId) {
+        //Check that the ticket exist
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
 
+        try {
+            _ticketRepo.closeTicket(ticketId);
+            return Response.status(204).build();
+        } catch (IllegalStateException e) {
+            return Response.status(400).entity(e.getMessage()).build(); //All tasks must be completed before closing the ticket
+        }
+    }
 
+    @POST
+    @Path("/{ticketId}/message/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response addMessageToTicket(@PathParam("ticketId") Integer ticketId, @PathParam("userId") Integer userId, DiscussionMessageRepresentation dmRepr) {
+        if (dmRepr == null || dmRepr.content == null || dmRepr.content.isEmpty()) {
+            return Response.status(400).entity("The message content is null or empty.").build();
+        }
 
+        // Check that the ticket exists
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
 
+        // Check that the user exists
+        User user = _userRepo.findById(userId);
+        if (user == null) {
+            return Response.status(404).entity("User with id " + userId + " does not exist.").build();
+        }
 
+        // Add the message to the ticket
+        _ticketRepo.addMessageToTicket(ticketId, user, dmRepr.content);
 
+        return Response.status(201).entity("Message added successfully.").build();
+    }
+
+    @GET
+    @Path("/{ticketId}/discussion")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTicketDiscussion(@PathParam("ticketId") Integer ticketId) {
+        // Check that the ticket exists
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        // Retrieve discussion messages
+        List<DiscussionMessage> discussionMessages = _ticketRepo.getDiscussionMessagesByTicket(ticketId);
+        List<DiscussionMessageRepresentation> messageReprs = discussionMessages.stream()
+                .map(_DiscussionMessageMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(messageReprs).build();
+    }
 }
