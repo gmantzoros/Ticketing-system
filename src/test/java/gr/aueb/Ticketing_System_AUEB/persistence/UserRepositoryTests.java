@@ -134,6 +134,46 @@ public class UserRepositoryTests extends IntegrationBase {
     }
 
     @Test
+    public void canDetectExistingUser(){
+        //Act
+        var res = _userRepo.exists(10002);
+
+        //Assert
+        Assertions.assertTrue(res);
+    }
+
+    @Test
+    public void canDetectNonExistingUser(){
+        //Act
+        var res = _userRepo.exists(999);
+
+        //Assert
+        Assertions.assertFalse(res);
+    }
+
+    @Test
+    public void canDetectExistingUserName(){
+        //Arrange
+        var existingUsernameCustomer = "BobTheUser";
+        var existingUsernameEngineer = "Nikos1";
+        //Act-Assert
+        Assertions.assertTrue(_userRepo.userNameExists(existingUsernameCustomer));
+        Assertions.assertTrue(_userRepo.userNameExists(existingUsernameEngineer));
+    }
+
+    @Test
+    public void canDetectNonExistingUserName(){
+        //Arrange
+        var existingUsernameCustomer = "BobTheUserB";
+        var existingUsernameEngineer = "Nikos1B";
+        //Act-Assert
+        Assertions.assertFalse(_userRepo.userNameExists(existingUsernameCustomer));
+        Assertions.assertFalse(_userRepo.userNameExists(existingUsernameEngineer));
+    }
+
+
+
+    @Test
     public void canGetPerformanceWithValidEngineerId() {
 
         // Act
@@ -187,23 +227,6 @@ public class UserRepositoryTests extends IntegrationBase {
         Assertions.assertEquals(newPerf.getAverageTime()  , perfFromDb.getAverageTime());
     }
 
-    @Test
-    public void canDetectExistingUser(){
-        //Act
-        var res = _userRepo.exists("BobTheUser");
-
-        //Assert
-        Assertions.assertTrue(res);
-    }
-
-    @Test
-    public void canDetectNonExistingUser(){
-        //Act
-        var res = _userRepo.exists("BobTheUser9");
-
-        //Assert
-        Assertions.assertFalse(res);
-    }
 
     //ToDO: Fix ticket dependency at user Repo before running this test
     /*@Test

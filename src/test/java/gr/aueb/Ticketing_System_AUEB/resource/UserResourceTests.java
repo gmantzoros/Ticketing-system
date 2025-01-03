@@ -26,6 +26,7 @@ public class UserResourceTests extends IntegrationBase
     private String _engJsonFull;
     private String _engJsonInvalid;
     private String _userUpdatedJsonFull;
+    private String _userJsonExistingUserName;
 
     private UserRepository _userRepo =  new UserRepository();
 
@@ -64,6 +65,16 @@ public class UserResourceTests extends IntegrationBase
             }
         """;
 
+        _userJsonExistingUserName = """
+            {
+                "firstName": "Jeffrey",
+                "lastName": "Doe",
+                "email": "jeffrey@mail.com",
+                "userName": "BobTheUser",
+                "password": "myPasswordJBEST"
+            }
+        """;
+
         _engJsonFull = """
             {
                 "firstName": "John",
@@ -85,6 +96,7 @@ public class UserResourceTests extends IntegrationBase
         """;
     }
 
+    //====================CREATE====================================
     @Test
     public void importIsOK(){
         var userCount = _userRepo.count();
@@ -125,6 +137,20 @@ public class UserResourceTests extends IntegrationBase
         given()
                 .contentType(ContentType.JSON)
                 .body(_customerJsonInvalidPw)
+                .when()
+                .post(API_ROOT + USER + "/customer")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateCustomerWithExistingUserName()
+    {
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(_userJsonExistingUserName)
                 .when()
                 .post(API_ROOT + USER + "/customer")
                 .then()
@@ -190,6 +216,21 @@ public class UserResourceTests extends IntegrationBase
 
     @Test
     @Transactional
+    public void cannotCreateEngineerWithExistingUserName()
+    {
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(_userJsonExistingUserName)
+                .when()
+                .post(API_ROOT + USER + "/engineer")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+
+    @Test
+    @Transactional
     public void cannotCreateDuplicateEngineer()
     {
         // First attempt will succeed
@@ -214,6 +255,7 @@ public class UserResourceTests extends IntegrationBase
         Assertions.assertEquals(7,userCount); //Another user was added to the db
     }
 
+    //====================READ====================================
     @Test
     @Transactional
     public void canGetCustomerWithCorrectId()
@@ -256,12 +298,23 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(404); // Assert the response status
     }
 
+    //====================UPDATE====================================
     @Test
     @Transactional
     public void cannotUpdateEngineerWithInvalidId()
     {
         given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
                 .when().put(API_ROOT + USER + "/engineer/-2")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateEngineerWithExistingUserName()
+    {
+        given().contentType(ContentType.JSON).body(_userJsonExistingUserName)
+                .when().put(API_ROOT + USER + "/engineer/10004")//correct engineer id
                 .then()
                 .statusCode(400); // Assert the response status
     }
@@ -307,6 +360,16 @@ public class UserResourceTests extends IntegrationBase
     {
         given().contentType(ContentType.JSON).body(_userUpdatedJsonFull)
                 .when().put(API_ROOT + USER + "/customer/-2")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateCustomerWithExistingUserName()
+    {
+        given().contentType(ContentType.JSON).body(_userJsonExistingUserName)
+                .when().put(API_ROOT + USER + "/customer/10002")//correct customer id
                 .then()
                 .statusCode(400); // Assert the response status
     }

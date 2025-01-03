@@ -47,9 +47,8 @@ public class UserResource
             return Response.status(400).build();
         }
 
-
         var customer = _custMapper.toCustomer(custRepr);
-        if(_userRepo.exists(customer.getUserName())){
+        if(_userRepo.userNameExists(customer.getUserName())){
             return Response.status(400).build(); //existing username will return Bad request
         }
 
@@ -75,7 +74,7 @@ public class UserResource
 
 
         var customer = _engMapper.toEngineer(engRepr);
-        if(_userRepo.exists(customer.getUserName())){
+        if(_userRepo.userNameExists(customer.getUserName())){
             return Response.status(400).build(); //existing username will return Bad request
         }
 
@@ -136,6 +135,9 @@ public class UserResource
 
         //get the info from representaion
         var engineerFromRepr = _engMapper.toEngineer(engRepr);
+        if(_userRepo.userNameExists(engineerFromRepr.getUserName())){
+            return Response.status(400).build(); //existing username will return Bad request
+        }
 
         //Update the valid engineer
         _userRepo.updateUser(engId,engineerFromRepr);
@@ -158,6 +160,9 @@ public class UserResource
 
         //get the info from representaion
         var customerFromRepr = _custMapper.toCustomer(custRepr);
+        if(_userRepo.userNameExists(customerFromRepr.getUserName())){
+            return Response.status(400).build(); //existing username will return Bad request
+        }
 
         //Update the valid customer
         _userRepo.updateUser(custId,customerFromRepr);
@@ -169,7 +174,7 @@ public class UserResource
     @Path("/engineer/{engId}/softSystem/{softSysId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
-    public Response updateEngineerById(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
+    public Response updateEngineerSoftwareSystem(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
         //Reject invalid ids
         if(engId<=0) return Response.status(400).build();
         if(softSysId<=0) return Response.status(400).build();

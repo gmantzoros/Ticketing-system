@@ -37,10 +37,9 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return find("Select a from Admin a").list();
     }
 
+    public boolean exists(int id){
 
-    public boolean exists(String candidateUserName){
-
-        var existingUser = find("SELECT u FROM User u WHERE u.userName=?1",candidateUserName).firstResult();
+        var existingUser = find("SELECT u FROM User u WHERE u.Id=?1",id).firstResult();
         if(existingUser==null) return false;
         return true;
     }
@@ -93,6 +92,11 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return find("userName", userName).firstResult();
     }
 
+    public boolean userNameExists(String userName){
+        var existingUser = find("SELECT u FROM User u WHERE u.userName = ?1", userName).firstResult();
+        if(existingUser==null) return false;
+        return true;
+    }
 
     public void deleteCustomerById(int custId){
 

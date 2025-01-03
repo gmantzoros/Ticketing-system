@@ -27,7 +27,7 @@ public abstract class User
     @Column(name="email",length = 50, nullable = false)
     protected String email;
 
-    @Column(name="user_name",length = 20, nullable = false)
+    @Column(name="user_name",length = 20, nullable = false, unique = true)
     protected String userName;
 
     @Column(name="password",length = 30, nullable = false)
