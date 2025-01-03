@@ -8,7 +8,7 @@ import org.mapstruct.factory.Mappers;
 import java.util.Arrays;
 import java.util.List;
 
-public class SoftwareSystemRepresentationTests {
+public class SoftwareSystemMapperTests {
 	
 	@Test
     public void canMapSoftwareSystemRepresentation() {

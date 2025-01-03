@@ -7,7 +7,7 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.ArrayList;
 
-public class CustomerRepresentationTests
+public class CustomerMapperTests
 {
     @Test
     public void canMapCustomerRepresentation(){
