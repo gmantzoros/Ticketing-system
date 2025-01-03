@@ -1,6 +1,7 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
 import gr.aueb.Ticketing_System_AUEB.domain.Customer;
+import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
@@ -12,14 +13,13 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.json.bind.annotation.JsonbProperty;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.PUT;
-import jakarta.ws.rs.Path;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Path("/ticket")
 @RequestScoped
@@ -67,6 +67,107 @@ public class TicketResource {
 
         _ticketRepo.persist(ticket);
         return Response.status(201).entity("Ticket created successfully.").build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
+        if (ticketRepr == null || ticketRepr.description == null) {
+            return Response.status(400).entity("The description is null.").build();
+        }
+
+        Ticket ticket = _ticketRepo.findById(id);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + id + " does not exist.").build();
+        }
+
+        ticket.setDescription(ticketRepr.description);
+        _ticketRepo.persist(ticket);
+
+        return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/{ticketId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTicketById(@PathParam("ticketId") Integer ticketId) {
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        TicketRepresentation ticketRepr = _ticketMapper.toRepresentation(ticket);
+        return Response.status(200).entity(ticketRepr).build();
+    }
+
+    @GET
+    @Path("/customer/{customerId}/open")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getOpenTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
+        Customer customer = (Customer) _userRepo.findById(customerId);
+        if (customer == null) {
+            return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+        }
+
+        List<Ticket> openTickets = _ticketRepo.getOpenTicketsByCustomer(customerId);
+        List<TicketRepresentation> openTicketReprs = openTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(openTicketReprs).build();
+    }
+
+    @GET
+    @Path("/customer/{customerId}/closed")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getClosedTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
+        Customer customer = (Customer) _userRepo.findById(customerId);
+        if (customer == null) {
+            return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+        }
+
+        List<Ticket> closedTickets = _ticketRepo.getClosedTicketsByCustomer(customerId);
+        List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(closedTicketReprs).build();
+    }
+
+    @GET
+    @Path("/engineer/{engineerId}/open")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
+        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
+        if (engineer == null) {
+            return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
+        }
+
+        List<Ticket> openTickets = _ticketRepo.getOpenTicketsByEngineer(engineerId);
+        List<TicketRepresentation> openTicketReprs = openTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(openTicketReprs).build();
+    }
+
+    @GET
+    @Path("/engineer/{engineerId}/closed")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getClosedTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
+        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
+        if (engineer == null) {
+            return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
+        }
+
+        List<Ticket> closedTickets = _ticketRepo.getClosedTicketsByEngineer(engineerId);
+        List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(closedTicketReprs).build();
     }
 
 
