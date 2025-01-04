@@ -496,4 +496,64 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(204);
     }
 
+    //================DELETE=====================
+    @Test
+    void cannotDeleteEngineerWithCustomerId() {
+
+        when().delete(API_ROOT + USER + "/engineer/10002")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void cannotDeleteEngineerWithInvalidId() {
+
+        when().delete(API_ROOT + USER + "/engineer/-49")
+                .then()
+                .statusCode(400);
+    }
+    @Test
+    void canDeleteExistingEngineer() {
+
+        // Engineer existed before deletion
+        Assertions.assertNotNull(_userRepo.getEngineerById(10004));
+
+        when().delete(API_ROOT + USER + "/engineer/10004")
+                .then()
+                .statusCode(204);
+
+        //Double-Check dB that engineer does not exist anymore
+        Assertions.assertNull(_userRepo.getEngineerById(10004));
+    }
+
+    @Test
+    void cannotDeleteCustomerWithEngineerId() {
+
+        when().delete(API_ROOT + USER + "/customer/10004")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    void cannotDeleteCustomerWithInvalidId() {
+
+        when().delete(API_ROOT + USER + "/customer/-49")
+                .then()
+                .statusCode(400);
+    }
+    @Test
+    void canDeleteExistingCustomer() {
+
+        //Customer existed before deletion
+        Assertions.assertNotNull(_userRepo.getCustomerById(10002));
+
+        when().delete(API_ROOT + USER + "/customer/10002")
+                .then()
+                .statusCode(204);
+
+        //Double-Check dB that customer does not exist anymore
+        Assertions.assertNull(_userRepo.getCustomerById(10002));
+    }
+
+
 }

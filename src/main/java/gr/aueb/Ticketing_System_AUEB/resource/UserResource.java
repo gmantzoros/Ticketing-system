@@ -226,5 +226,41 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    @DELETE
+    @Path("/engineer/{engId}")
+    @Transactional
+    public Response deleteEngineer(@PathParam("engId") int engId){
 
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+
+        // Try to get Engineer with engId
+        var engineer = _userRepo.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        _userRepo.deleteEngineerById(engId);
+
+        return Response.status(204).build();
+    }
+
+    @DELETE
+    @Path("/customer/{custId}")
+    @Transactional
+    public Response deleteCustomer(@PathParam("custId") int custId){
+
+        //Reject invalid ids
+        if(custId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+
+        // Try to get Engineer with engId
+        var customer = _userRepo.getCustomerById(custId);
+        if(customer ==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        _userRepo.deleteCustomerById(custId);
+
+        return Response.status(204).build();
+    }
 }
