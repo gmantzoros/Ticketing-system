@@ -26,4 +26,23 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
         });
 
 	}
+	
+	public void deleteSystemById(Integer systemId) {
+        
+		//remove the system from the engineer's responsible system
+		var query2 = getEntityManager()
+                .createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem.id = :systemId").setParameter("systemId", systemId);
+        query2.executeUpdate();
+        
+        //remove the system from the tickets, tickets need to stay for archive purposes
+		var query3 = getEntityManager()
+				.createQuery("UPDATE Ticket t SET t.softwareSystem = null WHERE t.softwareSystem.id = :systemId")
+				.setParameter("systemId", systemId);
+		query3.executeUpdate();
+		
+        // Check if the system exists, if not throw an exception
+        findSystemById(systemId).ifPresentOrElse(this::delete, () -> {
+            throw new IllegalArgumentException("System not found");
+        });
+    }
 }
