@@ -757,4 +757,41 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404) // Assert the response status
                 .body(equalTo("Ticket with id 99999 does not exist.")); // Assert the response body
     }
+
+    //Tests for DELETE /{ticketId}
+
+    @Test
+    @Transactional
+    public void canDeleteTicket() {
+        // Send DELETE request and validate response
+        given()
+                .when()
+                .delete(API_ROOT + TICKET + "/2001")
+                .then()
+                .statusCode(204); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotDeleteNonExistentTicket() {
+        // Send DELETE request and validate response
+        given()
+                .when()
+                .delete(API_ROOT + TICKET + "/99999")
+                .then()
+                .statusCode(404) // Assert the response status
+                .body(equalTo("Ticket with id 99999 does not exist.")); // Assert the response body
+    }
+
+    @Test
+    @Transactional
+    public void cannotDeleteTicketWithInvalidId() {
+        // Send DELETE request and validate response
+        given()
+                .when()
+                .delete(API_ROOT + TICKET + "/-1")
+                .then()
+                .statusCode(400) // Assert the response status
+                .body(equalTo("The ticket id is invalid.")); // Assert the response body
+    }
 }

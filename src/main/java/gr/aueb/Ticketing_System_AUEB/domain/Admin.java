@@ -30,18 +30,13 @@ public class Admin extends User{
      */
     public static Engineer findSuitableEngineer(Ticket ticket)
     {
-        if(ticket==null){
-            throw new IllegalArgumentException("Ticket for assignment cannot be null");
-        }
+        //Resource Ensures that softSys and Ticket are not null
 
         SoftwareSystem softSys =  ticket.getSoftwareSystem();
-        if(softSys==null){
-            throw new IllegalArgumentException("Ticket for assignment must have a software system");
-        }
 
         Set<Engineer> responsibleEngineersSet = softSys.getResponsibleEngineers();
         if(responsibleEngineersSet.isEmpty()){
-            throw new IllegalArgumentException("No engineers available for the requested system");
+            return null; //No suitable engineer found
         }
 
         //Convert to list for convenience
