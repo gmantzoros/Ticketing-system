@@ -349,4 +349,21 @@ public class TicketResource {
 
         return Response.status(200).entity(messageReprs).build();
     }
+
+    @DELETE
+    @Path("/{ticketId}")
+    @Transactional
+    public Response deleteTicket(@PathParam("ticketId") Integer ticketId) {
+        //If the id is <0 then return bad request
+        if (ticketId <= 0) {
+            return Response.status(400).entity("The ticket id is invalid.").build();
+        }
+        Ticket ticket = _ticketRepo.findById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        _ticketRepo.deleteTicketById(ticketId);
+        return Response.status(204).build();
+    }
 }

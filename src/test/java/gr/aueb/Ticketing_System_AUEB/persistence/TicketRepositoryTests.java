@@ -21,6 +21,7 @@ public class TicketRepositoryTests extends IntegrationBase {
     //SUT
     private final TicketRepository _ticketRepo =  new TicketRepository();
     private final UserRepository _userRepo = new UserRepository();
+    private final SoftwareSystemRepository _softRepo = new SoftwareSystemRepository();
 
     @Test
     public void importIsOK(){
@@ -230,6 +231,22 @@ public class TicketRepositoryTests extends IntegrationBase {
         // Verify the ticket has been deleted
         Optional<Ticket> deletedTicket = _ticketRepo.findTicketById(2001);
         Assertions.assertFalse(deletedTicket.isPresent(), "Ticket with ID 2001 should not be present in the database");
+
+        // Verify that tasks related to the ticket have been deleted
+        var tasks = _ticketRepo.getTasksByTicket(2001);
+        Assertions.assertTrue(tasks.isEmpty(), "Tasks related to the ticket should be deleted");
+
+        // Verify that discussion messages related to the ticket have been deleted
+        var messages = _ticketRepo.getDiscussionMessagesByTicket(2001);
+        Assertions.assertTrue(messages.isEmpty(), "Discussion messages related to the ticket should be deleted");
+
+        //Make sure the Engineer/Customer and SoftSystem isn't deleted with the ticket
+        var engineer = _userRepo.getEngineerById(10004);
+        Assertions.assertNotNull(engineer);
+        var customer = _userRepo.getCustomerById(10002);
+        Assertions.assertNotNull(customer);
+        var softSystem = _softRepo.findById(10001);
+        Assertions.assertNotNull(softSystem);
     }
 
     @Test
