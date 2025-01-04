@@ -15,6 +15,7 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -106,6 +107,27 @@ public class SoftwareSystemResource {
         }
         
         _softwareSysRepo.updateSystemName(id, systRepr.systemName);
+        return Response.status(204).build();
+    }
+    
+    @DELETE
+    @Path("{systemId}")
+    @Transactional
+    public Response deleteSystem(@PathParam("systemId") int systemId){
+
+        //Reject invalid id / bad request
+        if(systemId<=0) {
+        	return Response.status(400).build(); 
+        }
+
+        // Try to get Engineer with engId
+        var system = _softwareSysRepo.findById(systemId);
+        if(system==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        _softwareSysRepo.deleteSystemById(systemId);
+
         return Response.status(204).build();
     }
 

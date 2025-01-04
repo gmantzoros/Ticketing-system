@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
 
 import java.util.List;
 import java.util.Map;
@@ -227,6 +228,42 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
                 .put(API_ROOT + System + "/10001")
                 .then()
                 .statusCode(204); // Assert the response status
+    }
+    
+    @Test
+    @Transactional
+    void canDeleteExistingSystem() {
+    	
+    	// count should be 2
+    	Assertions.assertEquals(2, softwareSystemRepository.count());
+    	
+        // System existed before deletion
+        Assertions.assertNotNull(softwareSystemRepository.findById(10001));
+
+        when().delete(API_ROOT + System + "/10001")
+                .then()
+                .statusCode(204);
+        	
+        //count should be 1 now
+        Assertions.assertEquals(1, softwareSystemRepository.count());
+    }
+    
+    @Test
+    @Transactional
+    void cannotDeleteSystemrWithInvalidId() {
+
+        when().delete(API_ROOT + System + "/-4") // bad id
+                .then()
+                .statusCode(400);
+    }
+    
+    @Test
+    @Transactional
+    void cannotDeleteSystemWithNonExistentId() {
+
+        when().delete(API_ROOT + System + "5000") //non existent id
+                .then()
+                .statusCode(404);
     }
 
 }

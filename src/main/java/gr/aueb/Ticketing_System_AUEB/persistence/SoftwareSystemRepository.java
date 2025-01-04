@@ -18,6 +18,7 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
 	public Optional<SoftwareSystem> findSystemById(Integer id) {
 		return findByIdOptional(id);
 	}
+	
 
 	public void updateSystemName(Integer id, String name) {
         findSystemById(id).ifPresent(system -> {
@@ -40,9 +41,14 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
 				.setParameter("systemId", systemId);
 		query3.executeUpdate();
 		
-        // Check if the system exists, if not throw an exception
-        findSystemById(systemId).ifPresentOrElse(this::delete, () -> {
-            throw new IllegalArgumentException("System not found");
-        });
+        // Check if the system exists and delete it
+		SoftwareSystem system = findById(systemId);
+	    if (system != null) {
+	        getEntityManager().remove(system);
+	        getEntityManager().flush();
+	        getEntityManager().detach(system);
+	    }
+	    
+		
     }
 }
