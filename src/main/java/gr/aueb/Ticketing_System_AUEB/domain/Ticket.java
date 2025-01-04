@@ -15,7 +15,7 @@ public class Ticket {
     private Integer id;
 
     @ManyToOne // Many tickets are associated with one customer
-    @JoinColumn(name = "customer_id", nullable = false) // Maps the foreign key column
+    @JoinColumn(name = "customer_id", nullable = true) // Maps the foreign key column
     private Customer customer;
 
     @ManyToOne // Many tickets are associated with one engineer

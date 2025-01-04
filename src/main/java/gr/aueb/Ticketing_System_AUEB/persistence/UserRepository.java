@@ -105,7 +105,10 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
                 .createQuery("DELETE FROM DiscussionMessage dm WHERE dm.user.id = :userId").setParameter("userId", custId);
         query.executeUpdate();
 
-        // ToDo: Update all tickets of the specific customer
+        //Go to every ticket that this customer has and null its field
+        var query2 = getEntityManager()
+        .createQuery("UPDATE Ticket t SET t.customer = null WHERE t.customer.id = :userId").setParameter("userId", custId);
+        query2.executeUpdate();
 
         //Delete the user
         deleteById(custId);
