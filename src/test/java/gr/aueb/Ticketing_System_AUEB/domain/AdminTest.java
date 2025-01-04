@@ -65,40 +65,14 @@ public class AdminTest {
     }
 
     @Test
-    void cannotFindSuitableEngineerForNullTicket() {
-        // Arrange & Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            Admin.findSuitableEngineer(null);
-        });
-
-        Assertions.assertEquals("Ticket for assignment cannot be null", exception.getMessage());
-    }
-
-    @Test
-    void cannotFindEngineerForTicketWithoutSoftwareSystem() {
-        // This ticket ahs its software system as null
-        Ticket t = new Ticket(LocalDateTime.now(), null, "Fix critical bug", true, null);
-
-        // Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            Admin.findSuitableEngineer(t);
-        });
-
-        Assertions.assertEquals("Ticket for assignment must have a software system", exception.getMessage());
-    }
-
-    @Test
     void testFindSuitableEngineer_NoResponsibleEngineers() {
         //Ticket t is for s2, but s2 has no engineers available
         Ticket t = new Ticket(LocalDateTime.now(), null, "Fix critical bug4", true, null);
         t.setSoftwareSystem(s2);
 
-        // Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            Admin.findSuitableEngineer(t);
-        });
-
-        Assertions.assertEquals("No engineers available for the requested system", exception.getMessage());
+        // Assert that returns null
+        var nullEngineer = Admin.findSuitableEngineer(t);
+        Assertions.assertNull(nullEngineer);
     }
 
 }

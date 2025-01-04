@@ -65,7 +65,9 @@ public class TicketResource {
         ticket.setCreatedTime(LocalDateTime.now());
         ticket.setOpen(true);
         ticket.setCustomer(customer);
-        ticket.setEngineer(null); //Ticket initializes with no engineer assigned
+        //Find suitable Engineer From Admin
+        Engineer suitableEngineer = Admin.findSuitableEngineer(ticket);
+        ticket.setEngineer(suitableEngineer); //Assign suitable Engineer
 
         _ticketRepo.persist(ticket);
         return Response.status(201).entity("Ticket created successfully.").build();
