@@ -4,12 +4,17 @@ import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.RequestScoped;
 
+
 import java.util.List;
 import java.util.Optional;
 
 @RequestScoped
 public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareSystem, Integer> {
+	
+	private final TicketRepository _ticketRepo =  new TicketRepository();
+    private final UserRepository _userRepo = new UserRepository();
 
+   
 	public List<SoftwareSystem> getSystems() {
 
 		return find("Select s from SoftwareSystem s").list();
@@ -31,15 +36,10 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
 	public void deleteSystemById(Integer systemId) {
         
 		//remove the system from the engineer's responsible system
-		var query2 = getEntityManager()
-                .createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem.id = :systemId").setParameter("systemId", systemId);
-        query2.executeUpdate();
+		_userRepo.unassignSystemFromEngineers(systemId);
         
         //remove the system from the tickets, tickets need to stay for archive purposes
-		var query3 = getEntityManager()
-				.createQuery("UPDATE Ticket t SET t.softwareSystem = null WHERE t.softwareSystem.id = :systemId")
-				.setParameter("systemId", systemId);
-		query3.executeUpdate();
+        _ticketRepo.unassignSystemFromTickets(systemId);
 		
         // Check if the system exists and delete it
 		SoftwareSystem system = findById(systemId);

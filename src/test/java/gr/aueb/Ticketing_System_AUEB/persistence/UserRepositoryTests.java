@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions;
 import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import java.time.Duration;
 
 @QuarkusTest
@@ -17,6 +19,7 @@ public class UserRepositoryTests extends IntegrationBase {
 
     //SUT
     private UserRepository _userRepo =  new UserRepository();
+    private SoftwareSystemRepository _softwareSysRepo =  new SoftwareSystemRepository();
 
     @Test
     public void importIsOK(){
@@ -168,7 +171,8 @@ public class UserRepositoryTests extends IntegrationBase {
         Assertions.assertFalse(_userRepo.userNameExists(existingUsernameCustomer));
         Assertions.assertFalse(_userRepo.userNameExists(existingUsernameEngineer));
     }
-
+    
+    
 
 
     @Test
@@ -308,4 +312,19 @@ public class UserRepositoryTests extends IntegrationBase {
                 .getResultList();
         Assertions.assertEquals(1,softwareSystem.size());
     }
+    
+    @Test
+    @Transactional
+    public void testUnassignSystemFromEngineers() {
+        // Get the system with ID 10001
+    	  SoftwareSystem system = _softwareSysRepo.findSystemById(10001).get();
+
+        // Unassign the system from engineers
+        _userRepo.unassignSystemFromEngineers(system.getId());
+        // Verify that the engineer's assigned system is null
+        Engineer Engineer = _userRepo.getEngineerById(10004);
+        
+        Assertions.assertNull(Engineer.getSystem()); // Engineer with ID 10004 should not have an assigned system he had before from db
+    }
+    
 }

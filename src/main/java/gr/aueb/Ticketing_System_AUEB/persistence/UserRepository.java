@@ -135,4 +135,11 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         //Delete the user
         deleteById(engId);
     }
+    
+    public void unassignSystemFromEngineers(Integer systemId) {
+        var query = getEntityManager()
+                .createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem.id = :systemId")
+                .setParameter("systemId", systemId);
+        query.executeUpdate();
+    }
 }
