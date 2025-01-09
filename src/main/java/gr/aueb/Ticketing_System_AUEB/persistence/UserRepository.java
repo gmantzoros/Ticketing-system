@@ -98,6 +98,12 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return true;
     }
 
+    public User findByUsernameAndPassword(String username, String password) {
+        // Find user with the given username and password
+        var existingUser = find("SELECT u FROM User u WHERE u.userName = ?1 AND u.password = ?2", username, password).firstResult();
+        return existingUser;
+    }
+
     public void deleteCustomerById(int custId){
 
         //First we delete the dms that belong to the specific customer
