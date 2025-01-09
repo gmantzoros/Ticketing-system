@@ -11,6 +11,8 @@ import java.util.List;
 
 @RequestScoped
 public class UserRepository implements PanacheRepositoryBase<User,Integer> {
+	
+	private final TicketRepository _ticketRepo =  new TicketRepository();
 
     public List<Customer> getCustomers() {
 
@@ -101,14 +103,10 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
     public void deleteCustomerById(int custId){
 
         //First we delete the dms that belong to the specific customer
-        var query = getEntityManager()
-                .createQuery("DELETE FROM DiscussionMessage dm WHERE dm.user.id = :userId").setParameter("userId", custId);
-        query.executeUpdate();
+    	_ticketRepo.deleteMessagesByUserId(custId);
 
         //Go to every ticket that this customer has and null its field
-        var query2 = getEntityManager()
-        .createQuery("UPDATE Ticket t SET t.customer = null WHERE t.customer.id = :userId").setParameter("userId", custId);
-        query2.executeUpdate();
+    	_ticketRepo.unassignCustomerFromTickets(custId);
 
         //Delete the user
         deleteById(custId);
@@ -117,14 +115,10 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
     public void deleteEngineerById(int engId){
 
         //First we delete the dms that belong to the specific engineer
-        var query = getEntityManager()
-                .createQuery("DELETE FROM DiscussionMessage dm WHERE dm.user.id = :userId").setParameter("userId", engId);
-        query.executeUpdate();
-
+    	_ticketRepo.deleteMessagesByUserId(engId);
+    	
         //Go to every ticket that this engineer has and null its field
-        var query2 = getEntityManager()
-                .createQuery("UPDATE Ticket t SET t.engineer = null WHERE t.engineer.id = :userId").setParameter("userId", engId);
-        query2.executeUpdate();
+    	_ticketRepo.unassignEngineerFromTickets(engId);
 
         //Delete the user
         deleteById(engId);

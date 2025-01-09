@@ -385,5 +385,59 @@ public class TicketRepositoryTests extends IntegrationBase {
         Ticket updatedTicket = _ticketRepo.findById(2001);
         Assertions.assertNull(updatedTicket.getSoftwareSystem()); // The ticket had the system with ID 10001 assigned from db
     }
+    
+    @Test
+    @Transactional
+    public void testDeleteMessagesByUserId() {
+    	//Check the db before the deletion
+        var dmNumInitial = _ticketRepo.getEntityManager()
+                .createQuery("Select dm from DiscussionMessage dm", DiscussionMessage.class)
+                .getResultList().size();
+
+        //DELETE MESSAGES BY USER ID
+        _ticketRepo.deleteMessagesByUserId(10002);
+
+        //Check the db after the deletion
+        var dmNum = _ticketRepo.getEntityManager()
+                .createQuery("Select dm from DiscussionMessage dm", DiscussionMessage.class)
+                        .getResultList().size();
+
+      //Ticket and user should be preserved upon DM deletion
+        var customerWhoWroteDM = _userRepo.findById(10002);
+        var ticketWithTheDm    = _ticketRepo.findTicketById(2001);
+
+        //Assertions
+        Assertions.assertEquals(3,dmNumInitial);
+        Assertions.assertEquals(2,dmNum);
+        Assertions.assertNotNull(customerWhoWroteDM);
+        Assertions.assertNotNull(ticketWithTheDm);
+    }
+    
+    @Test
+    @Transactional
+    public void testUnassignCustomerFromTickets() {
+        
+    	//Unassign customer from tickets
+    	_ticketRepo.unassignCustomerFromTickets(10002);
+
+        //Verify that the ticket's customer is now null
+        Ticket updatedTicket = _ticketRepo.findById(2001);
+        Assertions.assertNull(updatedTicket.getCustomer()); // ticket 2001 had customer with ID 10002 assigned from db
+    }
+    
+    @Test
+    @Transactional
+    public void testUnassignEngineerFromTickets() {
+        
+    	//Unassign engineer from tickets
+    	_ticketRepo.unassignEngineerFromTickets(10004);
+
+        //Verify that the ticket's engineer  is now null
+        Ticket updatedTicket = _ticketRepo.findById(2001);
+        Assertions.assertNull(updatedTicket.getEngineer()); // ticket 2001 had engineer with ID 10004 assigned from db
+    }
+    
+    
+    
 
 }

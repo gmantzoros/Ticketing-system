@@ -173,6 +173,25 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
                 .setParameter("systemId", systemId);
         query.executeUpdate();
     }
+    
+    public void deleteMessagesByUserId(int userId) {
+        var query = getEntityManager()
+                .createQuery("DELETE FROM DiscussionMessage dm WHERE dm.user.id = :userId")
+                .setParameter("userId", userId);
+        query.executeUpdate();
+    }
+    public void unassignCustomerFromTickets(int customerId) {
+        var query = getEntityManager()
+                .createQuery("UPDATE Ticket t SET t.customer = null WHERE t.customer.id = :userId")
+                .setParameter("userId", customerId);
+        query.executeUpdate();
+    }
+    public void unassignEngineerFromTickets(int engineerId) {
+        var query = getEntityManager()
+                .createQuery("UPDATE Ticket t SET t.engineer = null WHERE t.engineer.id = :userId")
+                .setParameter("userId", engineerId);
+        query.executeUpdate();
+    }
 }
 
 
