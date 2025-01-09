@@ -2,6 +2,7 @@ package gr.aueb.Ticketing_System_AUEB.persistence;
 
 import gr.aueb.Ticketing_System_AUEB.IntegrationBase;
 import gr.aueb.Ticketing_System_AUEB.domain.DiscussionMessage;
+import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import gr.aueb.Ticketing_System_AUEB.domain.Task;
 import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import gr.aueb.Ticketing_System_AUEB.domain.User;
@@ -368,6 +369,21 @@ public class TicketRepositoryTests extends IntegrationBase {
 
         //Assert
         Assertions.assertNull(performance);
+    }
+    
+    @Test
+    @Transactional
+    public void testUnassignSystemFromTickets() {
+    	// Get the system with ID 10001
+  	  	SoftwareSystem system = _softRepo.findSystemById(10001).get();
+        
+
+        // Act: Unassign the system from tickets
+  	  	_ticketRepo.unassignSystemFromTickets(system.getId());
+
+        // Assert: Verify that the ticket's software system is null after unassigning the system
+        Ticket updatedTicket = _ticketRepo.findById(2001);
+        Assertions.assertNull(updatedTicket.getSoftwareSystem()); // The ticket had the system with ID 10001 assigned from db
     }
 
 }

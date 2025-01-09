@@ -167,6 +167,12 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
 
         return new Performance(averageRating, averageDuration, solvedTicketNum);
     }
+    public void unassignSystemFromTickets(Integer systemId) {
+        var query = getEntityManager()
+                .createQuery("UPDATE Ticket t SET t.softwareSystem = null WHERE t.softwareSystem.id = :systemId")
+                .setParameter("systemId", systemId);
+        query.executeUpdate();
+    }
 }
 
 
