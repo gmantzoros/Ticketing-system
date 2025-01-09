@@ -226,6 +226,24 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    @POST
+    @Path("/login")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response loginUser(CustomerRepresentation loginRepr) { //Using CustomerRepresentation but works with engineer too
+        if (loginRepr == null || loginRepr.userName == null || loginRepr.password == null) {
+            return Response.status(400).entity("Invalid login request.").build();
+        }
+
+        var user = _userRepo.findByUsernameAndPassword(loginRepr.userName, loginRepr.password);
+        if (user == null) {
+            return Response.status(404).entity("User with those credentials does not exist.").build();
+        }
+
+        return Response.status(200).entity("User exists and is logged in.").build();
+    }
+
     @DELETE
     @Path("/engineer/{engId}")
     @Transactional

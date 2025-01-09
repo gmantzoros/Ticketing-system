@@ -496,6 +496,67 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(204);
     }
 
+    //================LOGIN=====================
+    @Test
+    @Transactional
+    public void canLoginUser() {
+        String loginJson = """
+    {
+        "userName": "Nikos1",
+        "password": "Nikospass"
+    }
+    """;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(loginJson)
+                .when()
+                .post(API_ROOT + USER + "/login")
+                .then()
+                .statusCode(200)
+                .body(equalTo("User exists and is logged in."));
+    }
+
+    @Test
+    @Transactional
+    public void cannotLoginWithNullUsername() {
+        String loginJson = """
+    {
+        "userName": null,
+        "password": "myPassword"
+    }
+    """;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(loginJson)
+                .when()
+                .post(API_ROOT + USER + "/login")
+                .then()
+                .statusCode(400)
+                .body(equalTo("Invalid login request."));
+    }
+
+    @Test
+    @Transactional
+    public void cannotLoginWithNullPassword() {
+        String loginJson = """
+    {
+        "userName": "johndoe",
+        "password": null
+    }
+    """;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(loginJson)
+                .when()
+                .post(API_ROOT + USER + "/login")
+                .then()
+                .statusCode(400)
+                .body(equalTo("Invalid login request."));
+    }
+
     //================DELETE=====================
     @Test
     void cannotDeleteEngineerWithCustomerId() {
