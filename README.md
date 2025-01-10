@@ -45,6 +45,240 @@ The Admin:
 Domain Model:
 ![image](https://github.com/user-attachments/assets/a47a98fe-ef66-495f-8141-7003ef02f84e)
 
+# API Documentation
+
+## Software System Resource
+
+### **GET /softwareSystem**
+**Description:** Retrieves all software systems.  
+**Response:**
+- **200:** Returns a list of all software systems.
+
+### **GET /softwareSystem/{id}**
+**Description:** Retrieves a specific software system by ID.  
+**Response:**
+- **200:** Returns the software system with its details.
+- **400:** ID is invalid.
+- **404:** Software system with ID does not exist.
+
+### **POST /softwareSystem**
+**Description:** Creates a new software system.  
+**Request Body:**
+```json
+{ "name": "mySystemName" }
+```
+**Response:**
+- **201:** Software system created successfully.
+- **400:** Name is null or empty or a software system with the same name already exists.
+
+### **PUT /softwareSystem/{id}**
+**Description:** Updates the name of a software system by ID.  
+**Request Body:**
+```json
+{ "name": "myNewSystemName" }
+```
+**Response:**
+- **204:** Software system updated successfully.
+- **400:** ID or new name is either null or invalid.
+- **404:** A software system with the requested ID does not exist.
+
+### **DELETE /softwareSystem/{id}**
+**Description:** Deletes a software system with the provided ID.  
+**Response:**
+- **204:** Software system deleted successfully.
+- **400:** The ID is null or invalid.
+- **404:** A software system with the requested ID does not exist.
+
+## Ticket Resource
+
+### **POST /ticket**
+**Description:** Creates a new ticket.
+**Request Body:**
+```json
+{ "description": "my problem", "softwareSystem": "my system","customer": "BobTheUser" }
+```
+**Response:**
+- **201:** Ticket created successfully.
+- **400:** The description or the softwareSystem is null.
+- **404:** The specified softwareSystem does not exist.
 
 
+### **PUT /ticket/{id}**
+**Description:** Updates a ticket's description.  
+**Request Body:**
+```json
+{ "description": "my new problem" }
+```
+**Response:**
+- **204:** Ticket description updated successfully.
+- **404:** Ticket with ID does not exist.
 
+
+### **GET /ticket/{ticketId}**
+**Description:** Retrieves details of a ticket by ID.   
+**Response:**
+- **200:** Returns ticket details in JSON format.
+- **404:** If ticket with ticketId does not exist.
+
+### **GET /ticket/customer/{customerId}/open**
+**Description:** Retrieves all open tickets for a specific customer.      
+**Response:**
+- **200:** Returns a list of open tickets for the customer with customerId.
+- **404:** If customer with customerId does not exist.
+
+### **GET /ticket/customer/{customerId}/closed**
+**Description:** Retrieves all closed tickets for a specific customer.  
+**Response:**
+- **200:** Returns a list of closed tickets for the customer.
+- **404:** If customer with customerId does not exist.
+
+### **GET /ticket/engineer/{engineerId}/open**
+**Description:** Retrieves all open tickets for a specific engineer.  
+**Response:**
+- **200:** Returns a list of open tickets for the engineer.
+- **404:** If engineer with engineerId does not exist.
+
+### **GET /ticket/engineer/{engineerId}/closed**
+**Description:** Retrieves all closed tickets for a specific engineer.  
+**Response:**
+- **200:** Returns a list of closed tickets for the engineer.
+- **404:** If engineer with engineerId does not exist.
+
+### **POST /ticket/{ticketId}/review**
+**Description:** Submits a review for a ticket.  
+**Request Body:**
+```json
+{ "rating": 3 }
+```
+**Response:**
+- **204:** Review submitted successfully.
+- **400:** The ticket is still open or the ticket ID is invalid.
+- **404:** The ticket ID does not exist.
+
+### **POST /ticket/{ticketId}/message/{userId}**
+**Description:** Adds a message, from a user, concerning a ticket.  
+**Request Body:**
+```json
+{ "messageContent": "my message" }
+```
+**Response:**
+- **201:** Message added successfully.
+- **400:** The messageContent is null or empty.
+- **404:** A ticket with ticketId or a user with userId does not exist.
+
+### **GET /ticket/{ticketId}/discussion**
+**Description:** Retrieves all messages in the discussion thread of a ticket.  
+**Response:**
+- **200:** Returns a JSON object with discussion messages.
+- **404:** The ticket ID does not exist.
+
+### **GET /ticket/{ticketId}/task**
+**Description:** Retrieves all tasks associated with a ticket.  
+**Response:**
+- **200:** Returns a list of tasks for the specified ticket.
+- **404:** The ticket ID does not exist.
+
+### **POST /ticket/{ticketId}/task/{prerequisiteTaskId}**
+**Description:** Creates a new task for a ticket. Use `/null` for prerequisiteTaskId if none.  
+**Response:**
+- **201:** Task created successfully, with or without prerequisites.
+
+### **PUT /ticket/{ticketId}/task/{taskId}/complete**
+**Description:** Marks a task as completed.  
+**Response:**
+- **204:** Task marked as complete.
+
+### **PUT /ticket/{ticketId}/close**
+**Description:** Closes a ticket.  
+**Response:**
+- **204:** Ticket closed successfully.
+- **400:** If the ticket is already closed.
+- **404:** If the ticket does not exist.
+
+### **DELETE /ticket/{ticketId}**
+**Description:** Deletes a ticket by ID.  
+**Response:**
+- **204:** Ticket deleted successfully.
+- **404:** If ticket with ticketId does not exist.
+
+## User Resource
+
+### **POST /user/customer**
+**Description:** Creates a new customer user. Email must be in `myMail@maildomain.identifier` format. Password must have at least one capital letter, one number, and be 8-20 characters long.  
+**Request Body:**
+```json
+{ "name": "John Doe", "email": "john@example.com", "username": "john123", "password": "securepass" }
+```
+**Response:**
+- **201:** Customer created successfully.
+- **400:** If any of the provided info is null or invalid.
+
+### **POST /user/engineer**
+**Description:** Creates a new engineer user. Email must be in `myMail@maildomain.identifier` format. Password must have at least one capital letter, one number, and be 8-20 characters long.  
+**Request Body:**
+```json
+{ "name": "Jane Doe", "email": "jane@example.com", "username": "jane123", "password": "securepass", "softwareSystem": "mySystem" }
+```
+**Response:**
+- **201:** Engineer created successfully.
+- **400:** If any of the provided info is null or invalid.
+
+### **PUT /customer/{userId}**
+**Description:** Updates customer information.  
+**Request Body:**
+```json
+{ "name": "New Name", "email": "newemail@example.com", "username": "newusername", "password": "newpassword" }
+```
+**Response:**
+- **204:** User updated successfully.
+- **400:** If any of the provided info is null or invalid.
+- **404:** If the user with userID does not exist.
+
+### **PUT /engineer/{userId}**
+**Description:** Updates engineer information.  
+**Request Body:**
+```json
+{ "name": "New Name", "email": "newemail@example.com", "username": "newusername", "password": "newpassword" }
+```
+**Response:**
+- **204:** User updated successfully.
+- **400:** If any of the provided info is null or invalid.
+- **404:** If the user with userID does not exist.
+
+### **PUT /user/engineer/{engId}/softSystem/{softwareSystemId}**
+**Description:** Updates the software system assignment for an engineer.  
+**Response:**
+- **204:** Engineer's software system updated successfully.
+- **400:** SoftwareSystemId or engId are invalid.
+- **404:** Software system with softwareSystemId or engineer with engID does not exist.
+
+### **GET /user/engineer/{EngineerId}/performance**
+**Description:** Retrieves performance metrics for a specific engineer.   
+**Response:**
+- **200:** Returns performance data for the engineer.
+- **404:** Engineer with EngineerId does not exist.
+
+### **POST /user/login**
+**Description:** Logs in a user.  
+**Request Body:**
+```json
+{"username": "username", "password": "password" }
+```
+**Response:**
+- **200:** User exists and is logged in.
+- **400:** Null userName or Password.
+- **404:** User with those credentials does not exist.
+
+### **DELETE /user/engineer/{engId}**
+**Description:** Deletes an engineer by ID.  
+**Response:**
+- **204:** Engineer deleted successfully.
+- **400:** EngId is invalid.
+- **404:** Engineer with engId does not exist.
+- 
+### **DELETE /user/customer/{custId}**
+**Description:** Deletes a customer by ID.  
+**Response:**
+- **204:** Customer deleted successfully.
+- **400:** CustId is invalid.
+- **404:** Customer with custId does not exist.
