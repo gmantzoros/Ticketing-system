@@ -145,6 +145,20 @@ public class UserResourceTests extends IntegrationBase
 
     @Test
     @Transactional
+    public void cannotCreateCustomerWithNullRepresentation()
+    {
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .post(API_ROOT + USER + "/customer")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
     public void cannotCreateCustomerWithExistingUserName()
     {
         // Send POST request and validate response
@@ -199,6 +213,24 @@ public class UserResourceTests extends IntegrationBase
         var userCount = _userRepo.count();
         Assertions.assertEquals(7,userCount); //Another user was added to the db
     }
+    @Test
+    @Transactional
+    public void cannotCreateEngineerWithNullRepresentation()
+    {
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .post(API_ROOT + USER + "/engineer")
+                .then()
+                .statusCode(400); // Assert the response status
+
+        //USer count is the same
+        var userCount = _userRepo.count();
+        Assertions.assertEquals(6,userCount); //Another user was added to the db
+    }
+
 
     @Test
     @Transactional
@@ -519,6 +551,25 @@ public class UserResourceTests extends IntegrationBase
 
     @Test
     @Transactional
+    public void cannotLoginWithInvalidCredentials() {
+        String loginJson = """
+    {
+        "userName": "Nikos1",
+        "password": "NikospassX"
+    }
+    """;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(loginJson)
+                .when()
+                .post(API_ROOT + USER + "/login")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    @Transactional
     public void cannotLoginWithNullUsername() {
         String loginJson = """
     {
@@ -555,6 +606,19 @@ public class UserResourceTests extends IntegrationBase
                 .then()
                 .statusCode(400)
                 .body(equalTo("Invalid login request."));
+    }
+
+    @Test
+    @Transactional
+    public void cannotLoginWithNullLoginRepresentation() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .post(API_ROOT + USER + "/login")
+                .then()
+                .statusCode(400);
     }
 
     //================DELETE=====================

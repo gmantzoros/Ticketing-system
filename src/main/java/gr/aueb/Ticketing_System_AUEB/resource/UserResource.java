@@ -232,7 +232,12 @@ public class UserResource
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Response loginUser(CustomerRepresentation loginRepr) { //Using CustomerRepresentation but works with engineer too
-        if (loginRepr == null || loginRepr.userName == null || loginRepr.password == null) {
+
+        if(loginRepr ==null){
+            return Response.status(400).entity("Login representation is null").build();
+        }
+
+        if (loginRepr.userName == null || loginRepr.password == null) {
             return Response.status(400).entity("Invalid login request.").build();
         }
 

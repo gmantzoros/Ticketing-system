@@ -15,6 +15,7 @@ import static io.restassured.RestAssured.when;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @QuarkusTest
 public class SoftwareSystemResourceTests extends IntegrationBase{
@@ -24,7 +25,17 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     
     @Inject
     private SoftwareSystemRepository softwareSystemRepository;
-    
+
+    private String _invalidSoftSysJson;
+    @BeforeEach
+    public void setup() {
+        _invalidSoftSysJson = """
+                    {
+                        "SystemName": ""
+                    }
+                """;
+    }
+
     @Test
     public void testCreateSoftwareSystem() {
         String json = "{ \"systemName\": \"TestSystem\" }";
@@ -187,6 +198,19 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
                 .then()
                 .statusCode(400); // Assert the response status
     }
+
+    @Test
+    @Transactional
+    public void cannotUpdateSystemWithNullRepresentation() {
+        // Send PUT request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .put(API_ROOT + System + "/10001")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
     
     @Test
     @Transactional
@@ -229,7 +253,8 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
                 .then()
                 .statusCode(204); // Assert the response status
     }
-    
+
+    //============= DELETE =============
     @Test
     @Transactional
     void canDeleteExistingSystem() {
@@ -261,9 +286,10 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     @Transactional
     void cannotDeleteSystemWithNonExistentId() {
 
-        when().delete(API_ROOT + System + "5000") //non existent id
+        when().delete(API_ROOT + System + "/5000") //non existent id
                 .then()
                 .statusCode(404);
     }
+
 
 }

@@ -44,11 +44,69 @@ public class TicketResourceTests extends IntegrationBase {
 
     @Test
     @Transactional
+    public void cannotCreateTicketWithNonExistentCustomer() {
+        // JSON payload to send
+        String ticketJson = """
+            {
+                "description": "my problem",
+                "softwareSystem": {
+                    "id": 10001,
+                    "systemName": "Ubuntu"
+                },
+                "customer": "BobTheUserYGD"
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(ticketJson)
+                .when()
+                .post(API_ROOT + TICKET)
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNullRepresenation() {
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .post(API_ROOT + TICKET)
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+    @Test
+    @Transactional
     public void cannotCreateTicketWithNullFields() {
         // JSON payload to send
         String ticketJson = """
             {
                 "description": null,
+                "softwareSystem": null
+            }
+        """;
+
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(ticketJson)
+                .when()
+                .post(API_ROOT + TICKET)
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNullSoftSystem() {
+        // JSON payload to send
+        String ticketJson = """
+            {
+                "description": "an ok description",
                 "softwareSystem": null
             }
         """;
@@ -146,6 +204,19 @@ public class TicketResourceTests extends IntegrationBase {
         given()
                 .contentType(ContentType.JSON)
                 .body(updateTicketJson)
+                .when()
+                .put(API_ROOT + TICKET + "/2001")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateTicketWithNullRepresentation() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
                 .when()
                 .put(API_ROOT + TICKET + "/2001")
                 .then()
@@ -375,6 +446,19 @@ public class TicketResourceTests extends IntegrationBase {
         given()
                 .contentType(ContentType.JSON)
                 .body(reviewJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2003/review")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotSubmitReviewWithNullRepresentation() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
                 .when()
                 .post(API_ROOT + TICKET + "/2003/review")
                 .then()

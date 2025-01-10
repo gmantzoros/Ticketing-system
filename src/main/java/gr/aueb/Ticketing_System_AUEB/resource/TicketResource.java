@@ -43,7 +43,12 @@ public class TicketResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response createTicket(TicketRepresentation ticketRepr) {
-        if (ticketRepr == null || ticketRepr.description == null || ticketRepr.softwareSystem == null) {
+
+        if(ticketRepr == null){
+            return Response.status(400).entity("The representation object isnull.").build();
+        }
+
+        if (ticketRepr.description == null || ticketRepr.softwareSystem == null) {
             return Response.status(400).entity("The description or the softwareSystem is null.").build();
         }
 
@@ -78,7 +83,11 @@ public class TicketResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
-        if (ticketRepr == null || ticketRepr.description == null) {
+        if(ticketRepr == null){
+            return Response.status(400).entity("The representation object isnull.").build();
+        }
+
+        if (ticketRepr.description == null) {
             return Response.status(400).entity("The description is null.").build();
         }
 
@@ -179,7 +188,11 @@ public class TicketResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response submitTicketReview(@PathParam("ticketId") Integer ticketId, TicketRepresentation ticketRepr) {
-        if (ticketRepr == null || ticketRepr.reviewScore == null) {
+        if (ticketRepr == null) {
+            return Response.status(400).entity("The ticket representation is null.").build();
+        }
+
+        if (ticketRepr.reviewScore == null) {
             return Response.status(400).entity("The rating is null.").build();
         }
 
