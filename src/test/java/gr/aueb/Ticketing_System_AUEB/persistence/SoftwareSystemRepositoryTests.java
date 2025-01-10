@@ -79,4 +79,14 @@ public class SoftwareSystemRepositoryTests extends IntegrationBase{
 		Assertions.assertNotNull(ticket);
 		Assertions.assertNull(ticket.getSoftwareSystem());
     }
+
+    @Test
+    @Transactional
+    public void cannotDeleteNonExistentSystem() {
+        // Delete the system
+        _softwareSysRepo.deleteSystemById(600);
+
+        // System count is still 2
+        Assertions.assertEquals(2, _softwareSysRepo.count());
+    }
 }

@@ -436,8 +436,18 @@ public class TicketRepositoryTests extends IntegrationBase {
         Ticket updatedTicket = _ticketRepo.findById(2001);
         Assertions.assertNull(updatedTicket.getEngineer()); // ticket 2001 had engineer with ID 10004 assigned from db
     }
-    
-    
-    
+
+
+    @Test
+    @Transactional
+    public void cannotDeleteNonExistentTicket() {
+
+        //Deleting invalid ticket throws exception
+        Assertions.assertThrows(IllegalArgumentException.class,()->{_ticketRepo.deleteTicketById(3954);});
+
+        //Verify that the number of tickets is unchanged
+        var ticketCount = _ticketRepo.count();
+        Assertions.assertEquals(5,ticketCount);
+    }
 
 }
