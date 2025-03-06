@@ -45,10 +45,11 @@ The Admin:
 Domain Model:
 ![image](https://github.com/user-attachments/assets/a47a98fe-ef66-495f-8141-7003ef02f84e)
 
-# API Documentation
-
-## Software System Resource
-
+# Microservices Architecture and API Documentation
+The system follows a microservices architecture, where functionality is distributed across three separate services. These services are designed according to REST principles and communicate with each other via HTTP requests, exchanging data in JSON format. Each service has its own API for accessing its features. <br> <br>
+The system was divided into three microservices: **User Management**, **Ticket Management**, and **Software System Management** based on the separation of concerns and minimizing dependencies between components. The User Management Microservice handles authentication and user-related operations, ensuring scalability and security for user data. The Ticket Management Microservice is dedicated to handling support tickets, tasks, and discussions messages, allowing for independent management of ticket-based operations. Lastly, the Software System Microservice maintains software system details, ensuring that software-related data is managed centrally and efficiently. This division allows each service to scale independently and ensures clear API boundaries for streamlined communication between services.
+## Software System Management Microservice
+Manages Information about supported Software Systems. <br>
 ### **GET /softwareSystem**
 **Description:** Retrieves all software systems.  
 **Response:**
@@ -89,8 +90,8 @@ Domain Model:
 - **400:** The ID is null or invalid.
 - **404:** A software system with the requested ID does not exist.
 
-## Ticket Resource
-
+## Ticket Management Microservice
+Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 ### **POST /ticket**
 **Description:** Creates a new ticket.
 **Request Body:**
@@ -100,7 +101,13 @@ Domain Model:
 **Response:**
 - **201:** Ticket created successfully.
 - **400:** The description or the softwareSystem is null.
-- **404:** The specified softwareSystem does not exist.
+- **404:** The specified softwareSystem does not exist. <br>
+**Microservice Interations:** <br>
+- Calls User Management Microservice to assign the appropriate engineer.
+- Calls User Management Microservice to get the customer that created the ticket
+- Calls Software System Microservice to verify the existence of the associated software system.
+![diagramd](https://github.com/user-attachments/assets/824b24ea-def9-4ec0-aebd-12b122726e8a)
+
 
 
 ### **PUT /ticket/{id}**
@@ -121,7 +128,7 @@ Domain Model:
 - **404:** If ticket with ticketId does not exist.
 
 ### **GET /ticket/customer/{customerId}/open**
-**Description:** Retrieves all open tickets for a specific customer.      
+**Description:** Retrieves all open tickets for a specific customer.
 **Response:**
 - **200:** Returns a list of open tickets for the customer with customerId.
 - **404:** If customer with customerId does not exist.
