@@ -4,7 +4,6 @@ import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.RequestScoped;
 
-
 import java.util.List;
 import java.util.Optional;
 
@@ -14,7 +13,6 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
 	private final TicketRepository _ticketRepo =  new TicketRepository();
     private final UserRepository _userRepo = new UserRepository();
 
-   
 	public List<SoftwareSystem> getSystems() {
 
 		return find("Select s from SoftwareSystem s").list();
@@ -23,7 +21,6 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
 	public Optional<SoftwareSystem> findSystemById(Integer id) {
 		return findByIdOptional(id);
 	}
-	
 
 	public void updateSystemName(Integer id, String name) {
         findSystemById(id).ifPresent(system -> {

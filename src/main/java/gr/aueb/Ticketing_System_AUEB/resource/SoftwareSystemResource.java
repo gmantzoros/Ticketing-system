@@ -1,16 +1,14 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
-import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.SoftwareSystemMapper;
 import gr.aueb.Ticketing_System_AUEB.representation.SoftwareSystemRepresentation;
-import gr.aueb.Ticketing_System_AUEB.representation.TicketRepresentation;
 
 import java.util.List;
 
+import gr.aueb.Ticketing_System_AUEB.service.SoftwareSystemServiceImpl;
 import org.mapstruct.factory.Mappers;
 
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
-import gr.aueb.Ticketing_System_AUEB.domain.Ticket;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -29,9 +27,9 @@ import jakarta.ws.rs.core.Response;
 @RequestScoped
 public class SoftwareSystemResource {
 
-	//dependencies
+	// Dependencies
     @Inject
-    SoftwareSystemRepository _softwareSysRepo;
+    SoftwareSystemServiceImpl _softSysService;
 
     @Inject
     SoftwareSystemMapper _softwareSysMapper;
@@ -40,24 +38,34 @@ public class SoftwareSystemResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response createSoftwareSystem(SoftwareSystemRepresentation softwareSystemRepresentation) {
+
+        // Check if soft sys representation is valid
     	if (softwareSystemRepresentation.systemName == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("System name is null").build();
         }
+
+        // Search system by name
     	SoftwareSystem softwareSystem = _softwareSysMapper.toSoftSystem(softwareSystemRepresentation);
-    	
-    	if (_softwareSysRepo.find("systemName",softwareSystem.getSystemName()).firstResult() != null) {
+        var systemName = softwareSystem.getSystemName();
+
+        // Check if a system with the given name already exists
+        if (_softSysService.findSystemByName(systemName) != null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("System name already exists").build();
         }
     	
-        
-        _softwareSysRepo.persist(softwareSystem);
+        // Save the new software system to Db
+        _softSysService.persistNewSystem(softwareSystem);
         return Response.status(Response.Status.CREATED).entity(softwareSystemRepresentation).build();
     }
     
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAllSoftwareSystems() {
-        List<SoftwareSystem> softwareSystems = _softwareSysRepo.getSystems();
+
+        // Get the systems
+        List<SoftwareSystem> softwareSystems = _softSysService.getSystems();
+
+        // Return the representations of the systems
         List<SoftwareSystemRepresentation> representations = Mappers.getMapper(SoftwareSystemMapper.class).toSoftSystemRepresentationList(softwareSystems);
         return Response.ok(representations).build();
     }
@@ -68,20 +76,21 @@ public class SoftwareSystemResource {
     @Transactional
     public Response getSystemById(@PathParam("id") String Id){
     	
-    	Integer systemId;
+    	// Check if param can be parsed as integer
+        int systemId;
         try {
             systemId = Integer.parseInt(Id);
         } catch (NumberFormatException e) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Invalid System ID").build();
         }
 
-        var system = _softwareSysRepo.findById(systemId);
-
+        // Search for system with specified id
+        var system = _softSysService.findSystemById(systemId);
         if(system==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        //prepare representation
+        // Prepare representation and return Ok
         var systRepr = Mappers.getMapper(SoftwareSystemMapper.class).toRepresentation(system);
 
         return Response.ok(systRepr).build();
@@ -96,17 +105,20 @@ public class SoftwareSystemResource {
             return Response.status(400).entity("The system name is null.").build();
         }
         
-        SoftwareSystem system = _softwareSysRepo.findById(id);
+        SoftwareSystem system = _softSysService.findSystemById(id);
         if (system == null) {
             return Response.status(404).entity("System with id " + id + " does not exist.").build();
         }
-        
-        SoftwareSystem existingSystem = _softwareSysRepo.find("systemName", systRepr.systemName).firstResult();
+
+        // Check if system with the specified name already exists
+        var systemName = systRepr.systemName;
+        SoftwareSystem existingSystem = _softSysService.findSystemByName(systemName);
         if (existingSystem != null && !existingSystem.getId().equals(id)) {
             return Response.status(Response.Status.BAD_REQUEST).entity("System name already exists").build();
         }
-        
-        _softwareSysRepo.updateSystemName(id, systRepr.systemName);
+
+        // Update system
+        _softSysService.updateSystemName(id, systemName);
         return Response.status(204).build();
     }
     
@@ -115,19 +127,15 @@ public class SoftwareSystemResource {
     @Transactional
     public Response deleteSystem(@PathParam("systemId") int systemId){
 
-        //Reject invalid id / bad request
+        // Reject invalid id / bad request
         if(systemId<=0) {
         	return Response.status(400).build(); 
         }
 
-        // Try to get Engineer with engId
-        var system = _softwareSysRepo.findById(systemId);
-        if(system==null){
-            return Response.status(404).build(); //if query returns nothing,  return NotFound
-        }
+        // Note: engineers with that system will have the assigned system set ot null internally
+        var wasDeletedSuccesfully = _softSysService.tryDeleteSystemById(systemId);
 
-        _softwareSysRepo.deleteSystemById(systemId);
-
+        if(! wasDeletedSuccesfully) return Response.status(404).build();
         return Response.status(204).build();
     }
 
