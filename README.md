@@ -91,7 +91,7 @@ Manages Information about supported Software Systems. <br>
 - **404:** A software system with the requested ID does not exist.
 
 ## Ticket Management Microservice
-Manages Information about support Tickets, Tasks and Discussion Messages. <br>
+Manages information about support Tickets, Tasks and Discussion Messages. <br>
 ### **POST /ticket**
 **Description:** Creates a new ticket.
 **Request Body:**
@@ -102,7 +102,8 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **201:** Ticket created successfully.
 - **400:** The description or the softwareSystem is null.
 - **404:** The specified softwareSystem does not exist. <br>
-**Microservice Interations:** <br>
+
+**Microservice Interactions:** <br>
 - Calls User Management Microservice to assign the appropriate engineer.
 - Calls User Management Microservice to get the customer that created the ticket
 - Calls Software System Microservice to verify the existence of the associated software system.
@@ -133,11 +134,17 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **200:** Returns a list of open tickets for the customer with customerId.
 - **404:** If customer with customerId does not exist.
 
+**Microservice Interaction:** <br>
+- Calls User Management Microservice to get the customer details.
+
 ### **GET /ticket/customer/{customerId}/closed**
 **Description:** Retrieves all closed tickets for a specific customer.  
 **Response:**
 - **200:** Returns a list of closed tickets for the customer.
 - **404:** If customer with customerId does not exist.
+
+**Microservice Interactions:** <br>
+- Calls User Management Microservice to get the customer details.
 
 ### **GET /ticket/engineer/{engineerId}/open**
 **Description:** Retrieves all open tickets for a specific engineer.  
@@ -145,11 +152,17 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **200:** Returns a list of open tickets for the engineer.
 - **404:** If engineer with engineerId does not exist.
 
+**Microservice Interactions:** <br>
+- Calls User Management Microservice to get the engineer details.
+
 ### **GET /ticket/engineer/{engineerId}/closed**
 **Description:** Retrieves all closed tickets for a specific engineer.  
 **Response:**
 - **200:** Returns a list of closed tickets for the engineer.
 - **404:** If engineer with engineerId does not exist.
+
+**Microservice Interactions:** <br>
+- Calls User Management Microservice to get the engineer details.
 
 ### **POST /ticket/{ticketId}/review**
 **Description:** Submits a review for a ticket.  
@@ -172,6 +185,10 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **201:** Message added successfully.
 - **400:** The messageContent is null or empty.
 - **404:** A ticket with ticketId or a user with userId does not exist.
+
+**Microservice Interactions:** <br>
+- Calls User Management Microservice to verify the user’s identity.
+
 
 ### **GET /ticket/{ticketId}/discussion**
 **Description:** Retrieves all messages in the discussion thread of a ticket.  
@@ -209,7 +226,7 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **404:** If ticket with ticketId does not exist.
 
 ## User Resource
-
+Manages User accounts (Customers, Engineers, Administrators) and supports registration, authentication, and personal data management.
 ### **POST /user/customer**
 **Description:** Creates a new customer user. Email must be in `myMail@maildomain.identifier` format. Password must have at least one capital letter, one number, and be 8-20 characters long.  
 **Request Body:**
@@ -259,11 +276,17 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **400:** SoftwareSystemId or engId are invalid.
 - **404:** Software system with softwareSystemId or engineer with engID does not exist.
 
+**Microservice Interactions:** <br>
+- Calls Software System Microservice to get the Software System details to assign to the engineer.
+
 ### **GET /user/engineer/{EngineerId}/performance**
 **Description:** Retrieves performance metrics for a specific engineer.   
 **Response:**
 - **200:** Returns performance data for the engineer.
 - **404:** Engineer with EngineerId does not exist.
+
+**Microservice Interactions:** <br>
+- Calls Ticket Microservice to obtain details about the closed tickets of the selected engineer to calculate performance.
 
 ### **POST /user/login**
 **Description:** Logs in a user.  
@@ -282,10 +305,16 @@ Manages Information about support Tickets, Tasks and Discussion Messages. <br>
 - **204:** Engineer deleted successfully.
 - **400:** EngId is invalid.
 - **404:** Engineer with engId does not exist.
-- 
+
+**Microservice Interactions:** <br>
+- Calls the Ticket Microservice to set the engineer field as null in all the tickets and discussion messages of the deleted engineer.
+
 ### **DELETE /user/customer/{custId}**
 **Description:** Deletes a customer by ID.  
 **Response:**
 - **204:** Customer deleted successfully.
 - **400:** CustId is invalid.
 - **404:** Customer with custId does not exist.
+
+**Microservice Interactions:** <br>
+- Calls Ticket Microservice to set the customer field as null in all the tickets and discussion messages of the deleted customer.
