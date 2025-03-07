@@ -17,7 +17,7 @@ public class TicketServiceImpl {
 
     //Fill with info and persist a new ticket
     @Transactional
-    public void persistNewTicket(Ticket ticket, SoftwareSystem softSystem, String description, Customer customer){
+    public void createNewTicket(Ticket ticket, SoftwareSystem softSystem, String description, Customer customer){
         ticket.setSoftwareSystem(softSystem);
         ticket.setDescription(description);
         ticket.setCreatedTime(LocalDateTime.now());
@@ -27,5 +27,26 @@ public class TicketServiceImpl {
         Engineer suitableEngineer = Admin.findSuitableEngineer(ticket);
         ticket.setEngineer(suitableEngineer); //Assign suitable Engineer
         _ticketRepo.persist(ticket);
+    }
+
+    //Persist a ticket
+    @Transactional
+    public void persistTicket(Ticket ticket){
+        _ticketRepo.persist(ticket);
+    }
+
+    //Find a ticket by id
+    public Ticket findTicketById(int Id){
+        return _ticketRepo.findById(Id);
+    }
+
+    //Update a ticket's description
+    @Transactional
+    public boolean updateTicketDescription(int Id, String description){
+        Ticket ticket = _ticketRepo.findById(Id); //Find the ticket
+        if (ticket == null) return false; //If the ticket does not exist return false
+        ticket.setDescription(description);
+        _ticketRepo.persist(ticket); //Persist the changes
+        return true;
     }
 }

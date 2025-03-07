@@ -69,7 +69,7 @@ public class TicketResource {
         }
 
         Ticket ticket = _ticketMapper.toEntity(ticketRepr);
-        _ticketService.persistNewTicket(ticket, softwareSystem, ticketRepr.description, customer);
+        _ticketService.createNewTicket(ticket, softwareSystem, ticketRepr.description, customer);
         return Response.status(201).entity("Ticket created successfully.").build();
     }
 
@@ -79,21 +79,18 @@ public class TicketResource {
     @Transactional
     public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
         if(ticketRepr == null){
-            return Response.status(400).entity("The representation object isnull.").build();
+            return Response.status(400).entity("The representation object is null.").build();
         }
 
         if (ticketRepr.description == null) {
             return Response.status(400).entity("The description is null.").build();
         }
 
-        Ticket ticket = _ticketRepo.findById(id);
-        if (ticket == null) {
+        //Update the ticket description
+        var didItUpdate = _ticketService.updateTicketDescription(id, ticketRepr.description);
+        if(! didItUpdate){
             return Response.status(404).entity("Ticket with id " + id + " does not exist.").build();
         }
-
-        ticket.setDescription(ticketRepr.description);
-        _ticketRepo.persist(ticket);
-
         return Response.status(204).build();
     }
 
