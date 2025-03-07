@@ -9,7 +9,6 @@ import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.core.Response;
 
 @RequestScoped
 public class UserServiceImpl {
@@ -100,10 +99,24 @@ public class UserServiceImpl {
     }
 
     public void deleteCustomerById(int custId){
-        _userRepo.deleteCustomerById(custId);
+        //First we delete the dms that belong to the specific customer
+        _ticketRepo.deleteMessagesByUserId(custId);
+
+        //Go to every ticket that this customer has and null its field
+        _ticketRepo.unassignCustomerFromTickets(custId);
+
+        //Delete the user
+        _userRepo.deleteById(custId);
     }
 
     public void deleteEngineerById(int engId){
-        _userRepo.deleteEngineerById(engId);
+        //First we delete the dms that belong to the specific engineer
+        _ticketRepo.deleteMessagesByUserId(engId);
+
+        //Go to every ticket that this engineer has and null its field
+        _ticketRepo.unassignEngineerFromTickets(engId);
+
+        //Delete the user
+        _userRepo.deleteById(engId);
     }
 }

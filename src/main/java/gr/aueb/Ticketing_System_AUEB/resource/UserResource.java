@@ -1,8 +1,5 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
-import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
-import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
-import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
 import gr.aueb.Ticketing_System_AUEB.service.UserServiceImpl;
 import gr.aueb.Ticketing_System_AUEB.util.Validator;

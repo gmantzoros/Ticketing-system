@@ -12,8 +12,6 @@ import java.util.List;
 @RequestScoped
 public class UserRepository implements PanacheRepositoryBase<User,Integer> {
 	
-	private final TicketRepository _ticketRepo =  new TicketRepository();
-
     public List<Customer> getCustomers() {
 
         return find("Select c from Customer c").list();
@@ -105,29 +103,6 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return existingUser;
     }
 
-    public void deleteCustomerById(int custId){
-
-        //First we delete the dms that belong to the specific customer
-    	_ticketRepo.deleteMessagesByUserId(custId);
-
-        //Go to every ticket that this customer has and null its field
-    	_ticketRepo.unassignCustomerFromTickets(custId);
-
-        //Delete the user
-        deleteById(custId);
-    }
-
-    public void deleteEngineerById(int engId){
-
-        //First we delete the dms that belong to the specific engineer
-    	_ticketRepo.deleteMessagesByUserId(engId);
-    	
-        //Go to every ticket that this engineer has and null its field
-    	_ticketRepo.unassignEngineerFromTickets(engId);
-
-        //Delete the user
-        deleteById(engId);
-    }
     
     public void unassignSystemFromEngineers(Integer systemId) {
         var query = getEntityManager()
