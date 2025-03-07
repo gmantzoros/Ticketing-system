@@ -44,18 +44,24 @@ public class SoftwareSystemResource {
             return Response.status(Response.Status.BAD_REQUEST).entity("System name is null").build();
         }
 
-        // Search system by name
-    	SoftwareSystem softwareSystem = _softwareSysMapper.toSoftSystem(softwareSystemRepresentation);
-        var systemName = softwareSystem.getSystemName();
-
-        // Check if a system with the given name already exists
-        if (_softSysService.findSystemByName(systemName) != null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("System name already exists").build();
-        }
-    	
-        // Save the new software system to Db
-        _softSysService.persistNewSystem(softwareSystem);
+        //Try to create the new system
+        SoftwareSystem softwareSystem = _softwareSysMapper.toSoftSystem(softwareSystemRepresentation);
+        var systemCreationSucceeded = _softSysService.tryCreateSoftwareSystem(softwareSystem);
+        if(!systemCreationSucceeded) return Response.status(Response.Status.BAD_REQUEST).entity("System name already exists").build();
         return Response.status(Response.Status.CREATED).entity(softwareSystemRepresentation).build();
+
+//        // Search system by name
+//
+//        var systemName = softwareSystem.getSystemName();
+//
+//        // Check if a system with the given name already exists
+//        if (_softSysService.findSystemByName(systemName) != null) {
+//            return Response.status(Response.Status.BAD_REQUEST).entity("System name already exists").build();
+//        }
+//
+//        // Save the new software system to Db
+//        _softSysService.persistNewSystem(softwareSystem);
+//        return Response.status(Response.Status.CREATED).entity(softwareSystemRepresentation).build();
     }
     
     @GET
@@ -138,8 +144,4 @@ public class SoftwareSystemResource {
         if(! wasDeletedSuccesfully) return Response.status(404).build();
         return Response.status(204).build();
     }
-
-    
-    
-    
 }

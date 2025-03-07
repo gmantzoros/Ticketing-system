@@ -8,6 +8,7 @@ import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.AssertFalse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -25,9 +26,10 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
 
     @Test
     @Transactional
-    public void testDeleteSystemById() {
-        // Delete the system
-        softwareSystemService.deleteSystemById(10001);
+    public void canDeleteExistingSystemById() {
+        // Delete the existing system
+        var succeededInDeletion = softwareSystemService.tryDeleteSystemById(10001);
+        Assertions.assertTrue(succeededInDeletion);
 
         // Verify the system has been deleted
         Optional<SoftwareSystem> deletedSystem = _softwareSysRepo.findSystemById(10001);
@@ -52,7 +54,8 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
     @Transactional
     public void cannotDeleteNonExistentSystem() {
         // Delete the system
-        softwareSystemService.deleteSystemById(600);
+        var succeededInDeletion = softwareSystemService.tryDeleteSystemById(600);
+        Assertions.assertFalse(succeededInDeletion);
 
         // System count is still 2
         Assertions.assertEquals(2, _softwareSysRepo.count());
