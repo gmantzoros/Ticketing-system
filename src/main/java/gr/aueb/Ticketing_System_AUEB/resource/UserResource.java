@@ -4,6 +4,7 @@ import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
+import gr.aueb.Ticketing_System_AUEB.service.UserServiceImpl;
 import gr.aueb.Ticketing_System_AUEB.util.Validator;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -16,14 +17,9 @@ import jakarta.ws.rs.core.Response;
 @RequestScoped
 public class UserResource
 {
-    //dependencies
+    // Dependencies
     @Inject
-    UserRepository _userRepo;
-    @Inject
-    SoftwareSystemRepository _softSysRepo;
-
-    @Inject
-    TicketRepository _ticketRepo;
+    UserServiceImpl _userService;
 
     @Inject
     CustomerMapper _custMapper;
@@ -31,29 +27,26 @@ public class UserResource
     @Inject
     EngineerMapper _engMapper;
 
-
     @POST
     @Path("/customer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response createCustomer(CustomerRepresentation custRepr){
 
-        if(custRepr ==null){ //null customers are not allowed
+        // Null and invalid customers not allowed
+        if(custRepr ==null){
             return Response.status(400).build();
         }
-
-        //invalid customers are not allowed
         if(! Validator.IsValidUserInfo(custRepr.firstName, custRepr.lastName, custRepr.email, custRepr.userName, custRepr.password)){
             return Response.status(400).build();
         }
 
+        // Extract Customer from representation
         var customer = _custMapper.toCustomer(custRepr);
-        if(_userRepo.userNameExists(customer.getUserName())){
-            return Response.status(400).build(); //existing username will return Bad request
-        }
 
-        //Add it to db using the repo
-        _userRepo.persist(customer);
+        // Try to create new customer
+        var wasSuccessfullyCreated = _userService.tryCreateCustomer(customer);
+        if(! wasSuccessfullyCreated) return Response.status(400).build();
         return Response.status(201).build();
     }
 
@@ -63,42 +56,35 @@ public class UserResource
     @Transactional
     public Response createEngineer(EngineerRepresentation engRepr){
 
+        // Null and invalid engineers not allowed
         if(engRepr ==null){ //null customers are not allowed
             return Response.status(400).build();
         }
-
-        //invalid customers are not allowed
         if(! Validator.IsValidUserInfo(engRepr.firstName, engRepr.lastName, engRepr.email, engRepr.userName, engRepr.password)){
             return Response.status(400).build();
         }
 
-
-        var customer = _engMapper.toEngineer(engRepr);
-        if(_userRepo.userNameExists(customer.getUserName())){
-            return Response.status(400).build(); //existing username will return Bad request
-        }
-
-        //Add it to db using the repo
-        _userRepo.persist(customer);
+        // Try to create new engineer from the representation values
+        var engineer = _engMapper.toEngineer(engRepr);
+        var wasSuccessfullyCreated = _userService.tryCreateEngineer(engineer);
+        if(! wasSuccessfullyCreated) return Response.status(400).build();
         return Response.status(201).build();
     }
-
 
     @GET
     @Path("/customer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
-    public Response getCustomerbyId(@PathParam("id") int custId){
+    public Response getCustomerById(@PathParam("id") int custId){
 
-        var customer = _userRepo.getCustomerById(custId);
-
+        // Check if customer with given id exists
+        var customer = _userService.getCustomerById(custId);
         if(customer==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        //prepare representation
+        // Return customer representation
         var custRepr = _custMapper.toRepresentation(customer);
-
         return Response.ok(custRepr).build();
     }
 
@@ -108,15 +94,14 @@ public class UserResource
     @Transactional
     public Response getEngineerById(@PathParam("id") int engId){
 
-        var engineer = _userRepo.getEngineerById(engId);
-
+        // Check if engineer with given id exists
+        var engineer = _userService.getEngineerById(engId);
         if(engineer==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        //prepare representation
+        // Return engineer representation
         var engRepr = _engMapper.toRepresentation(engineer);
-
         return Response.ok(engRepr).build();
     }
 
@@ -125,23 +110,25 @@ public class UserResource
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response updateEngineerById(@PathParam("id") int engId, EngineerRepresentation engRepr){
+
         //Reject invalid ids
         if(engId<=0) return Response.status(400).build();
 
-        var engineer = _userRepo.getEngineerById(engId);
+        // Check if engineer with given id exists
+        var engineer = _userService.getEngineerById(engId);
         if(engineer==null){
-            return Response.status(404).build(); //if query returns nothing,  return NotFound
+            return Response.status(404).build();
         }
 
-        //get the info from representaion
+        // Get the new info from representation
         var engineerFromRepr = _engMapper.toEngineer(engRepr);
-        if(_userRepo.userNameExists(engineerFromRepr.getUserName())){
+        var username = engineerFromRepr.getUserName();
+        if(_userService.userNameExists(username)){
             return Response.status(400).build(); //existing username will return Bad request
         }
 
         //Update the valid engineer
-        _userRepo.updateUser(engId,engineerFromRepr);
-
+        _userService.updateUser(engId,engineerFromRepr);
         return Response.status(204).build();
     }
 
@@ -153,19 +140,19 @@ public class UserResource
         //Reject invalid ids
         if(custId<=0) return Response.status(400).build();
 
-        var customer = _userRepo.getCustomerById(custId);
+        var customer = _userService.getCustomerById(custId);
         if(customer ==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
         //get the info from representaion
         var customerFromRepr = _custMapper.toCustomer(custRepr);
-        if(_userRepo.userNameExists(customerFromRepr.getUserName())){
+        if(_userService.userNameExists(customerFromRepr.getUserName())){
             return Response.status(400).build(); //existing username will return Bad request
         }
 
         //Update the valid customer
-        _userRepo.updateUser(custId,customerFromRepr);
+        _userService.updateUser(custId,customerFromRepr);
 
         return Response.status(204).build();
     }
@@ -175,26 +162,14 @@ public class UserResource
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response updateEngineerSoftwareSystem(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
+
         //Reject invalid ids
         if(engId<=0) return Response.status(400).build();
         if(softSysId<=0) return Response.status(400).build();
 
-        //Get Engineer
-        var engineer = _userRepo.getEngineerById(engId);
-        if(engineer==null){
-            return Response.status(404).build(); //if query returns nothing,  return NotFound
-        }
-
-        //Get SoftwareSystem
-        var softSys = _softSysRepo.findSystemById(softSysId);
-        if(softSys.isEmpty()){
-            return Response.status(404).build(); //if query returns nothing,  return NotFound
-        }
-
-        //Update the software system of the engineer
-        engineer.setSystem(softSys.get());
-        _userRepo.persist(engineer);
-
+        // Try to update the soft system
+        var succeededInUpdating = _userService.updateSoftSysOfEngineer(engId,softSysId);
+        if(! succeededInUpdating) return Response.status(404).build();
         return Response.status(204).build();
     }
 
@@ -204,25 +179,16 @@ public class UserResource
     public Response updateAndGetPerformance(@PathParam("engId") int engId){
 
         //Reject invalid ids
-        if(engId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+        if(engId<=0) return Response.status(400).build();
 
         // Try to get Engineer with engId
-        var engineer = _userRepo.getEngineerById(engId);
+        var engineer = _userService.getEngineerById(engId);
         if(engineer==null){
-            return Response.status(404).build(); //if query returns nothing,  return NotFound
+            return Response.status(404).build();
         }
 
-        // Calculate the newest performance based on closed tickets
-        var performance = _ticketRepo.getPerformance(engId);
-        //No closed tickets means that performance cannot be calculated
-        if(performance==null) {
-            Response.status(204).build();
-        }
-
-
-        // Set the new performance to the dB
-        _userRepo.setEngineerPerformance(engId,performance);
-
+        // Update performance
+        _userService.updatePerformanceOfEngineer(engId);
         return Response.status(204).build();
     }
 
@@ -241,7 +207,9 @@ public class UserResource
             return Response.status(400).entity("Invalid login request.").build();
         }
 
-        var user = _userRepo.findByUsernameAndPassword(loginRepr.userName, loginRepr.password);
+        var username = loginRepr.userName;
+        var password =loginRepr.password;
+        var user = _userService.findByUsernameAndPassword(username, password);
         if (user == null) {
             return Response.status(404).entity("User with those credentials does not exist.").build();
         }
@@ -258,12 +226,12 @@ public class UserResource
         if(engId<=0) return Response.status(400).build(); //Invalid id is BadRequest
 
         // Try to get Engineer with engId
-        var engineer = _userRepo.getEngineerById(engId);
+        var engineer = _userService.getEngineerById(engId);
         if(engineer==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        _userRepo.deleteEngineerById(engId);
+        _userService.deleteEngineerById(engId);
 
         return Response.status(204).build();
     }
@@ -277,13 +245,12 @@ public class UserResource
         if(custId<=0) return Response.status(400).build(); //Invalid id is BadRequest
 
         // Try to get Engineer with engId
-        var customer = _userRepo.getCustomerById(custId);
+        var customer = _userService.getCustomerById(custId);
         if(customer ==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        _userRepo.deleteCustomerById(custId);
-
+        _userService.deleteCustomerById(custId);
         return Response.status(204).build();
     }
 }

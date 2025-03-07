@@ -20,7 +20,6 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
     }
 
     public Customer getCustomerById(int customerId) {
-
         return find("Select c from Customer c WHERE c.id=?1",customerId).firstResult();
     }
 
