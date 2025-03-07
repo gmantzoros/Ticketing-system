@@ -98,7 +98,7 @@ public class TicketResource {
     @Path("/{ticketId}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getTicketById(@PathParam("ticketId") Integer ticketId) {
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -188,7 +188,7 @@ public class TicketResource {
             return Response.status(400).entity("The rating is null.").build();
         }
 
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -202,7 +202,7 @@ public class TicketResource {
         }
 
         ticket.setReviewScore(ticketRepr.reviewScore);
-        _ticketRepo.persist(ticket);
+        _ticketService.persistTicket(ticket);
 
         return Response.status(204).build();
     }
@@ -211,7 +211,7 @@ public class TicketResource {
     @Path("/{ticketId}/task")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getTasksByTicketId(@PathParam("ticketId") Integer ticketId) {
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -239,7 +239,7 @@ public class TicketResource {
         }
 
         // Fetch the ticket
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -276,7 +276,7 @@ public class TicketResource {
     @Transactional
     public Response markTaskAsComplete(@PathParam("ticketId") Integer ticketId, @PathParam("taskId") Integer taskId) {
         //Check that the ticket exist
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -297,7 +297,7 @@ public class TicketResource {
     @Transactional
     public Response closeTicket(@PathParam("ticketId") Integer ticketId) {
         //Check that the ticket exist
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -321,7 +321,7 @@ public class TicketResource {
         }
 
         // Check that the ticket exists
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -343,7 +343,7 @@ public class TicketResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getTicketDiscussion(@PathParam("ticketId") Integer ticketId) {
         // Check that the ticket exists
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
@@ -365,7 +365,7 @@ public class TicketResource {
         if (ticketId <= 0) {
             return Response.status(400).entity("The ticket id is invalid.").build();
         }
-        Ticket ticket = _ticketRepo.findById(ticketId);
+        Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
