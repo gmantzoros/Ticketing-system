@@ -9,9 +9,6 @@ import java.util.Optional;
 
 @RequestScoped
 public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareSystem, Integer> {
-	
-	private final TicketRepository _ticketRepo =  new TicketRepository();
-    private final UserRepository _userRepo = new UserRepository();
 
 	public List<SoftwareSystem> getSystems() {
 
@@ -29,23 +26,4 @@ public class SoftwareSystemRepository implements PanacheRepositoryBase<SoftwareS
         });
 
 	}
-	
-	public void deleteSystemById(Integer systemId) {
-        
-		//remove the system from the engineer's responsible system
-		_userRepo.unassignSystemFromEngineers(systemId);
-        
-        //remove the system from the tickets, tickets need to stay for archive purposes
-        _ticketRepo.unassignSystemFromTickets(systemId);
-		
-        // Check if the system exists and delete it
-		SoftwareSystem system = findById(systemId);
-	    if (system != null) {
-	        getEntityManager().remove(system);
-	        getEntityManager().flush();
-	        getEntityManager().detach(system);
-	    }
-	    
-		
-    }
 }

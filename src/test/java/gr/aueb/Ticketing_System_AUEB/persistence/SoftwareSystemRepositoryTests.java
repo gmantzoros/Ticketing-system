@@ -13,8 +13,6 @@ public class SoftwareSystemRepositoryTests extends IntegrationBase{
 
 	//SUT
     private SoftwareSystemRepository _softwareSysRepo =  new SoftwareSystemRepository();
-    private UserRepository _userRepo =  new UserRepository();
-    private TicketRepository _ticketRepo =  new TicketRepository();
     
     @Test
     public void importIsOK(){
@@ -54,39 +52,5 @@ public class SoftwareSystemRepositoryTests extends IntegrationBase{
         Assertions.assertTrue(updatedSystem.isPresent());
         Assertions.assertEquals("Windows 11", updatedSystem.get().getSystemName(), "System name should be updated");
     }
-    
-    @Test
-    @Transactional
-    public void testDeleteSystemById() {
-		// Delete the system
-		_softwareSysRepo.deleteSystemById(10001);
 
-		// Verify the system has been deleted
-		Optional<SoftwareSystem> deletedSystem = _softwareSysRepo.findSystemById(10001);
-		Assertions.assertFalse(deletedSystem.isPresent(), "System should be deleted");
-		//count should be 1
-		Assertions.assertEquals(1, _softwareSysRepo.count());
-		
-		// Engineer with id 10004 should not have an assigned system but still exist
-		var engineer = _userRepo.getEngineerById(10004);
-		//check if engineer exists
-		Assertions.assertNotNull(engineer);
-		Assertions.assertNull(engineer.getSystem());
-		
-		// ticket with id 2001 should not have a system but still exist
-		var ticket = _ticketRepo.findById(2001);
-		//check if ticket exists
-		Assertions.assertNotNull(ticket);
-		Assertions.assertNull(ticket.getSoftwareSystem());
-    }
-
-    @Test
-    @Transactional
-    public void cannotDeleteNonExistentSystem() {
-        // Delete the system
-        _softwareSysRepo.deleteSystemById(600);
-
-        // System count is still 2
-        Assertions.assertEquals(2, _softwareSysRepo.count());
-    }
 }
