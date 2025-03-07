@@ -22,6 +22,11 @@ public class UserServiceImpl {
     @Inject
     SoftwareSystemRepository _softSysRepo;
 
+    /**
+     * Creates a new customer if they do not already exist
+     * @param customer The customer to be added to the database
+     * @return Whether the operation succeeded
+     */
     @Transactional
     public boolean tryCreateCustomer(Customer customer){
 
@@ -35,6 +40,11 @@ public class UserServiceImpl {
         return true;
     }
 
+    /**
+     * Creates a new engineer if they do not already exist
+     * @param engineer The engineer to be added to the database
+     * @return Whether the operation was successful
+     */
     @Transactional
     public boolean tryCreateEngineer(Engineer engineer){
 
@@ -48,26 +58,59 @@ public class UserServiceImpl {
         return true;
     }
 
+    /**
+     * Searches database for a customer with the requested id
+     * @param customerId The given id
+     * @return The customer that was found or null
+     */
     public Customer getCustomerById(int customerId) {
         return _userRepo.getCustomerById(customerId);
     }
 
+    /**
+     * Searches database for an engineer with the requested id
+     * @param engineerId The given id
+     * @return The engineer that was found or null
+     */
     public Engineer getEngineerById(int engineerId) {
         return _userRepo.getEngineerById(engineerId);
     }
 
+    /**
+     * Check whether a username exists in the database
+     * @param username The requested username
+     * @return Whether the username existed in the database
+     */
     public boolean userNameExists(String username){
         return _userRepo.userNameExists(username);
     }
 
+    /**
+     * Searches the database for a user with the given email and password combination
+     * @param username The requested username
+     * @param password The requested password
+     * @return The user matching the username and password combination
+     */
     public User findByUsernameAndPassword(String username, String password) {
-        return _userRepo.findByUsernameAndPassword(username, password);
+        // Find user with the given username and password
+        return _userRepo.find("SELECT u FROM User u WHERE u.userName = ?1 AND u.password = ?2", username, password).firstResult();
     }
 
+    /**
+     * Updates the personal information of the user with the given id
+     * @param id The requested id
+     * @param newUserInfo The new information
+     */
     public void updateUser(Integer id, User newUserInfo){
         _userRepo.updateUser(id,newUserInfo);
     }
 
+    /**
+     * Updates the software system that an engineer is responsible for.
+     * @param engId The requested id of the engineer.
+     * @param softSysId The requested id of the software system.
+     * @return Whether the update operation was successful
+     */
     public boolean updateSoftSysOfEngineer(int engId, int softSysId){
 
         // Try get Engineer with given Id
@@ -88,6 +131,10 @@ public class UserServiceImpl {
         return true;
     }
 
+    /**
+     * Updated the performance info of the engineer with the requested id.
+     * @param engId The requested id.
+     */
     public void updatePerformanceOfEngineer(int engId){
         // Calculate the newest performance based on closed tickets
         var performance = _ticketRepo.getPerformance(engId);
@@ -98,6 +145,10 @@ public class UserServiceImpl {
         }
     }
 
+    /**
+     * Deletes a customer with the given id.
+     * @param custId The given customer id.
+     */
     public void deleteCustomerById(int custId){
         //First we delete the dms that belong to the specific customer
         _ticketRepo.deleteMessagesByUserId(custId);
@@ -109,6 +160,10 @@ public class UserServiceImpl {
         _userRepo.deleteById(custId);
     }
 
+    /**
+     * Deletes an engineer with the given id.
+     * @param engId The given engineer id.
+     */
     public void deleteEngineerById(int engId){
         //First we delete the dms that belong to the specific engineer
         _ticketRepo.deleteMessagesByUserId(engId);

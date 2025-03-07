@@ -36,13 +36,6 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return find("Select a from Admin a").list();
     }
 
-    public boolean exists(int id){
-
-        var existingUser = find("SELECT u FROM User u WHERE u.Id=?1",id).firstResult();
-        if(existingUser==null) return false;
-        return true;
-    }
-
     public void updateUser(Integer id, User newUserInfo){
 
         if(newUserInfo == null) return;
@@ -97,13 +90,6 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         return true;
     }
 
-    public User findByUsernameAndPassword(String username, String password) {
-        // Find user with the given username and password
-        var existingUser = find("SELECT u FROM User u WHERE u.userName = ?1 AND u.password = ?2", username, password).firstResult();
-        return existingUser;
-    }
-
-    
     public void unassignSystemFromEngineers(Integer systemId) {
         var query = getEntityManager()
                 .createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem.id = :systemId")

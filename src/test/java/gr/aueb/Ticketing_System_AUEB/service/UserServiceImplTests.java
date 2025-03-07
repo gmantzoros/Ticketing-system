@@ -23,6 +23,36 @@ public class UserServiceImplTests extends IntegrationBase {
     private final UserRepository _userRepo =  new UserRepository();
     private final SoftwareSystemRepository _softwareSysRepo =  new SoftwareSystemRepository();
 
+
+    //============ LOGINS ===================
+    @Test
+    @Transactional
+    public void canLoginUserWithValidCredentials() {
+        var user = _userService.findByUsernameAndPassword("Nikos1", "Nikospass");
+        Assertions.assertNotNull(user, "User should be found with valid credentials");
+    }
+
+    @Test
+    @Transactional
+    public void cannotLoginUserWithInvalidCredentials() {
+        var user = _userService.findByUsernameAndPassword("invalidUser", "invalidPassword");
+        Assertions.assertNull(user, "User should not be found with invalid credentials");
+    }
+
+    @Test
+    @Transactional
+    public void cannotLoginUserWithNullUsername() {
+        var user = _userService.findByUsernameAndPassword(null, "myPassword");
+        Assertions.assertNull(user, "User should not be found with null username");
+    }
+
+    @Test
+    @Transactional
+    public void cannotLoginUserWithNullPassword() {
+        var user = _userService.findByUsernameAndPassword("johndoe", null);
+        Assertions.assertNull(user, "User should not be found with null password");
+    }
+
     @Test
     @Transactional
     public void canDeleteCustomer(){

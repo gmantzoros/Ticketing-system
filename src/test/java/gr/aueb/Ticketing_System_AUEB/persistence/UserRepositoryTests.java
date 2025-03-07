@@ -81,24 +81,6 @@ public class UserRepositoryTests extends IntegrationBase {
     }
 
     @Test
-    public void canDetectExistingUser(){
-        //Act
-        var res = _userRepo.exists(10002);
-
-        //Assert
-        Assertions.assertTrue(res);
-    }
-
-    @Test
-    public void canDetectNonExistingUser(){
-        //Act
-        var res = _userRepo.exists(999);
-
-        //Assert
-        Assertions.assertFalse(res);
-    }
-
-    @Test
     public void canDetectExistingUserName(){
         //Arrange
         var existingUsernameCustomer = "BobTheUser";
@@ -276,35 +258,6 @@ public class UserRepositoryTests extends IntegrationBase {
         var result = _userRepo.setEngineerPerformance(8888,newPerf);
         // Assert
         Assertions.assertFalse(result);
-    }
-
-    //============ LOGINS ===================
-    @Test
-    @Transactional
-    public void canLoginUserWithValidCredentials() {
-        var user = _userRepo.findByUsernameAndPassword("Nikos1", "Nikospass");
-        Assertions.assertNotNull(user, "User should be found with valid credentials");
-    }
-
-    @Test
-    @Transactional
-    public void cannotLoginUserWithInvalidCredentials() {
-        var user = _userRepo.findByUsernameAndPassword("invalidUser", "invalidPassword");
-        Assertions.assertNull(user, "User should not be found with invalid credentials");
-    }
-
-    @Test
-    @Transactional
-    public void cannotLoginUserWithNullUsername() {
-        var user = _userRepo.findByUsernameAndPassword(null, "myPassword");
-        Assertions.assertNull(user, "User should not be found with null username");
-    }
-
-    @Test
-    @Transactional
-    public void cannotLoginUserWithNullPassword() {
-        var user = _userRepo.findByUsernameAndPassword("johndoe", null);
-        Assertions.assertNull(user, "User should not be found with null password");
     }
 
     //============ DELETIONS ===================
