@@ -5,6 +5,7 @@ import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
+import gr.aueb.Ticketing_System_AUEB.service.TicketServiceImpl;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.json.bind.annotation.JsonbProperty;
@@ -20,6 +21,9 @@ import java.util.stream.Collectors;
 @Path("/ticket")
 @RequestScoped
 public class TicketResource {
+
+    @Inject
+    TicketServiceImpl _ticketService;
 
     @Inject
     TicketRepository _ticketRepo;
@@ -65,16 +69,7 @@ public class TicketResource {
         }
 
         Ticket ticket = _ticketMapper.toEntity(ticketRepr);
-        ticket.setSoftwareSystem(softwareSystem);
-        ticket.setDescription(ticketRepr.description);
-        ticket.setCreatedTime(LocalDateTime.now());
-        ticket.setOpen(true);
-        ticket.setCustomer(customer);
-        //Find suitable Engineer From Admin
-        Engineer suitableEngineer = Admin.findSuitableEngineer(ticket);
-        ticket.setEngineer(suitableEngineer); //Assign suitable Engineer
-
-        _ticketRepo.persist(ticket);
+        _ticketService.persistNewTicket(ticket, softwareSystem, ticketRepr.description, customer);
         return Response.status(201).entity("Ticket created successfully.").build();
     }
 
