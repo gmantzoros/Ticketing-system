@@ -47,12 +47,12 @@ public class TicketServiceImplTests extends IntegrationBase {
         Assertions.assertTrue(existingTicket.get().getOpen(), "Ticket with ID 2001 should be open");
 
         //Mark Tasks as completed
-        existingTicket.get().getTasks().forEach(task -> _ticketRepo.markTaskAsComplete(existingTicket.get().getId(), task.getId()));
+        existingTicket.get().getTasks().forEach(task -> _ticketService.markTaskAsComplete(existingTicket.get().getId(), task.getId()));
         //Make sure all the tasks are completed
         Assertions.assertTrue(existingTicket.get().getTasks().stream().allMatch(Task::getCompleted), "All tasks should be marked as completed");
 
         // Close the ticket
-        _ticketRepo.closeTicket(existingTicket.get().getId());
+        _ticketService.closeTicket(existingTicket.get().getId());
 
         // Retrieve the updated ticket and verify it is closed
         Optional<Ticket> closedTicket = Optional.ofNullable(_ticketService.findTicketById(existingTicket.get().getId()));

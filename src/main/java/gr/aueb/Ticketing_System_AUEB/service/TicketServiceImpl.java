@@ -9,6 +9,7 @@ import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @RequestScoped
 public class TicketServiceImpl {
@@ -115,6 +116,46 @@ public class TicketServiceImpl {
         _ticketRepo.addTaskToTicket(ticketId, task, prerequisiteId);
 
         return true;
+    }
+
+    //Function to mark task as complete
+    public void markTaskAsComplete(Integer ticketId, Integer taskId) {
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            Optional<Task> taskOptional = ticket.getTasks().stream()
+                    .filter(task -> task.getId().equals(taskId))
+                    .findFirst();
+
+            if (taskOptional.isPresent()) {
+                Task task = taskOptional.get();
+                if (task.canCompleteTask()) {
+                    task.setCompleted(true);
+                    persistTicket(ticket);
+                } else {
+                    throw new IllegalStateException("Prerequisite tasks are not completed");
+                }
+            } else {
+                throw new IllegalArgumentException("Task not found");
+            }
+        });
+    }
+
+    //Close a ticket
+    public void closeTicket(Integer ticketId) {
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            if (ticket.canCloseTicket()){
+                ticket.setClosedTime(LocalDateTime.now());
+                ticket.setOpen(false);
+                persistTicket(ticket);
+            } else {
+                throw new IllegalStateException("All tasks must be completed before closing the ticket");
+            }
+        });
+    }
+
+    //Add a message to a ticket
+    @Transactional
+    public void addMessageToTicket(Integer ticketId, User user, String messageContent) {
+        _ticketRepo.addMessageToTicket(ticketId, user, messageContent);
     }
 
 

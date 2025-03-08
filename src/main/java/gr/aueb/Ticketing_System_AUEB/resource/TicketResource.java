@@ -272,7 +272,7 @@ public class TicketResource {
         }
 
         try {
-            _ticketRepo.markTaskAsComplete(ticketId, taskId);
+            _ticketService.markTaskAsComplete(ticketId, taskId);
             return Response.status(204).build();
         } catch (IllegalArgumentException e) { //Task not Found
             return Response.status(404).entity(e.getMessage()).build();
@@ -293,7 +293,7 @@ public class TicketResource {
         }
 
         try {
-            _ticketRepo.closeTicket(ticketId);
+            _ticketService.closeTicket(ticketId);
             return Response.status(204).build();
         } catch (IllegalStateException e) {
             return Response.status(400).entity(e.getMessage()).build(); //All tasks must be completed before closing the ticket
@@ -323,7 +323,7 @@ public class TicketResource {
         }
 
         // Add the message to the ticket
-        _ticketRepo.addMessageToTicket(ticketId, user, dmRepr.content);
+        _ticketService.addMessageToTicket(ticketId, user, dmRepr.content);
 
         return Response.status(201).entity("Message added successfully.").build();
     }

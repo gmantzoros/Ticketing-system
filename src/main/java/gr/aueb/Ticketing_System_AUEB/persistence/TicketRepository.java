@@ -79,38 +79,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         });
     }
 
-    public void markTaskAsComplete(Integer ticketId, Integer taskId) {
-        findTicketById(ticketId).ifPresent(ticket -> {
-            Optional<Task> taskOptional = ticket.getTasks().stream()
-                    .filter(task -> task.getId().equals(taskId))
-                    .findFirst();
-
-            if (taskOptional.isPresent()) {
-                Task task = taskOptional.get();
-                if (task.canCompleteTask()) {
-                    task.setCompleted(true);
-                    persist(ticket);
-                } else {
-                    throw new IllegalStateException("Prerequisite tasks are not completed");
-                }
-            } else {
-                throw new IllegalArgumentException("Task not found");
-            }
-        });
-    }
-
-    public void closeTicket(Integer ticketId) {
-        findTicketById(ticketId).ifPresent(ticket -> {
-            if (ticket.canCloseTicket()){
-                ticket.setClosedTime(LocalDateTime.now());
-                ticket.setOpen(false);
-                persist(ticket);
-            } else {
-                throw new IllegalStateException("All tasks must be completed before closing the ticket");
-            }
-        });
-    }
-
     public void deleteTicketById(Integer ticketId) {
         //First Tasks regarding this Ticket must be deleted
         getTasksByTicket(ticketId).forEach(task -> getEntityManager().remove(task));
