@@ -130,8 +130,9 @@ public class TicketResourceTests extends IntegrationBase {
                 "description": "my problem",
                 "softwareSystem": {
                     "id": 999,
-                    "name": "non-existent system"
-                }
+                    "systemName": "non-existent system"
+                },
+                "customer": "BobTheUserYGD"
             }
         """;
 
