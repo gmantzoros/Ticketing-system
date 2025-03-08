@@ -116,7 +116,7 @@ public class TicketResource {
             return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
         }
 
-        List<Ticket> openTickets = _ticketRepo.getOpenTicketsByCustomer(customerId);
+        List<Ticket> openTickets = _ticketService.getOpenTicketsByCustomer(customerId);
         List<TicketRepresentation> openTicketReprs = openTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
@@ -133,7 +133,7 @@ public class TicketResource {
             return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
         }
 
-        List<Ticket> closedTickets = _ticketRepo.getClosedTicketsByCustomer(customerId);
+        List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
         List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
@@ -150,7 +150,7 @@ public class TicketResource {
             return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
         }
 
-        List<Ticket> openTickets = _ticketRepo.getOpenTicketsByEngineer(engineerId);
+        List<Ticket> openTickets = _ticketService.getOpenTicketsByEngineer(engineerId);
         List<TicketRepresentation> openTicketReprs = openTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
@@ -167,7 +167,7 @@ public class TicketResource {
             return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
         }
 
-        List<Ticket> closedTickets = _ticketRepo.getClosedTicketsByEngineer(engineerId);
+        List<Ticket> closedTickets = _ticketService.getClosedTicketsByEngineer(engineerId);
         List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());

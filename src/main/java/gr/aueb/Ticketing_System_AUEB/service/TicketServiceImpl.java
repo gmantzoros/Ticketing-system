@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RequestScoped
 public class TicketServiceImpl {
@@ -48,6 +49,26 @@ public class TicketServiceImpl {
         ticket.setDescription(description);
         _ticketRepo.persist(ticket); //Persist the changes
         return true;
+    }
+
+    //Find open tickets by customer id
+    public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
+        return _ticketRepo.getOpenTicketsByCustomer(customerId);
+    }
+
+    //Find closed tickets by customer id
+    public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
+        return _ticketRepo.getClosedTicketsByCustomer(customerId);
+    }
+
+    //Find open tickets by engineer id
+    public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
+        return _ticketRepo.getOpenTicketsByEngineer(engineerId);
+    }
+
+    //Find closed tickets by engineer id
+    public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
+        return _ticketRepo.getClosedTicketsByEngineer(engineerId);
     }
 
 
