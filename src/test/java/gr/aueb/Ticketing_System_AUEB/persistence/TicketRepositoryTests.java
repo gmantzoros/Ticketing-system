@@ -109,36 +109,6 @@ public class TicketRepositoryTests extends IntegrationBase {
 
     @Test
     @Transactional
-    public void testMarkTaskAsCompleteAndCloseTicketAndSubmitReview() {
-        // Retrieve an existing open ticket
-        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
-        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
-        Assertions.assertTrue(existingTicket.get().getOpen(), "Ticket with ID 2001 should be open");
-
-        //Mark Tasks as completed
-        existingTicket.get().getTasks().forEach(task -> _ticketRepo.markTaskAsComplete(existingTicket.get().getId(), task.getId()));
-        //Make sure all the tasks are completed
-        Assertions.assertTrue(existingTicket.get().getTasks().stream().allMatch(Task::getCompleted), "All tasks should be marked as completed");
-
-        // Close the ticket
-        _ticketRepo.closeTicket(existingTicket.get().getId());
-
-        // Retrieve the updated ticket and verify it is closed
-        Optional<Ticket> closedTicket = _ticketRepo.findTicketById(existingTicket.get().getId());
-        Assertions.assertTrue(closedTicket.isPresent(), "Closed ticket should be retrievable");
-        Assertions.assertFalse(closedTicket.get().getOpen(), "Ticket should be closed");
-
-        // Submit a review for the closed ticket
-        _ticketRepo.submitReview(closedTicket.get().getId(), 9);
-
-        // Retrieve the updated ticket and verify the review score
-        Optional<Ticket> reviewedTicket = _ticketRepo.findTicketById(closedTicket.get().getId());
-        Assertions.assertTrue(reviewedTicket.isPresent(), "Reviewed ticket should be retrievable");
-        Assertions.assertEquals(9, reviewedTicket.get().getReviewScore(), "Ticket review score should be updated");
-    }
-
-    @Test
-    @Transactional
     public void testGetTasksByTicket() {
         // Retrieve tasks for a ticket with ID 2001
         List<Task> tasks = _ticketRepo.getTasksByTicket(2001);

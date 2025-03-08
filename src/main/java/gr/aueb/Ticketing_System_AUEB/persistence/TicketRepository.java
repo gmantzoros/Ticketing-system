@@ -37,15 +37,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         return find("Select t from Ticket t where t.engineer.id = ?1 and t.isOpen = false", engineerId).list();
     }
 
-    public void submitReview(Integer ticketId, int rating) {
-    findTicketById(ticketId).ifPresent(ticket -> {
-        if (!ticket.getOpen()) {
-            ticket.setReviewScore(rating);
-            persist(ticket);
-        }
-    });
-    }
-
     public void addMessageToTicket(Integer ticketId, User user, String messageContent) {
     findTicketById(ticketId).ifPresent(ticket -> {
         DiscussionMessage message = new DiscussionMessage();

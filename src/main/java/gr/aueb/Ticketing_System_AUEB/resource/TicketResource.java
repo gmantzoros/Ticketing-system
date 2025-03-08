@@ -201,8 +201,8 @@ public class TicketResource {
             return Response.status(400).entity("Cannot submit a review for a ticket that has already been reviewed.").build();
         }
 
-        ticket.setReviewScore(ticketRepr.reviewScore);
-        _ticketService.persistTicket(ticket);
+        //Submit the review
+        _ticketService.submitReview(ticketId ,ticketRepr.reviewScore);
 
         return Response.status(204).build();
     }
@@ -216,7 +216,7 @@ public class TicketResource {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
 
-        List<Task> tasks = _ticketRepo.getTasksByTicket(ticketId);
+        List<Task> tasks = _ticketService.getTasksByTicket(ticketId);
         List<TaskRepresentation> taskReprs = tasks.stream()
                 .map(_taskMapper::toRepresentation)
                 .collect(Collectors.toList());
@@ -233,40 +233,30 @@ public class TicketResource {
             @PathParam("ticketId") Integer ticketId,
             @PathParam("prerequisiteTaskId") String prerequisiteTaskId, // String for optional handling
             TaskRepresentation taskRepr) {
+
         // Validate the task representation
         if (taskRepr == null || taskRepr.description == null) {
             return Response.status(400).entity("The task description is null.").build();
         }
 
-        // Fetch the ticket
+        // Fetch and validate the ticket
         Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
 
-        // Create the task
-        Task task = new Task();
-        task.setDescription(taskRepr.description);
-        task.setCompleted(false);
+        //Store the task description
+        var taskDescription = taskRepr.description;
 
-        // Handle optional prerequisiteTaskId
-        Integer prerequisiteId = null;
-        if (!prerequisiteTaskId.equals("null")) {
-            prerequisiteId = Integer.parseInt(prerequisiteTaskId);
+        //check if the task is added
+        boolean didItAddTask = _ticketService.createNewTaskForTicket(ticketId, prerequisiteTaskId, taskDescription);
+
+        //check if the prerequisiteTaskId is null
+        if(! didItAddTask){
+            return Response.status(404).entity("Task with id " + prerequisiteTaskId + " does not exist in the ticket.").build();
         }
 
-        // Check that the prequisiteTaskId matches a task in the ticket
-        if (prerequisiteId != null) {
-            List<Task> tasks = _ticketRepo.getTasksByTicket(ticketId);
-            Integer finalPrerequisiteId = prerequisiteId;
-            if (tasks.stream().noneMatch(t -> t.getId().equals(finalPrerequisiteId))) {
-                return Response.status(404).entity("Task with id " + prerequisiteId + " does not exist in the ticket.").build();
-            }
-        }
-
-        // Add task to the ticket
-        _ticketRepo.addTaskToTicket(ticketId, task, prerequisiteId);
-
+        //if everything is ok return 201
         return Response.status(201).entity("Task created successfully.").build();
     }
 

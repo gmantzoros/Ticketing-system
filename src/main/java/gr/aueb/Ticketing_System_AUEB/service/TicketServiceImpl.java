@@ -5,6 +5,7 @@ import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -69,6 +70,51 @@ public class TicketServiceImpl {
     //Find closed tickets by engineer id
     public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
         return _ticketRepo.getClosedTicketsByEngineer(engineerId);
+    }
+
+    //Submit a review for a ticket
+    public void submitReview(Integer ticketId, int rating) {
+        //Find the ticket by id
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            //Set the review score
+            ticket.setReviewScore(rating);
+            _ticketRepo.persist(ticket);
+        });
+    }
+
+    //Get Tasks by ticket id
+    public List<Task> getTasksByTicket(Integer ticketId) {
+        return _ticketRepo.getTasksByTicket(ticketId);
+    }
+
+    //Create new task for ticket
+    @Transactional
+    public boolean createNewTaskForTicket(Integer ticketId, String prerequisiteTaskId, String taskDescription){
+
+        // Create the task
+        Task task = new Task();
+        task.setDescription(taskDescription);
+        task.setCompleted(false);
+
+        // Handle optional prerequisiteTaskId
+        Integer prerequisiteId = null;
+        if (!prerequisiteTaskId.equals("null")){
+            prerequisiteId = Integer.parseInt(prerequisiteTaskId);
+        }
+
+        // Check that the prequisiteTaskId matches a task in the ticket
+        if (prerequisiteId != null) {
+            List<Task> tasks = _ticketRepo.getTasksByTicket(ticketId);
+            Integer finalPrerequisiteId = prerequisiteId;
+            if (tasks.stream().noneMatch(t -> t.getId().equals(finalPrerequisiteId))) {
+                return false;
+            }
+        }
+
+        //Add Task to ticket
+        _ticketRepo.addTaskToTicket(ticketId, task, prerequisiteId);
+
+        return true;
     }
 
 
