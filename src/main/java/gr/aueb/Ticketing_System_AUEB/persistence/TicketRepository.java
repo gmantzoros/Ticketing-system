@@ -21,13 +21,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         return findByIdOptional(id);
     }
 
-    public void updateTicketDescription(Integer id, String description) {
-        findTicketById(id).ifPresent(ticket -> {
-            ticket.setDescription(description);
-            persist(ticket);
-        });
-    }
-
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
         return find("Select t from Ticket t where t.customer.id = ?1 and t.isOpen = true", customerId).list();
     }

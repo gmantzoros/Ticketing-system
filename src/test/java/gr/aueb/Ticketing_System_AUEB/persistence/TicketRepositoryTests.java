@@ -45,24 +45,6 @@ public class TicketRepositoryTests extends IntegrationBase {
 
     @Test
     @Transactional
-    public void testUpdateTicketDescription() {
-        // Retrieve an existing ticket
-        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
-        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
-
-        // Update the ticket's description
-        _ticketRepo.updateTicketDescription(existingTicket.get().getId(), "Updated Description");
-
-        // Retrieve the updated ticket
-        Optional<Ticket> updatedTicket = _ticketRepo.findTicketById(existingTicket.get().getId());
-
-        // Verify the ticket's description has been updated
-        Assertions.assertTrue(updatedTicket.isPresent(), "Updated ticket should be retrievable");
-        Assertions.assertEquals("Updated Description", updatedTicket.get().getDescription(), "Ticket description should be updated");
-    }
-
-    @Test
-    @Transactional
     public void testGetOpenTicketsByCustomer() {
         // Retrieve open tickets for a customer with ID 10002
         List<Ticket> openTickets = _ticketRepo.getOpenTicketsByCustomer(10002);
