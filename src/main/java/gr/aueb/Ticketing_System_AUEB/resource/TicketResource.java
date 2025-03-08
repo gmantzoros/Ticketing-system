@@ -26,16 +26,7 @@ public class TicketResource {
     TicketServiceImpl _ticketService;
 
     @Inject
-    TicketRepository _ticketRepo;
-
-    @Inject
     TicketMapper _ticketMapper;
-
-    @Inject
-    SoftwareSystemRepository _softwareSystemRepo;
-
-    @Inject
-    UserRepository _userRepo;
 
     @Inject
     TaskMapper _taskMapper;
@@ -56,20 +47,13 @@ public class TicketResource {
             return Response.status(400).entity("The description or the softwareSystem is null.").build();
         }
 
-        //Find the software system
-        SoftwareSystem softwareSystem = _softwareSystemRepo.findById(ticketRepr.softwareSystem.id);
-        if (softwareSystem == null) {
-            return Response.status(404).entity("The specified softwareSystem does not exist.").build();
-        }
-
-        //Find the customer
-        Customer customer = _userRepo.findCustomerByUserName(ticketRepr.customer);
-        if (customer == null) {
-            return Response.status(404).entity("The specified customer does not exist.").build();
-        }
-
+        // Extract required values from representation
         Ticket ticket = _ticketMapper.toEntity(ticketRepr);
-        _ticketService.createNewTicket(ticket, softwareSystem, ticketRepr.description, customer);
+        var softSysId= ticketRepr.softwareSystem.id;
+        var customerUsername = ticketRepr.customer;
+
+        var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerUsername);
+        if(! creationSucceeded) return Response.status(404).entity("The specified customer or software system does not exist.").build();
         return Response.status(201).entity("Ticket created successfully.").build();
     }
 
@@ -111,16 +95,15 @@ public class TicketResource {
     @Path("/customer/{customerId}/open")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getOpenTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
-        Customer customer = (Customer) _userRepo.findById(customerId);
-        if (customer == null) {
-            return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
-        }
 
+        // Get open tickets for requested customer
         List<Ticket> openTickets = _ticketService.getOpenTicketsByCustomer(customerId);
+        if(openTickets== null) return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+
+        // Return the ticket list representation
         List<TicketRepresentation> openTicketReprs = openTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
-
         return Response.status(200).entity(openTicketReprs).build();
     }
 
@@ -128,16 +111,17 @@ public class TicketResource {
     @Path("/customer/{customerId}/closed")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getClosedTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
-        Customer customer = (Customer) _userRepo.findById(customerId);
-        if (customer == null) {
+
+        // Get closed tickets for requested customer
+        List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
+        if (closedTickets == null) {
             return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
         }
 
-        List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
+        // Return the ticket list representation
         List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
-
         return Response.status(200).entity(closedTicketReprs).build();
     }
 
@@ -145,16 +129,17 @@ public class TicketResource {
     @Path("/engineer/{engineerId}/open")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
-        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
-        if (engineer == null) {
+
+        // Get open tickets for requested engineer
+        List<Ticket> openTickets = _ticketService.getOpenTicketsByEngineer(engineerId);
+        if (openTickets == null) {
             return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
         }
 
-        List<Ticket> openTickets = _ticketService.getOpenTicketsByEngineer(engineerId);
+        // Return the ticket list representation
         List<TicketRepresentation> openTicketReprs = openTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
-
         return Response.status(200).entity(openTicketReprs).build();
     }
 
@@ -162,12 +147,14 @@ public class TicketResource {
     @Path("/engineer/{engineerId}/closed")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getClosedTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
-        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
-        if (engineer == null) {
+
+        // Get closed tickets for requested engineer
+        List<Ticket> closedTickets = _ticketService.getClosedTicketsByEngineer(engineerId);
+        if (closedTickets == null) {
             return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
         }
 
-        List<Ticket> closedTickets = _ticketService.getClosedTicketsByEngineer(engineerId);
+        // Return the ticket list representation
         List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
@@ -316,15 +303,9 @@ public class TicketResource {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
 
-        // Check that the user exists
-        User user = _userRepo.findById(userId);
-        if (user == null) {
-            return Response.status(404).entity("User with id " + userId + " does not exist.").build();
-        }
-
-        // Add the message to the ticket
-        _ticketService.addMessageToTicket(ticketId, user, dmRepr.content);
-
+        // Try to add the message to the ticket
+        var addedSuccessfully = _ticketService.addMessageToTicket(ticketId, userId, dmRepr.content);
+        if(! addedSuccessfully) return Response.status(404).entity("User with id " + userId + " does not exist.").build();
         return Response.status(201).entity("Message added successfully.").build();
     }
 
@@ -339,7 +320,7 @@ public class TicketResource {
         }
 
         // Retrieve discussion messages
-        List<DiscussionMessage> discussionMessages = _ticketRepo.getDiscussionMessagesByTicket(ticketId);
+        List<DiscussionMessage> discussionMessages = _ticketService.getDiscussionMessagesByTicket(ticketId);
         List<DiscussionMessageRepresentation> messageReprs = discussionMessages.stream()
                 .map(_DiscussionMessageMapper::toRepresentation)
                 .collect(Collectors.toList());
@@ -360,7 +341,7 @@ public class TicketResource {
             return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
         }
 
-        _ticketRepo.deleteTicketById(ticketId);
+        _ticketService.deleteTicketById(ticketId);
         return Response.status(204).build();
     }
 }

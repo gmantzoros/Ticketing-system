@@ -1,7 +1,9 @@
 package gr.aueb.Ticketing_System_AUEB.service;
 
 import gr.aueb.Ticketing_System_AUEB.domain.*;
+import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
 import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
+import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -16,20 +18,37 @@ public class TicketServiceImpl {
 
     //Inject the ticket repository
     @Inject
+    SoftwareSystemRepository _softwareSystemRepo;
+
+    @Inject
+    UserRepository _userRepo;
+
+    @Inject
     TicketRepository _ticketRepo;
 
-    //Fill with info and persist a new ticket
     @Transactional
-    public void createNewTicket(Ticket ticket, SoftwareSystem softSystem, String description, Customer customer){
-        ticket.setSoftwareSystem(softSystem);
+    public boolean tryCreateNewTicket(Ticket ticket, int softSystemId, String description, String customerUsername){
+
+        //Find the software system
+        SoftwareSystem softwareSystem = _softwareSystemRepo.findById(softSystemId);
+        if (softwareSystem == null) return false;
+
+        //Find the customer
+        Customer customer = _userRepo.findCustomerByUserName(customerUsername);
+        if (customer == null) return false;
+
+        // Override files
+        ticket.setSoftwareSystem(softwareSystem);
         ticket.setDescription(description);
         ticket.setCreatedTime(LocalDateTime.now());
         ticket.setOpen(true);
         ticket.setCustomer(customer);
-        //Find suitable Engineer From Admin (This will propably be a call to the api)
+
         Engineer suitableEngineer = Admin.findSuitableEngineer(ticket);
         ticket.setEngineer(suitableEngineer); //Assign suitable Engineer
         _ticketRepo.persist(ticket);
+
+        return true;
     }
 
     //Persist a ticket
@@ -55,21 +74,41 @@ public class TicketServiceImpl {
 
     //Find open tickets by customer id
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
+
+        //Find customer with the requested id
+        Customer customer = (Customer) _userRepo.findById(customerId);
+        if (customer == null) return null;
+
         return _ticketRepo.getOpenTicketsByCustomer(customerId);
     }
 
     //Find closed tickets by customer id
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
+
+        //Find customer with the requested id
+        Customer customer = (Customer) _userRepo.findById(customerId);
+        if (customer == null) return null;
+
         return _ticketRepo.getClosedTicketsByCustomer(customerId);
     }
 
     //Find open tickets by engineer id
     public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
+
+        //Find engineer with the requested id
+        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
+        if (engineer == null) return null;
+
         return _ticketRepo.getOpenTicketsByEngineer(engineerId);
     }
 
     //Find closed tickets by engineer id
     public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
+
+        //Find engineer with the requested id
+        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
+        if (engineer == null) return null;
+
         return _ticketRepo.getClosedTicketsByEngineer(engineerId);
     }
 
@@ -154,9 +193,24 @@ public class TicketServiceImpl {
 
     //Add a message to a ticket
     @Transactional
-    public void addMessageToTicket(Integer ticketId, User user, String messageContent) {
+    public boolean addMessageToTicket(Integer ticketId, int userId, String messageContent) {
+
+        // Check that the user exists
+        User user = _userRepo.findById(userId);
+        if (user == null) return false;
+
         _ticketRepo.addMessageToTicket(ticketId, user, messageContent);
+        return true;
     }
 
+    public List<DiscussionMessage> getDiscussionMessagesByTicket(Integer ticketId) {
+        return _ticketRepo.getDiscussionMessagesByTicket(ticketId);
+    }
+
+
+
+    public void deleteTicketById(Integer ticketId) {
+        _ticketRepo.deleteTicketById(ticketId);
+    }
 
 }
