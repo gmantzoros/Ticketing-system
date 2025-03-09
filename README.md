@@ -280,6 +280,12 @@ Manages User accounts (Customers, Engineers, Administrators) and supports regist
 **Microservice Interactions:** <br>
 - Calls Software System Microservice to get the Software System details to assign to the engineer.
 
+### **GET /user/engineer/assigned{softSystemId}**
+**Description:** Retrieves all the engineers assigned to this Software System.  
+**Response:**
+- **200:** Returns a list of all the assigned engineers.
+- **404:** The softSystem Id does not exist.
+
 ### **GET /user/engineer/{EngineerId}/performance**
 **Description:** Retrieves performance metrics for a specific engineer.   
 **Response:**
