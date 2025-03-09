@@ -47,7 +47,7 @@ Domain Model:
 
 # Microservices Architecture and API Documentation
 The system follows a microservices architecture, where functionality is distributed across three separate services. These services are designed according to REST principles and communicate with each other via HTTP requests, exchanging data in JSON format. Each service has its own API for accessing its features. <br> <br>
-The system was divided into three microservices: **User Management**, **Ticket Management**, and **Software System Management** based on the separation of concerns and minimizing dependencies between components. The User Management Microservice handles authentication and user-related operations, ensuring scalability and security for user data. The Ticket Management Microservice is dedicated to handling support tickets, tasks, and discussions messages, allowing for independent management of ticket-based operations. Lastly, the Software System Microservice maintains software system details, ensuring that software-related data is managed centrally and efficiently. This division allows each service to scale independently and ensures clear API boundaries for streamlined communication between services.
+The system was divided into three microservices: **User Management**, **Ticket Management**, and **Software System Management** based on the separation of concerns and minimizing dependencies between components. The User Management Microservice handles authentication and user-related operations, ensuring scalability and security for user data. The Ticket Management Microservice is dedicated to handling support tickets, tasks, and discussions messages, allowing for independent management of ticket-based operations. Lastly, the Software System Microservice maintains software system details, ensuring that software-related data is managed centrally and efficiently. This division allows each service to scale independently and ensures clear API boundaries.
 ## Software System Management Microservice
 Manages Information about supported Software Systems. <br>
 ### **GET /softwareSystem**
@@ -107,7 +107,8 @@ Manages information about support Tickets, Tasks and Discussion Messages. <br>
 - Calls User Management Microservice to assign the appropriate engineer.
 - Calls User Management Microservice to get the customer that created the ticket
 - Calls Software System Microservice to verify the existence of the associated software system.
-![diagramd](https://github.com/user-attachments/assets/824b24ea-def9-4ec0-aebd-12b122726e8a)
+![image](https://github.com/user-attachments/assets/b1493238-0160-4460-89d8-c2c3df05b3df)
+
 
 
 
