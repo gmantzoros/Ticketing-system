@@ -1,5 +1,6 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
+import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
 import gr.aueb.Ticketing_System_AUEB.service.UserServiceImpl;
 import gr.aueb.Ticketing_System_AUEB.util.Validator;
@@ -9,6 +10,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import java.util.List;
 
 @Path("/user")
 @RequestScoped
@@ -152,6 +155,19 @@ public class UserResource
         _userService.updateUser(custId,customerFromRepr);
 
         return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/engineer/assign/{softSysId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getAssignedSystemsForEngineer(@PathParam("engId") int engId, @PathParam("softSysId") int softSysId){
+
+        //Reject invalid ids
+        if(softSysId<=0) return Response.status(400).entity("softSysId must be positive").build();
+
+        var engineersList = _userService.getEngineersOfSoftSystem(softSysId);
+        if(engineersList.isEmpty()) return Response.status(404).entity("no engineers found for system").build();
+        return Response.ok().build();
     }
 
     @PUT

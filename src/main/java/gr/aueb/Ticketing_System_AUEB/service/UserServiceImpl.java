@@ -10,6 +10,8 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.util.List;
+
 @RequestScoped
 public class UserServiceImpl {
 
@@ -129,6 +131,15 @@ public class UserServiceImpl {
         engineer.setSystem(softSys.get());
         _userRepo.persist(engineer);
         return true;
+    }
+
+    /**
+     * Extracts the engineers assigned to a specific software system based on its id
+     * @param softSystId The id of the required software system
+     * @return The list of engineers assigned to the system
+     */
+    public List<Engineer> getEngineersOfSoftSystem(int softSystId){
+        return _userRepo.find("SELECT e FROM Engineer e WHERE e.assignedSystem.id = ?1", softSystId).list();
     }
 
     /**

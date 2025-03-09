@@ -25,6 +25,25 @@ public class UserServiceImplTests extends IntegrationBase {
 
 
     //============ LOGINS ===================
+
+    @Test
+    public void canGetEngineersOfSystem(){
+        var engineersList  = _userService.getEngineersOfSoftSystem(10001);
+        var engineersList2 = _userService.getEngineersOfSoftSystem(10002);
+
+        Assertions.assertNotNull(engineersList);
+        Assertions.assertEquals(1, engineersList.size());
+        var engineer = engineersList.get(0);
+        Assertions.assertEquals(10004, engineer.getId());
+
+        Assertions.assertNotNull(engineersList2);
+        Assertions.assertEquals(2, engineersList2.size());
+        var engineer2 = engineersList2.get(0);
+        Assertions.assertEquals(10005, engineer2.getId());
+    }
+
+
+    //============ LOGINS ===================
     @Test
     @Transactional
     public void canLoginUserWithValidCredentials() {
@@ -53,6 +72,7 @@ public class UserServiceImplTests extends IntegrationBase {
         Assertions.assertNull(user, "User should not be found with null password");
     }
 
+    //============ DELETIONS ===================
     @Test
     @Transactional
     public void canDeleteCustomer(){

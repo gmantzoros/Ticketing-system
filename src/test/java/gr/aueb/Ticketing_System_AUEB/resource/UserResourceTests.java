@@ -330,6 +330,27 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(404); // Assert the response status
     }
 
+    @Test
+    public void cannotGetAssignedEngineersWithInvalidSystemId(){
+        when().get(API_ROOT + USER + "/engineer/assign/-1")
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    public void canGetAssignedEngineersWithValidSystemId(){
+        when().get(API_ROOT + USER + "/engineer/assign/10002")
+                .then()
+                .statusCode(200); // Assert the response status
+    }
+
+    @Test
+    public void cannotGetAssignedEngineersWithNonExistentSystemId(){
+        when().get(API_ROOT + USER + "/engineer/assign/999")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
+
     //====================UPDATE====================================
     @Test
     @Transactional
