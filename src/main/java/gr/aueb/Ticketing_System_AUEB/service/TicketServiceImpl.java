@@ -25,6 +25,15 @@ public class TicketServiceImpl {
     @Inject
     TicketRepository _ticketRepo;
 
+    /**
+     * Attempts to create a new ticket with the specified details.
+     *
+     * @param ticket The ticket object to be created.
+     * @param softSystemId The ID of the software system related to the ticket.
+     * @param description The description of the issue.
+     * @param customerUsername The username of the customer creating the ticket.
+     * @return true if the ticket was successfully created, false otherwise.
+     */
     @Transactional
     public boolean tryCreateNewTicket(Ticket ticket, int softSystemId, String description, String customerUsername){
 
@@ -50,18 +59,33 @@ public class TicketServiceImpl {
         return true;
     }
 
-    //Persist a ticket
+    /**
+     * Persists the given ticket in the repository.
+     *
+     * @param ticket The ticket to persist.
+     */
     @Transactional
     public void persistTicket(Ticket ticket){
         _ticketRepo.persist(ticket);
     }
 
-    //Find a ticket by id
+    /**
+     * Finds a ticket by its unique ID.
+     *
+     * @param Id The ID of the ticket to find.
+     * @return The Ticket object if found, otherwise null.
+     */
     public Ticket findTicketById(int Id){
         return _ticketRepo.findById(Id);
     }
 
-    //Update a ticket's description
+    /**
+     * Updates the description of a ticket.
+     *
+     * @param Id The ID of the ticket to update.
+     * @param description The new description to set.
+     * @return true if the update was successful, false if the ticket does not exist.
+     */
     @Transactional
     public boolean updateTicketDescription(int Id, String description){
         Ticket ticket = _ticketRepo.findById(Id); //Find the ticket
@@ -71,7 +95,12 @@ public class TicketServiceImpl {
         return true;
     }
 
-    //Find open tickets by customer id
+    /**
+     * Retrieves a list of open tickets associated with a specific customer.
+     *
+     * @param customerId The ID of the customer.
+     * @return A list of open tickets, or null if the customer is not found.
+     */
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
 
         //Find customer with the requested id
@@ -81,7 +110,12 @@ public class TicketServiceImpl {
         return _ticketRepo.getOpenTicketsByCustomer(customerId);
     }
 
-    //Find closed tickets by customer id
+    /**
+     * Retrieves a list of closed tickets associated with a specific customer.
+     *
+     * @param customerId The ID of the customer.
+     * @return A list of closed tickets, or null if the customer is not found.
+     */
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
 
         //Find customer with the requested id
@@ -91,7 +125,12 @@ public class TicketServiceImpl {
         return _ticketRepo.getClosedTicketsByCustomer(customerId);
     }
 
-    //Find open tickets by engineer id
+    /**
+     * Retrieves a list of open tickets assigned to a specific engineer.
+     *
+     * @param engineerId The ID of the engineer.
+     * @return A list of open tickets, or null if the engineer is not found.
+     */
     public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
 
         //Find engineer with the requested id
@@ -101,7 +140,12 @@ public class TicketServiceImpl {
         return _ticketRepo.getOpenTicketsByEngineer(engineerId);
     }
 
-    //Find closed tickets by engineer id
+    /**
+     * Retrieves a list of closed tickets assigned to a specific engineer.
+     *
+     * @param engineerId The ID of the engineer.
+     * @return A list of closed tickets, or null if the engineer is not found.
+     */
     public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
 
         //Find engineer with the requested id
@@ -111,7 +155,12 @@ public class TicketServiceImpl {
         return _ticketRepo.getClosedTicketsByEngineer(engineerId);
     }
 
-    //Submit a review for a ticket
+    /**
+     * Submits a review score for a ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param rating The rating score to be submitted.
+     */
     public void submitReview(Integer ticketId, int rating) {
         //Find the ticket by id
         _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
@@ -121,12 +170,24 @@ public class TicketServiceImpl {
         });
     }
 
-    //Get Tasks by ticket id
+    /**
+     * Retrieves a list of tasks associated with a specific ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @return A list of tasks related to the ticket.
+     */
     public List<Task> getTasksByTicket(Integer ticketId) {
         return _ticketRepo.getTasksByTicket(ticketId);
     }
 
-    //Create new task for ticket
+    /**
+     * Creates a new task for a specific ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param prerequisiteTaskId The ID of the prerequisite task (if any).
+     * @param taskDescription The description of the new task.
+     * @return true if the task is successfully created, false otherwise.
+     */
     @Transactional
     public boolean createNewTaskForTicket(Integer ticketId, String prerequisiteTaskId, String taskDescription){
 
@@ -156,7 +217,14 @@ public class TicketServiceImpl {
         return true;
     }
 
-    //Function to mark task as complete
+    /**
+     * Marks a task as complete if all prerequisite tasks are completed.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param taskId The ID of the task to be marked as complete.
+     * @throws IllegalStateException if prerequisite tasks are not completed.
+     * @throws IllegalArgumentException if the task is not found.
+     */
     public void markTaskAsComplete(Integer ticketId, Integer taskId) {
         _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
             Optional<Task> taskOptional = ticket.getTasks().stream()
@@ -177,7 +245,12 @@ public class TicketServiceImpl {
         });
     }
 
-    //Close a ticket
+    /**
+     * Closes a ticket if all tasks are completed.
+     *
+     * @param ticketId The ID of the ticket.
+     * @throws IllegalStateException if not all tasks are completed.
+     */
     public void closeTicket(Integer ticketId) {
         _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
             if (ticket.canCloseTicket()){
@@ -190,7 +263,14 @@ public class TicketServiceImpl {
         });
     }
 
-    //Add a message to a ticket
+    /**
+     * Adds a discussion message to a ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param userId The ID of the user adding the message.
+     * @param messageContent The content of the message.
+     * @return true if the message was successfully added, false otherwise.
+     */
     @Transactional
     public boolean addMessageToTicket(Integer ticketId, int userId, String messageContent) {
 
@@ -202,12 +282,21 @@ public class TicketServiceImpl {
         return true;
     }
 
+    /**
+     * Retrieves discussion messages for a specific ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @return A list of discussion messages related to the ticket.
+     */
     public List<DiscussionMessage> getDiscussionMessagesByTicket(Integer ticketId) {
         return _ticketRepo.getDiscussionMessagesByTicket(ticketId);
     }
 
-
-
+    /**
+     * Deletes a ticket by its ID.
+     *
+     * @param ticketId The ID of the ticket to be deleted.
+     */
     public void deleteTicketById(Integer ticketId) {
         _ticketRepo.deleteTicketById(ticketId);
     }
