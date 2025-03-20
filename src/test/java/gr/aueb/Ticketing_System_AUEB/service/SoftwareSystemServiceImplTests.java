@@ -8,7 +8,7 @@ import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.AssertFalse;
+//import jakarta.validation.constraints.AssertFalse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
