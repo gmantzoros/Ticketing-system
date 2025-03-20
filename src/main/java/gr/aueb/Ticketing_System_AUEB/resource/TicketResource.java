@@ -1,20 +1,15 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
 import gr.aueb.Ticketing_System_AUEB.domain.*;
-import gr.aueb.Ticketing_System_AUEB.persistence.SoftwareSystemRepository;
-import gr.aueb.Ticketing_System_AUEB.persistence.TicketRepository;
-import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
 import gr.aueb.Ticketing_System_AUEB.service.TicketServiceImpl;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.json.bind.annotation.JsonbProperty;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 

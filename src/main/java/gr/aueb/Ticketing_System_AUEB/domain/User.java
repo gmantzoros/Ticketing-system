@@ -2,9 +2,6 @@ package gr.aueb.Ticketing_System_AUEB.domain;
 
 import jakarta.persistence.*;
 
-import java.util.regex.Pattern;
-
-//Will become abstract when it is time to create customer and engineer classes
 @Entity
 @Table(name="users")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)

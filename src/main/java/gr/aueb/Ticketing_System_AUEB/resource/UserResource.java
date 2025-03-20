@@ -1,6 +1,5 @@
 package gr.aueb.Ticketing_System_AUEB.resource;
 
-import gr.aueb.Ticketing_System_AUEB.domain.Engineer;
 import gr.aueb.Ticketing_System_AUEB.representation.*;
 import gr.aueb.Ticketing_System_AUEB.service.UserServiceImpl;
 import gr.aueb.Ticketing_System_AUEB.util.Validator;
@@ -10,8 +9,6 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-
-import java.util.List;
 
 @Path("/user")
 @RequestScoped

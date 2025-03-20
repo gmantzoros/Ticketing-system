@@ -7,7 +7,6 @@ import gr.aueb.Ticketing_System_AUEB.persistence.UserRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDateTime;
 import java.util.List;

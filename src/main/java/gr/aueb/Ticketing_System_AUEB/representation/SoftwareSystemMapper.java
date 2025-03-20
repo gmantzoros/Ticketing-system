@@ -3,7 +3,6 @@ package gr.aueb.Ticketing_System_AUEB.representation;
 import gr.aueb.Ticketing_System_AUEB.domain.SoftwareSystem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.IterableMapping;
 import org.mapstruct.InjectionStrategy;
 
 import java.util.List;
