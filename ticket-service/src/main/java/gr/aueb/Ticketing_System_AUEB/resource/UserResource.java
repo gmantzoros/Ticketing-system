@@ -1,0 +1,266 @@
+package gr.aueb.Ticketing_System_AUEB.resource;
+
+import gr.aueb.Ticketing_System_AUEB.representation.*;
+import gr.aueb.Ticketing_System_AUEB.service.UserServiceImpl;
+import gr.aueb.Ticketing_System_AUEB.util.Validator;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+@Path("/user")
+@RequestScoped
+public class UserResource
+{
+    // Dependencies
+    @Inject
+    UserServiceImpl _userService;
+
+    @Inject
+    CustomerMapper _custMapper;
+
+    @Inject
+    EngineerMapper _engMapper;
+
+    @POST
+    @Path("/customer")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response createCustomer(CustomerRepresentation custRepr){
+
+        // Null and invalid customers not allowed
+        if(custRepr ==null){
+            return Response.status(400).build();
+        }
+        if(! Validator.IsValidUserInfo(custRepr.firstName, custRepr.lastName, custRepr.email, custRepr.userName, custRepr.password)){
+            return Response.status(400).build();
+        }
+
+        // Extract Customer from representation
+        var customer = _custMapper.toCustomer(custRepr);
+
+        // Try to create new customer
+        var wasSuccessfullyCreated = _userService.tryCreateCustomer(customer);
+        if(! wasSuccessfullyCreated) return Response.status(400).build();
+        return Response.status(201).build();
+    }
+
+    @POST
+    @Path("/engineer")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response createEngineer(EngineerRepresentation engRepr){
+
+        // Null and invalid engineers not allowed
+        if(engRepr ==null){ //null customers are not allowed
+            return Response.status(400).build();
+        }
+        if(! Validator.IsValidUserInfo(engRepr.firstName, engRepr.lastName, engRepr.email, engRepr.userName, engRepr.password)){
+            return Response.status(400).build();
+        }
+
+        // Try to create new engineer from the representation values
+        var engineer = _engMapper.toEngineer(engRepr);
+        var wasSuccessfullyCreated = _userService.tryCreateEngineer(engineer);
+        if(! wasSuccessfullyCreated) return Response.status(400).build();
+        return Response.status(201).build();
+    }
+
+    @GET
+    @Path("/customer/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response getCustomerById(@PathParam("id") int custId){
+
+        // Check if customer with given id exists
+        var customer = _userService.getCustomerById(custId);
+        if(customer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        // Return customer representation
+        var custRepr = _custMapper.toRepresentation(customer);
+        return Response.ok(custRepr).build();
+    }
+
+    @GET
+    @Path("/engineer/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response getEngineerById(@PathParam("id") int engId){
+
+        // Check if engineer with given id exists
+        var engineer = _userService.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        // Return engineer representation
+        var engRepr = _engMapper.toRepresentation(engineer);
+        return Response.ok(engRepr).build();
+    }
+
+    @PUT
+    @Path("/engineer/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateEngineerById(@PathParam("id") int engId, EngineerRepresentation engRepr){
+
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build();
+
+        // Check if engineer with given id exists
+        var engineer = _userService.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build();
+        }
+
+        // Get the new info from representation
+        var engineerFromRepr = _engMapper.toEngineer(engRepr);
+        var username = engineerFromRepr.getUserName();
+        if(_userService.userNameExists(username)){
+            return Response.status(400).build(); //existing username will return Bad request
+        }
+
+        //Update the valid engineer
+        _userService.updateUser(engId,engineerFromRepr);
+        return Response.status(204).build();
+    }
+
+    @PUT
+    @Path("/customer/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateCustomerById(@PathParam("id") int custId, CustomerRepresentation custRepr){
+        //Reject invalid ids
+        if(custId<=0) return Response.status(400).build();
+
+        var customer = _userService.getCustomerById(custId);
+        if(customer ==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        //get the info from representaion
+        var customerFromRepr = _custMapper.toCustomer(custRepr);
+        if(_userService.userNameExists(customerFromRepr.getUserName())){
+            return Response.status(400).build(); //existing username will return Bad request
+        }
+
+        //Update the valid customer
+        _userService.updateUser(custId,customerFromRepr);
+
+        return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/engineer/assign/{softSysId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getAssignedSystemsForEngineer(@PathParam("engId") int engId, @PathParam("softSysId") int softSysId){
+
+        //Reject invalid ids
+        if(softSysId<=0) return Response.status(400).entity("softSysId must be positive").build();
+
+        var engineersList = _userService.getEngineersOfSoftSystem(softSysId);
+        if(engineersList.isEmpty()) return Response.status(404).entity("no engineers found for system").build();
+        return Response.ok().build();
+    }
+
+    @PUT
+    @Path("/engineer/{engId}/softSystem/{softSysId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateEngineerSoftwareSystem(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
+
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build();
+        if(softSysId<=0) return Response.status(400).build();
+
+        // Try to update the soft system
+        var succeededInUpdating = _userService.updateSoftSysOfEngineer(engId,softSysId);
+        if(! succeededInUpdating) return Response.status(404).build();
+        return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/engineer/{engId}/performance")
+    @Transactional
+    public Response updateAndGetPerformance(@PathParam("engId") int engId){
+
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build();
+
+        // Try to get Engineer with engId
+        var engineer = _userService.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build();
+        }
+
+        // Update performance
+        _userService.updatePerformanceOfEngineer(engId);
+        return Response.status(204).build();
+    }
+
+    @POST
+    @Path("/login")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response loginUser(CustomerRepresentation loginRepr) { //Using CustomerRepresentation but works with engineer too
+
+        if(loginRepr ==null){
+            return Response.status(400).entity("Login representation is null").build();
+        }
+
+        if (loginRepr.userName == null || loginRepr.password == null) {
+            return Response.status(400).entity("Invalid login request.").build();
+        }
+
+        var username = loginRepr.userName;
+        var password =loginRepr.password;
+        var user = _userService.findByUsernameAndPassword(username, password);
+        if (user == null) {
+            return Response.status(404).entity("User with those credentials does not exist.").build();
+        }
+
+        return Response.status(200).entity("User exists and is logged in.").build();
+    }
+
+    @DELETE
+    @Path("/engineer/{engId}")
+    @Transactional
+    public Response deleteEngineer(@PathParam("engId") int engId){
+
+        //Reject invalid ids
+        if(engId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+
+        // Try to get Engineer with engId
+        var engineer = _userService.getEngineerById(engId);
+        if(engineer==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        _userService.deleteEngineerById(engId);
+
+        return Response.status(204).build();
+    }
+
+    @DELETE
+    @Path("/customer/{custId}")
+    @Transactional
+    public Response deleteCustomer(@PathParam("custId") int custId){
+
+        //Reject invalid ids
+        if(custId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+
+        // Try to get Engineer with engId
+        var customer = _userService.getCustomerById(custId);
+        if(customer ==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        _userService.deleteCustomerById(custId);
+        return Response.status(204).build();
+    }
+}
