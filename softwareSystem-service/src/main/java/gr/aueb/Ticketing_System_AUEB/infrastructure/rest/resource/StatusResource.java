@@ -1,4 +1,4 @@
-package gr.aueb.Ticketing_System_AUEB.resource;
+package gr.aueb.Ticketing_System_AUEB.infrastructure.rest.resource;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.ws.rs.GET;
