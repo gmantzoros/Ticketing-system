@@ -14,7 +14,7 @@ public class StatusResource
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getStatus(){
-        return Response.ok().build();
+        return Response.ok().entity("Software system microservice is up and running! ").build();
     }
 
 }
