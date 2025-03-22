@@ -1,4 +1,4 @@
-package gr.aueb.Ticketing_System_AUEB;
+package gr.aueb.userMicroservice;
 
 import java.io.IOException;
 import java.io.InputStream;

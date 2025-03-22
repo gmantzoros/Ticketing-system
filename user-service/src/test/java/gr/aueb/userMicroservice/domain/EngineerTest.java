@@ -1,4 +1,4 @@
-package gr.aueb.Ticketing_System_AUEB.domain;
+package gr.aueb.userMicroservice.domain;
 
 
 import org.junit.jupiter.api.BeforeEach;

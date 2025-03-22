@@ -1,6 +1,6 @@
-package gr.aueb.Ticketing_System_AUEB.resource;
+package gr.aueb.ticketMicroservice.resource;
 
-import gr.aueb.Ticketing_System_AUEB.client.DummyClient;
+import gr.aueb.ticketMicroservice.client.DummyClient;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;

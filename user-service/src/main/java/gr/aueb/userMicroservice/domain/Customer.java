@@ -1,9 +1,7 @@
-package gr.aueb.Ticketing_System_AUEB.domain;
+package gr.aueb.userMicroservice.domain;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-
-import java.time.LocalDateTime;
 
 @Entity
 @DiscriminatorValue("CUSTOMER")
