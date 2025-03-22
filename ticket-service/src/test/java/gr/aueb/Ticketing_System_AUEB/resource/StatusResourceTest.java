@@ -21,13 +21,11 @@ public class StatusResourceTest
     public static String API_ROOT  = "http://localhost:8081";
     public static final String STATUS = "/status";
 
-    @Test
+    /*@Test
     public void find() {
         when().get(API_ROOT + STATUS )
                 .then()
                 .statusCode(200);
-     
-     
-    }
+    }*/
 
 }

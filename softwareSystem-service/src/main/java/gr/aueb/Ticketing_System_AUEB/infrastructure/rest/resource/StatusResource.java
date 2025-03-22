@@ -1,5 +1,6 @@
 package gr.aueb.Ticketing_System_AUEB.infrastructure.rest.resource;
 
+import gr.aueb.Ticketing_System_AUEB.infrastructure.client.DummyRepresentation;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -16,5 +17,15 @@ public class StatusResource
     public Response getStatus(){
         return Response.ok().entity("Software system microservice is up and running! ").build();
     }
+
+    @GET
+    @Path("/dummy")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getDummy(){
+
+        var dummy = new DummyRepresentation(23,"soft system" );
+        return Response.ok().entity(dummy).build();
+    }
+
 
 }

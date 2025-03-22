@@ -1,0 +1,15 @@
+package gr.aueb.Ticketing_System_AUEB.client;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+
+@ApplicationScoped
+@RegisterRestClient(configKey = "myService-api")
+public interface DummyClient {
+
+    @GET
+    @Path("/status/dummy")
+    public DummyRepresentation getInfo();
+}
