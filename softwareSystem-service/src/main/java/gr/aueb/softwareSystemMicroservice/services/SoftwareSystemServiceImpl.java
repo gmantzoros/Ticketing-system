@@ -2,10 +2,13 @@ package gr.aueb.softwareSystemMicroservice.services;
 
 import gr.aueb.softwareSystemMicroservice.domain.SoftwareSystem;
 
+import gr.aueb.softwareSystemMicroservice.infrastructure.client.UserClient;
 import gr.aueb.softwareSystemMicroservice.infrastructure.persistence.SoftwareSystemRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
 
@@ -17,7 +20,9 @@ public class SoftwareSystemServiceImpl {
 
     //TODO: Inject rest client to ticket repo
 
-    //TODO: Inject rest client to user repo
+    @Inject
+    @RestClient
+    UserClient _userClient;
 
     /**
      * Creates a new software system if there is not one with the same name
@@ -82,11 +87,15 @@ public class SoftwareSystemServiceImpl {
         var system = _softwareSysRepo.findById(systemId);
         if(system==null) return false;
 
-        //TODO:remove the system from the engineer's responsible system
-        //_userRepo.unassignSystemFromEngineers(systemId);
+        try{
+            _userClient.unassignEngineerSoftwareSystem(systemId);
 
-        //TODO: Remove the system from the tickets, tickets need to stay for archive purposes
-        //_ticketRepo.unassignSystemFromTickets(systemId);
+            //TODO: Remove the system from the tickets, tickets need to stay for archive purposes
+            //_ticketRepo.unassignSystemFromTickets(systemId);
+        }
+        catch (WebApplicationException e){
+            return false;
+        }
 
         // Delete the system
         _softwareSysRepo.getEntityManager().remove(system);

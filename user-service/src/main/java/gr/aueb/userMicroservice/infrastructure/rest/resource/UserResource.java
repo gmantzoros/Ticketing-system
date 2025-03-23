@@ -170,7 +170,6 @@ public class UserResource
         return Response.ok().build();
     }
 
-    //ToDo: Re-Test after the rest client is setup in user service
     @PUT
     @Path("/engineer/{engId}/softSystem/{softSysId}")
     @Consumes(MediaType.APPLICATION_JSON)

@@ -2,13 +2,19 @@ package gr.aueb.softwareSystemMicroservice.service;
 
 import gr.aueb.softwareSystemMicroservice.IntegrationBase;
 import gr.aueb.softwareSystemMicroservice.domain.SoftwareSystem;
+import gr.aueb.softwareSystemMicroservice.infrastructure.client.UserClient;
 import gr.aueb.softwareSystemMicroservice.infrastructure.persistence.SoftwareSystemRepository;
 import gr.aueb.softwareSystemMicroservice.services.SoftwareSystemServiceImpl;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.Optional;
 
@@ -20,8 +26,23 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
     private SoftwareSystemServiceImpl softwareSystemService;
     private final SoftwareSystemRepository _softwareSysRepo =  new SoftwareSystemRepository();
 
-    //TODO: Mock api calls when they are introduced
+    @InjectMock
+    @RestClient
+    private UserClient _userClientMock;
 
+    @BeforeEach
+    public void setup(){
+
+        var webException = new WebApplicationException(" not found", 404);
+
+        // setup mock behavior
+        Mockito.doNothing().when(_userClientMock).unassignEngineerSoftwareSystem(10001);
+
+        Mockito.doThrow(webException).when(_userClientMock).unassignEngineerSoftwareSystem(9999);
+
+    }
+
+    //=================== DELETIONS =======================
     @Test
     @Transactional
     public void canDeleteExistingSystemById() {
@@ -39,9 +60,20 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
 
     @Test
     @Transactional
-    public void cannotDeleteNonExistentSystem() {
+    public void cannotDeleteNonExistentSystem2() {
         // Delete the system
         var succeededInDeletion = softwareSystemService.tryDeleteSystemById(600);
+        Assertions.assertFalse(succeededInDeletion);
+
+        // System count is still 2
+        Assertions.assertEquals(2, _softwareSysRepo.count());
+    }
+
+    @Test
+    @Transactional
+    public void cannotDeleteNonExistentSystem() {
+        // Delete the system
+        var succeededInDeletion = softwareSystemService.tryDeleteSystemById(9999);
         Assertions.assertFalse(succeededInDeletion);
 
         // System count is still 2
