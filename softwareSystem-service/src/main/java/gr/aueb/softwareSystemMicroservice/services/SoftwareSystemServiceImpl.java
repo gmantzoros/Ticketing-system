@@ -5,6 +5,7 @@ import gr.aueb.softwareSystemMicroservice.domain.SoftwareSystem;
 import gr.aueb.softwareSystemMicroservice.infrastructure.persistence.SoftwareSystemRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 
@@ -74,25 +75,24 @@ public class SoftwareSystemServiceImpl {
      * @param systemId the requested system id
      * @return Whether the operation was successful
      */
-    //TODO: FIx delete after the rest clients are up
-    /*@Transactional
+    @Transactional
     public boolean tryDeleteSystemById(int systemId){
 
         // Check if the requested id exists
         var system = _softwareSysRepo.findById(systemId);
         if(system==null) return false;
 
-        //remove the system from the engineer's responsible system
-        _userRepo.unassignSystemFromEngineers(systemId);
+        //TODO:remove the system from the engineer's responsible system
+        //_userRepo.unassignSystemFromEngineers(systemId);
 
-        // Remove the system from the tickets, tickets need to stay for archive purposes
-        _ticketRepo.unassignSystemFromTickets(systemId);
+        //TODO: Remove the system from the tickets, tickets need to stay for archive purposes
+        //_ticketRepo.unassignSystemFromTickets(systemId);
 
         // Delete the system
         _softwareSysRepo.getEntityManager().remove(system);
         _softwareSysRepo.getEntityManager().flush();
         _softwareSysRepo.getEntityManager().detach(system);
         return true;
-    }*/
+    }
 
 }

@@ -107,8 +107,7 @@ public class SoftwareSystemResource {
         return Response.status(204).build();
     }
 
-    //TODO: Offer system deletions after all services are available
-    /*@DELETE
+    @DELETE
     @Path("{systemId}")
     @Transactional
     public Response deleteSystem(@PathParam("systemId") int systemId){
@@ -118,10 +117,11 @@ public class SoftwareSystemResource {
         	return Response.status(400).build(); 
         }
 
+        //TODO: Offer system deletions after all services are available
         // Note: engineers with that system will have the assigned system set ot null internally
         var wasDeletedSuccesfully = _softSysService.tryDeleteSystemById(systemId);
 
         if(! wasDeletedSuccesfully) return Response.status(404).build();
         return Response.status(204).build();
-    }*/
+    }
 }

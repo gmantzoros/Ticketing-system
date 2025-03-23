@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
 
 @QuarkusTest
 public class SoftwareSystemResourceTests extends IntegrationBase{
@@ -254,7 +255,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
 
     //============= DELETE =============
     //ToDo: Fix delete tests
-    /*@Test
+    @Test
     @Transactional
     void canDeleteExistingSystem() {
     	
@@ -274,7 +275,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     
     @Test
     @Transactional
-    void cannotDeleteSystemrWithInvalidId() {
+    void cannotDeleteSystemWithInvalidId() {
 
         when().delete(API_ROOT + System + "/-4") // bad id
                 .then()
@@ -288,7 +289,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
         when().delete(API_ROOT + System + "/5000") //non existent id
                 .then()
                 .statusCode(404);
-    }*/
+    }
 
 
 }
