@@ -24,19 +24,19 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
     }
 
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
-        return find("Select t from Ticket t where t.customer_id = ?1 and t.isOpen = true", customerId).list();
+        return find("Select t from Ticket t where t.customerId = ?1 and t.isOpen = true", customerId).list();
     }
 
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
-        return find("Select t from Ticket t where t.customer_id = ?1 and t.isOpen = false", customerId).list();
+        return find("Select t from Ticket t where t.customerId = ?1 and t.isOpen = false", customerId).list();
     }
 
     public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
-        return find("Select t from Ticket t where t.engineer_id = ?1 and t.isOpen = true", engineerId).list();
+        return find("Select t from Ticket t where t.engineerId = ?1 and t.isOpen = true", engineerId).list();
     }
 
     public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
-        return find("Select t from Ticket t where t.engineer_id = ?1 and t.isOpen = false", engineerId).list();
+        return find("Select t from Ticket t where t.engineerId = ?1 and t.isOpen = false", engineerId).list();
     }
 
     public void addMessageToTicket(Integer ticketId, Integer user_id, String messageContent) {

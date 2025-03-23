@@ -3,7 +3,6 @@ package gr.aueb.ticketMicroservice.domain;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 @Entity
 @Table(name = "discussion_messages")
@@ -20,7 +19,7 @@ public class DiscussionMessage {
     //Discussion messages are associated with a user
     //Microservice stores the user id as a column in the DiscussionMessage table
     @Column(name = "user_id",nullable = true)  // This is the user id key in the DiscussionMessage table
-    private Integer user_id;  // This can refer to a Customer or Engineer (since User is abstract) (Jpa now allows it to be either Customer or Engineer)
+    private Integer userId;  // This can refer to a Customer or Engineer (since User is abstract) (Jpa now allows it to be either Customer or Engineer)
 
     private String content;
 
@@ -72,10 +71,10 @@ public class DiscussionMessage {
     }
 
     public Integer getUser() {
-        return user_id;
+        return userId;
     }
 
     public void setUser(Integer user_id) {
-        this.user_id = user_id;
+        this.userId = user_id;
     }
 }

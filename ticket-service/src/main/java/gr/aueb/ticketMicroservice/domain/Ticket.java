@@ -17,15 +17,15 @@ public class Ticket {
 
     //Ticket is associated with a customer
     @Column(name = "customer_id", nullable = true) // Maps customer_id column
-    private Integer customer_id;
+    private Integer customerId;
 
     //Ticket is associated with an engineer
     @Column(name = "engineer_id", nullable = true) // Maps engineer_id column
-    private Integer engineer_id;
+    private Integer engineerId;
 
     // Ticket is associated with a software system
     @Column(name = "software_system_id", nullable = true) // Maps the foreign key column "software_system_id"
-    private Integer softwareSystem_id;
+    private Integer softwareSystemId;
 
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true , fetch = FetchType.EAGER) //One Ticket can have many Tasks
     //The mappedBy attribute specifies that the tasks field is mapped by the ticket field in the Task class.
@@ -145,27 +145,27 @@ public class Ticket {
     }
 
     public Integer getCustomer() {
-        return customer_id;
+        return customerId;
     }
 
     public void setCustomer(Integer customer_id) {
-        this.customer_id = customer_id;
+        this.customerId = customer_id;
     }
 
     public Integer getEngineer() {
-        return engineer_id;
+        return engineerId;
     }
 
     public void setEngineer(Integer engineer_id) {
-        this.engineer_id = engineer_id;
+        this.engineerId = engineer_id;
     }
 
     public Integer getSoftwareSystem() {
-        return softwareSystem_id;
+        return softwareSystemId;
     }
 
     public void setSoftwareSystem(Integer softwareSystem_id) {
-        this.softwareSystem_id = softwareSystem_id;
+        this.softwareSystemId = softwareSystem_id;
     }
 
     public Set<Task> getTasks() {
