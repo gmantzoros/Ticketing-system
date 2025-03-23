@@ -1,4 +1,4 @@
-package gr.aueb.userMicroservice.resource;
+package gr.aueb.userMicroservice.infrastructure.rest.resource;
 
 import static io.restassured.RestAssured.when;
 import static io.restassured.RestAssured.given;

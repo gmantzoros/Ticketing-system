@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 
 public class PerformanceTest {
 
@@ -61,6 +64,15 @@ public class PerformanceTest {
 		Assertions.assertNotEquals(p1, p6, "Objects with different field values should not be equal");
 		// Test for comparison with null
 		Assertions.assertNotEquals(null, p1, "An object should not be equal to null");
+	}
+
+	@Test
+	public void testEqualsDifferentClass() {
+		Performance performance = new Performance();
+		String someOtherObject = "Not a performance object"; // Different class
+
+		// This should return false since the objects are of different classes
+        assertNotEquals(someOtherObject, performance);
 	}
 
 	@Test
