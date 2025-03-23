@@ -28,10 +28,8 @@ public class UserResourceTests extends IntegrationBase
     private String _userUpdatedJsonFull;
     private String _userJsonExistingUserName;
 
-    private UserRepository _userRepo =  new UserRepository();
+    private final UserRepository _userRepo =  new UserRepository();
 
-    //SUT
-    private final UserResource _userResource = new UserResource();
 
     @BeforeEach
     public void setup(){
@@ -461,30 +459,15 @@ public class UserResourceTests extends IntegrationBase
         Assertions.assertEquals("Jeffrey", customer.getFirstName());
     }
 
-    //ToDo: Uncomment when rest client is ready (mockito required)
-    /*@Test
-    @Transactional
-    public void canUpdateSoftSYsOfEngineer()
-    {
-        //Engineer 10004 has system 10001 as assgined system
-        when().put(API_ROOT + USER + "/engineer/10004/softSystem/10002")
-                .then()
-                .statusCode(204); // Assert the response status
+    //==================== UPDATING ENGINEER'S SYSTEM ====================================
 
-        //Check the dB for the updated value of the software system
-        var engineer = _userRepo.getEngineerById(10004);
-        Assertions.assertNotNull(engineer);
-        Assertions.assertEquals(10002, engineer.getSoftwareSystemId());
-    }*/
-
-
-    /*@Test
+    @Test
     void cannotUpdateSoftSysWithNonExistentSystemId() {
 
         when().put(API_ROOT + USER + "/engineer/10004/softSystem/8")
                 .then()
                 .statusCode(404);
-    }*/
+    }
 
     @Test
     void cannotUpdateSoftSysWithInvalidEngineerId() {

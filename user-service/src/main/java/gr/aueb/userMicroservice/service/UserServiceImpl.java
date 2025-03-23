@@ -4,10 +4,13 @@ package gr.aueb.userMicroservice.service;
 import gr.aueb.userMicroservice.domain.Customer;
 import gr.aueb.userMicroservice.domain.Engineer;
 import gr.aueb.userMicroservice.domain.User;
+import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemClient;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
 
@@ -15,7 +18,10 @@ import java.util.List;
 public class UserServiceImpl {
 
     //ToDo: Inject rest client for ticket microservice
-    //ToDo: Inject rest client for soft system microservice
+
+    @Inject
+    @RestClient
+    private SoftwareSystemClient _softwareSystemClient;
 
     @Inject
     UserRepository _userRepo;
@@ -107,27 +113,29 @@ public class UserServiceImpl {
     /**
      * Updates the software system that an engineer is responsible for.
      * @param engId The requested id of the engineer.
-     * @param softSysId The requested id of the software system.
+     * @param newSoftSysId The requested id of the software system.
      * @return Whether the update operation was successful
      */
-    public boolean updateSoftSysOfEngineer(int engId, int softSysId){
+    public boolean updateSoftSysOfEngineer(int engId, int newSoftSysId){
 
-        // Try get Engineer with given Id
+        // Try to get Engineer with given engId
         var engineer = _userRepo.getEngineerById(engId);
         if(engineer==null){
             return false;
         }
-        return true;
-        //ToDo: Try Get SoftwareSystem with given Id (api call)
-        /*var softSys = _softSysRepo.findSystemById(softSysId);
-        if(softSys.isEmpty()){
+
+        //Try to Get SoftwareSystem with given Id (api call)
+        try{
+            var softsysRepr = _softwareSystemClient.getSystemById(String.valueOf(newSoftSysId));
+
+            // Update the software system of the engineer
+            engineer.setSoftwareSystemId(softsysRepr.id);
+            _userRepo.persist(engineer);
+            return true;
+        }
+        catch (WebApplicationException e) {
             return false;
         }
-
-        // Update the software system of the engineer
-        engineer.setSystem(softSys.get());
-        _userRepo.persist(engineer);
-        return true;*/
     }
 
     /**

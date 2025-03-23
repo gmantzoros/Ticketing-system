@@ -2,15 +2,21 @@ package gr.aueb.userMicroservice.service;
 
 
 import gr.aueb.userMicroservice.IntegrationBase;
+import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemClient;
+import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemRepresentation;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 public class UserServiceImplTests extends IntegrationBase {
@@ -19,8 +25,27 @@ public class UserServiceImplTests extends IntegrationBase {
     @Inject
     private UserServiceImpl _userService;
 
+    @InjectMock
+    @RestClient
+    private SoftwareSystemClient _softwareSystemClientMock;
+
     private final UserRepository _userRepo =  new UserRepository();
 
+
+    @BeforeEach
+    public void setup() {
+
+        var softSysRepr = new SoftwareSystemRepresentation();
+        softSysRepr.id = 10002;
+        softSysRepr.systemName="Ubuntu";
+
+        // setup mock behavior
+        Mockito.when(_softwareSystemClientMock.getSystemById("10002"))
+                .thenReturn(softSysRepr);
+
+        Mockito.when(_softwareSystemClientMock.getSystemById("9999"))
+                .thenThrow(new WebApplicationException("System not found", 404));
+    }
 
     //============ LOGINS ===================
     @Test
@@ -93,6 +118,40 @@ public class UserServiceImplTests extends IntegrationBase {
     public void cannotLoginUserWithNullPassword() {
         var user = _userService.findByUsernameAndPassword("johndoe", null);
         assertNull(user, "User should not be found with null password");
+    }
+
+    //============ UPDATE SOFTWARE SYSTEM OF ENGINEER ===================
+
+    @Test
+    @Transactional
+    public void canUpdateSoftSysOfEngineer(){
+
+        var res =_userService.updateSoftSysOfEngineer(10004,10002);
+
+        assertTrue(res);
+
+        //Verify assignment
+        var engineer = _userService.getEngineerById(10004);
+        Assertions.assertNotNull(engineer);
+        Assertions.assertEquals(10002, engineer.getSoftwareSystemId());
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateSoftSysOfCustomer(){
+
+        // id 10002 is a customer not an engineer
+        var res = _userService.updateSoftSysOfEngineer(10002,10002);
+        assertFalse(res);
+    }
+
+    @Test
+    @Transactional
+    public void cannotUpdateEngineerWithNonExistentSoftSys(){
+
+        // engineer exists but soft sys with id 9999 does not
+        var res = _userService.updateSoftSysOfEngineer(10004,9999);
+        assertFalse(res);
     }
 
     //============ DELETIONS ===================
