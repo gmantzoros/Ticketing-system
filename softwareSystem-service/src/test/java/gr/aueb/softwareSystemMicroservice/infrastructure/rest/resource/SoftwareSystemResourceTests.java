@@ -1,14 +1,19 @@
 package gr.aueb.softwareSystemMicroservice.infrastructure.rest.resource;
 
 import gr.aueb.softwareSystemMicroservice.IntegrationBase;
+import gr.aueb.softwareSystemMicroservice.infrastructure.client.UserClient;
 import gr.aueb.softwareSystemMicroservice.infrastructure.persistence.SoftwareSystemRepository;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +29,22 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     
     @Inject
     private SoftwareSystemRepository softwareSystemRepository;
+
+    @InjectMock
+    @RestClient
+    private UserClient _userClientMock;
+
+    @BeforeEach
+    public void setup2(){
+
+        var webException = new WebApplicationException(" not found", 404);
+
+        // setup mock behavior
+        Mockito.doNothing().when(_userClientMock).unassignEngineerSoftwareSystem(10001);
+
+        Mockito.doThrow(webException).when(_userClientMock).unassignEngineerSoftwareSystem(9999);
+
+    }
 
     private String _invalidSoftSysJson;
     @BeforeEach
@@ -254,8 +275,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     }
 
     //============= DELETE =============
-    //ToDo: Must mock the service
-    /*@Test
+    @Test
     @Transactional
     void canDeleteExistingSystem() {
     	
@@ -271,7 +291,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
         	
         //count should be 1 now
         Assertions.assertEquals(1, softwareSystemRepository.count());
-    }*/
+    }
     
     @Test
     @Transactional

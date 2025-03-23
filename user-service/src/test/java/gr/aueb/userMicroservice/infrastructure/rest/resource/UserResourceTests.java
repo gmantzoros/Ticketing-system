@@ -2,13 +2,19 @@ package gr.aueb.userMicroservice.infrastructure.rest.resource;
 
 
 import gr.aueb.userMicroservice.IntegrationBase;
+import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemClient;
+import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemRepresentation;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
@@ -29,6 +35,25 @@ public class UserResourceTests extends IntegrationBase
     private String _userJsonExistingUserName;
 
     private final UserRepository _userRepo =  new UserRepository();
+
+    @InjectMock
+    @RestClient
+    private SoftwareSystemClient _softwareSystemClientMock;
+
+    @BeforeEach
+    public void setup2() {
+
+        var softSysRepr = new SoftwareSystemRepresentation();
+        softSysRepr.id = 10002;
+        softSysRepr.systemName="Ubuntu";
+
+        // setup mock behavior
+        Mockito.when(_softwareSystemClientMock.getSystemById("10002"))
+                .thenReturn(softSysRepr);
+
+        Mockito.when(_softwareSystemClientMock.getSystemById("9999"))
+                .thenThrow(new WebApplicationException("System not found", 404));
+    }
 
 
     @BeforeEach
@@ -462,9 +487,28 @@ public class UserResourceTests extends IntegrationBase
     //==================== UPDATING ENGINEER'S SYSTEM ====================================
 
     @Test
+    void canUpdateSoftSysWithExistingSystemId() {
+
+        //engineer and soft sys both exist
+        when().put(API_ROOT + USER + "/engineer/10004/softSystem/10002")
+                .then()
+                .statusCode(204);
+    }
+
+    @Test
     void cannotUpdateSoftSysWithNonExistentSystemId() {
 
-        when().put(API_ROOT + USER + "/engineer/10004/softSystem/8")
+        //engineer exists but not soft sys
+        when().put(API_ROOT + USER + "/engineer/10004/softSystem/9999")
+                .then()
+                .statusCode(404);
+    }
+
+
+    @Test
+    void cannotUpdateSoftSysWithCustomerId() {
+
+        when().put(API_ROOT + USER + "/engineer/10002/softSystem/10001")
                 .then()
                 .statusCode(404);
     }
@@ -486,13 +530,6 @@ public class UserResourceTests extends IntegrationBase
     }
 
 
-    @Test
-    void cannotUpdateSoftSysWithCustomerId() {
-
-        when().put(API_ROOT + USER + "/engineer/10002/softSystem/10001")
-                .then()
-                .statusCode(404);
-    }
 
     //==================== UNASSIGN SYSTEM ====================================
     @Test
