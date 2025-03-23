@@ -1,4 +1,4 @@
-package gr.aueb.ticketMicroservice.resource;
+package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
 
 import static io.restassured.RestAssured.given;
 
