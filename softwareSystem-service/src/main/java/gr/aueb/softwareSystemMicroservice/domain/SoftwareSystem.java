@@ -29,7 +29,7 @@ public class SoftwareSystem {
 	}
 
 	// getters and setters
-	//TODO: Try to move this to helper constructor
+	// Note: Id setter needed for Mapper
 	public void setId(Integer id) {
         this.id = id;
     }

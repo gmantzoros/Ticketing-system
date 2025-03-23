@@ -16,10 +16,30 @@ public class SoftwareSystemTest {
 	 }
 
 	@Test
+	public void canGetDefaultSoftwareSystemId() {
+
+		 var system = new SoftwareSystem();
+
+		 Assertions.assertNotNull(system);
+		 assertNull(system.getSystemName());
+		 assertNull(system.getId());
+	}
+
+	@Test
 	public void canGetSoftwareSystemId() {
 
 		var id = system1.getId();
 		Assertions.assertNull(id);
+	}
+
+	@Test
+	public void canSetSoftwareSystemId() {
+
+		system1.setId(10);
+
+		var id = system1.getId();
+		Assertions.assertNotNull(id);
+		assertEquals(10,id);
 	}
 	 
 	 @Test

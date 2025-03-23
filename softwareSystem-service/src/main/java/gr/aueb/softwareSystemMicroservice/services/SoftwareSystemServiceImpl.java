@@ -25,7 +25,7 @@ public class SoftwareSystemServiceImpl {
      */
     public boolean tryCreateSoftwareSystem(SoftwareSystem softwareSystem){
 
-        // Check if the software system already exists
+        // Check if the software system with the same name already exists
         var systemName = softwareSystem.getSystemName();
         if (findSystemByName(systemName) != null) return false;
 
