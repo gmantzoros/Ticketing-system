@@ -10,11 +10,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
-
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @QuarkusTest
 public class UserResourceTests extends IntegrationBase
@@ -512,6 +511,29 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(404);
     }
 
+    //==================== UNASSIGN SYSTEM ====================================
+    @Test
+    void canUnassignSoftSysWithValidId() {
+
+        when().put(API_ROOT + USER + "/engineer/unassignSystem/10001")
+                .then()
+                .statusCode(204);
+
+        //Verify the unassignment
+        //NOte: Engineer with id 10004 had the system with id 10001
+        var engineerAfter = _userRepo.getEngineerById(10004);
+        assertEquals(0, engineerAfter.getSoftwareSystemId());
+    }
+
+    @Test
+    void cannotUnassignSoftSysWithInvalidSystemId() {
+
+        when().put(API_ROOT + USER + "/engineer/unassignSystem/-2")
+                .then()
+                .statusCode(400);
+    }
+
+    //==================== PERFORMANCE UPDATES ====================================
     @Test
     void cannotUpdatePerformanceWithInvalidId() {
 

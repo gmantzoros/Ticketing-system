@@ -9,6 +9,9 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 @QuarkusTest
 public class UserServiceImplTests extends IntegrationBase {
 
@@ -26,15 +29,41 @@ public class UserServiceImplTests extends IntegrationBase {
         var engineersList2 = _userService.getEngineersOfSoftSystem(10002);
 
         Assertions.assertNotNull(engineersList);
-        Assertions.assertEquals(1, engineersList.size());
+        assertEquals(1, engineersList.size());
         var engineer = engineersList.get(0);
-        Assertions.assertEquals(10004, engineer.getId());
+        assertEquals(10004, engineer.getId());
 
         Assertions.assertNotNull(engineersList2);
-        Assertions.assertEquals(2, engineersList2.size());
+        assertEquals(2, engineersList2.size());
         var engineer2 = engineersList2.get(0);
-        Assertions.assertEquals(10005, engineer2.getId());
+        assertEquals(10005, engineer2.getId());
     }
+
+    @Test
+    public void canUnassignSystemOfEngineer(){
+
+        //Unassign
+        _userService.unassignSystemFromEngineers(10001);
+
+        //Verify the unassignment
+        var engineerAfter = _userRepo.getEngineerById(10004);
+        assertEquals(0, engineerAfter.getSoftwareSystemId());
+    }
+
+    @Test
+    public void canTryUnassignSystemWithNoResponsibleEngineers(){
+
+        //Try to unassign non-existent system
+        _userService.unassignSystemFromEngineers(9999);
+
+        //Verify the existing assignments have not changed
+        var engineersList  = _userService.getEngineersOfSoftSystem(10001);
+        Assertions.assertNotNull(engineersList);
+        assertEquals(1, engineersList.size());
+        var engineer = engineersList.get(0);
+        assertEquals(10004, engineer.getId());
+    }
+
 
 
     //============ LOGINS ===================
@@ -49,21 +78,21 @@ public class UserServiceImplTests extends IntegrationBase {
     @Transactional
     public void cannotLoginUserWithInvalidCredentials() {
         var user = _userService.findByUsernameAndPassword("invalidUser", "invalidPassword");
-        Assertions.assertNull(user, "User should not be found with invalid credentials");
+        assertNull(user, "User should not be found with invalid credentials");
     }
 
     @Test
     @Transactional
     public void cannotLoginUserWithNullUsername() {
         var user = _userService.findByUsernameAndPassword(null, "myPassword");
-        Assertions.assertNull(user, "User should not be found with null username");
+        assertNull(user, "User should not be found with null username");
     }
 
     @Test
     @Transactional
     public void cannotLoginUserWithNullPassword() {
         var user = _userService.findByUsernameAndPassword("johndoe", null);
-        Assertions.assertNull(user, "User should not be found with null password");
+        assertNull(user, "User should not be found with null password");
     }
 
     //============ DELETIONS ===================

@@ -140,6 +140,19 @@ public class UserServiceImpl {
     }
 
     /**
+     * Find engineers with the requested software system id and sets their system id to null.
+     * @param systemId The requested software system id.
+     */
+    @Transactional
+    public void unassignSystemFromEngineers(int systemId) {
+
+        var query = _userRepo.getEntityManager()
+                .createQuery("UPDATE Engineer e SET e.softwareSystemId = 0 WHERE e.softwareSystemId = :systemId")
+                .setParameter("systemId", systemId);
+        query.executeUpdate();
+    }
+
+    /**
      * Updated the performance info of the engineer with the requested id.
      * @param engId The requested id.
      */

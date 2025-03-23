@@ -187,6 +187,20 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    @PUT
+    @Path("/engineer/unassignSystem/{softSysId}")
+    @Transactional
+    public Response unassignEngineerSoftwareSystem(@PathParam("softSysId") int softSysId){
+
+        //Reject invalid ids
+        if(softSysId<=0) return Response.status(400).build();
+
+        // Try to update the soft system
+        // Note: If the requested system does not exist, nothing will happen
+        _userService.unassignSystemFromEngineers(softSysId);
+        return Response.status(204).build();
+    }
+
     //ToDo: Re-Test after the rest client is setup in user service
     @GET
     @Path("/engineer/{engId}/performance")

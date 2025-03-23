@@ -90,11 +90,4 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         if(existingUser==null) return false;
         return true;
     }
-
-    public void unassignSystemFromEngineers(Integer systemId) {
-        var query = getEntityManager()
-                .createQuery("UPDATE Engineer e SET e.assignedSystem = null WHERE e.assignedSystem.id = :systemId")
-                .setParameter("systemId", systemId);
-        query.executeUpdate();
-    }
 }
