@@ -1,4 +1,4 @@
-package gr.aueb.ticketMicroservice.client;
+package gr.aueb.ticketMicroservice.infrastructure.client;
 
 public class DummyRepresentation {
     int number;

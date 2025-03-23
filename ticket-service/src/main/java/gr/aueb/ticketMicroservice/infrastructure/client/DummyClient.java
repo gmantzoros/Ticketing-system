@@ -1,4 +1,4 @@
-package gr.aueb.ticketMicroservice.client;
+package gr.aueb.ticketMicroservice.infrastructure.client;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.GET;

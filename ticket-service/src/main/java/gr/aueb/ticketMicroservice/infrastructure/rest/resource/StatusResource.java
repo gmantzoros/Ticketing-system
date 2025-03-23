@@ -1,6 +1,6 @@
-package gr.aueb.ticketMicroservice.resource;
+package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
 
-import gr.aueb.ticketMicroservice.client.DummyClient;
+import gr.aueb.ticketMicroservice.infrastructure.client.DummyClient;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
