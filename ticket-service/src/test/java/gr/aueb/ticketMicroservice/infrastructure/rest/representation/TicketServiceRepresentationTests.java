@@ -1,5 +1,6 @@
 package gr.aueb.ticketMicroservice.infrastructure.rest.representation;
 
+import gr.aueb.ticketMicroservice.domain.Ticket;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -12,24 +13,24 @@ import java.time.LocalDateTime;
 public class TicketServiceRepresentationTests
 {
 
-//    @Test
-//    void canCreateDiscussionMessageRepresentation() {
-//        DiscussionMessageRepresentation message = new DiscussionMessageRepresentation();
-//        // Set values
-//        message.id = 1;
-//        message.ticket = new Ticket();
-//        message.content = "Test content";
-//        message.sentTime = LocalDateTime.of(2025, 1, 1, 10, 0);
-//        message.userName = "testUser";
-//
-//        // Assertions
-//        Assertions.assertNotNull(message);
-//        Assertions.assertEquals(1, message.id);
-//        Assertions.assertNotNull(message.ticket);
-//        Assertions.assertEquals("Test content", message.content);
-//        Assertions.assertEquals(LocalDateTime.of(2025, 1, 1, 10, 0), message.sentTime);
-//        Assertions.assertEquals("testUser", message.userName);
-//    }
+    @Test
+    void canCreateDiscussionMessageRepresentation() {
+        DiscussionMessageRepresentation message = new DiscussionMessageRepresentation();
+        // Set values
+        message.id = 1;
+        message.ticket = new Ticket();
+        message.content = "Test content";
+        message.sentTime = LocalDateTime.of(2025, 1, 1, 10, 0);
+        message.userId = 3;
+
+        // Assertions
+        Assertions.assertNotNull(message);
+        Assertions.assertEquals(1, message.id);
+        Assertions.assertNotNull(message.ticket);
+        Assertions.assertEquals("Test content", message.content);
+        Assertions.assertEquals(LocalDateTime.of(2025, 1, 1, 10, 0), message.sentTime);
+        Assertions.assertEquals(3, message.userId);
+    }
 
 
     @Test
