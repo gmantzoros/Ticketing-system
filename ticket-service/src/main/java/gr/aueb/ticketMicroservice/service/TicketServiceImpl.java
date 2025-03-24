@@ -1,0 +1,314 @@
+package gr.aueb.ticketMicroservice.service;
+
+import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
+import gr.aueb.ticketMicroservice.domain.Ticket;
+import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
+import gr.aueb.ticketMicroservice.domain.Task;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@RequestScoped
+public class TicketServiceImpl {
+
+//    //Inject the ticket repository
+//    @Inject
+//    SoftwareSystemRepository _softwareSystemRepo;
+    //todo: insert software system client for communication with software system microservice
+
+//    @Inject
+//    UserRepository _userRepo;
+    //todo: insert user client for communication with user microservice
+
+    @Inject
+    TicketRepository _ticketRepo;
+
+    /**
+     * Attempts to create a new ticket with the specified details.
+     *
+     * @param ticket The ticket object to be created.
+     * @param softSystemId The ID of the software system related to the ticket.
+     * @param description The description of the issue.
+     * @param customerUsername The username of the customer creating the ticket.
+     * @return true if the ticket was successfully created, false otherwise.
+     */
+    //todo: manage communications to create ticket
+//    @Transactional
+//    public boolean tryCreateNewTicket(Ticket ticket, int softSystemId, String description, String customerUsername){
+//
+//        //Find the software system
+//        SoftwareSystem softwareSystem = _softwareSystemRepo.findById(softSystemId);
+//        if (softwareSystem == null) return false;
+//
+//        //Find the customer
+//        Customer customer = _userRepo.findCustomerByUserName(customerUsername);
+//        if (customer == null) return false;
+//
+//        // Override files
+//        ticket.setSoftwareSystem(softwareSystem);
+//        ticket.setDescription(description);
+//        ticket.setCreatedTime(LocalDateTime.now());
+//        ticket.setOpen(true);
+//        ticket.setCustomer(customer);
+//
+//        Engineer suitableEngineer = Admin.findSuitableEngineer(ticket);
+//        ticket.setEngineer(suitableEngineer); //Assign suitable Engineer
+//        _ticketRepo.persist(ticket);
+//
+//        return true;
+//    }
+
+    /**
+     * Persists the given ticket in the repository.
+     *
+     * @param ticket The ticket to persist.
+     */
+    @Transactional
+    public void persistTicket(Ticket ticket){
+        _ticketRepo.persist(ticket);
+    }
+
+    /**
+     * Finds a ticket by its unique ID.
+     *
+     * @param Id The ID of the ticket to find.
+     * @return The Ticket object if found, otherwise null.
+     */
+    public Ticket findTicketById(int Id){
+        return _ticketRepo.findById(Id);
+    }
+
+    /**
+     * Updates the description of a ticket.
+     *
+     * @param Id          The ID of the ticket to update.
+     * @param description The new description to set.
+     */
+    @Transactional
+    public void updateTicketDescription(int Id, String description){
+        Ticket ticket = _ticketRepo.findById(Id); //Find the ticket
+        if (ticket == null) return; //If the ticket does not exist return false
+        ticket.setDescription(description);
+        _ticketRepo.persist(ticket); //Persist the changes
+    }
+
+    /**
+     * Retrieves a list of open tickets associated with a specific customer.
+     *
+     * @param customerId The ID of the customer.
+     * @return A list of open tickets, or null if the customer is not found.
+     */
+    public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
+
+//        //Find customer with the requested id
+//        Customer customer = (Customer) _userRepo.findById(customerId);
+//        if (customer == null) return null;
+        //todo: communicate to user microservice to find customer
+
+        return _ticketRepo.getOpenTicketsByCustomer(customerId);
+    }
+
+    /**
+     * Retrieves a list of closed tickets associated with a specific customer.
+     *
+     * @param customerId The ID of the customer.
+     * @return A list of closed tickets, or null if the customer is not found.
+     */
+    public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
+
+//        //Find customer with the requested id
+//        Customer customer = (Customer) _userRepo.findById(customerId);
+//        if (customer == null) return null;
+
+        //todo: communicate to user microservice to find customer
+
+        return _ticketRepo.getClosedTicketsByCustomer(customerId);
+    }
+
+    /**
+     * Retrieves a list of open tickets assigned to a specific engineer.
+     *
+     * @param engineerId The ID of the engineer.
+     * @return A list of open tickets, or null if the engineer is not found.
+     */
+    public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
+
+//        //Find engineer with the requested id
+//        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
+//        if (engineer == null) return null;
+
+        //todo: communicate to user microservice to find engineer
+
+        return _ticketRepo.getOpenTicketsByEngineer(engineerId);
+    }
+
+    /**
+     * Retrieves a list of closed tickets assigned to a specific engineer.
+     *
+     * @param engineerId The ID of the engineer.
+     * @return A list of closed tickets, or null if the engineer is not found.
+     */
+    public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
+
+//        //Find engineer with the requested id
+//        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
+//        if (engineer == null) return null;
+
+        //todo: communicate to user microservice to find engineer
+
+        return _ticketRepo.getClosedTicketsByEngineer(engineerId);
+    }
+
+    /**
+     * Submits a review score for a ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param rating The rating score to be submitted.
+     */
+    public void submitReview(Integer ticketId, int rating) {
+        //Find the ticket by id
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            //Set the review score
+            ticket.setReviewScore(rating);
+            _ticketRepo.persist(ticket);
+        });
+    }
+
+    /**
+     * Retrieves a list of tasks associated with a specific ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @return A list of tasks related to the ticket.
+     */
+    public List<Task> getTasksByTicket(Integer ticketId) {
+        return _ticketRepo.getTasksByTicket(ticketId);
+    }
+
+    /**
+     * Creates a new task for a specific ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param prerequisiteTaskId The ID of the prerequisite task (if any).
+     * @param taskDescription The description of the new task.
+     * @return true if the task is successfully created, false otherwise.
+     */
+    @Transactional
+    public boolean createNewTaskForTicket(Integer ticketId, String prerequisiteTaskId, String taskDescription){
+
+        // Create the task
+        Task task = new Task();
+        task.setDescription(taskDescription);
+        task.setCompleted(false);
+
+        // Handle optional prerequisiteTaskId
+        Integer prerequisiteId = null;
+        if (!prerequisiteTaskId.equals("null")){
+            prerequisiteId = Integer.parseInt(prerequisiteTaskId);
+        }
+
+        // Check that the prequisiteTaskId matches a task in the ticket
+        if (prerequisiteId != null) {
+            List<Task> tasks = _ticketRepo.getTasksByTicket(ticketId);
+            Integer finalPrerequisiteId = prerequisiteId;
+            if (tasks.stream().noneMatch(t -> t.getId().equals(finalPrerequisiteId))) {
+                return false;
+            }
+        }
+
+        //Add Task to ticket
+        _ticketRepo.addTaskToTicket(ticketId, task, prerequisiteId);
+
+        return true;
+    }
+
+    /**
+     * Marks a task as complete if all prerequisite tasks are completed.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param taskId The ID of the task to be marked as complete.
+     * @throws IllegalStateException if prerequisite tasks are not completed.
+     * @throws IllegalArgumentException if the task is not found.
+     */
+    public void markTaskAsComplete(Integer ticketId, Integer taskId) {
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            Optional<Task> taskOptional = ticket.getTasks().stream()
+                    .filter(task -> task.getId().equals(taskId))
+                    .findFirst();
+
+            if (taskOptional.isPresent()) {
+                Task task = taskOptional.get();
+                if (task.canCompleteTask()) {
+                    task.setCompleted(true);
+                    persistTicket(ticket);
+                } else {
+                    throw new IllegalStateException("Prerequisite tasks are not completed");
+                }
+            } else {
+                throw new IllegalArgumentException("Task not found");
+            }
+        });
+    }
+
+    /**
+     * Closes a ticket if all tasks are completed.
+     *
+     * @param ticketId The ID of the ticket.
+     * @throws IllegalStateException if not all tasks are completed.
+     */
+    public void closeTicket(Integer ticketId) {
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            if (ticket.canCloseTicket()){
+                ticket.setClosedTime(LocalDateTime.now());
+                ticket.setOpen(false);
+                persistTicket(ticket);
+            } else {
+                throw new IllegalStateException("All tasks must be completed before closing the ticket");
+            }
+        });
+    }
+
+    /**
+     * Adds a discussion message to a ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param userId The ID of the user adding the message.
+     * @param messageContent The content of the message.
+     * @return true if the message was successfully added, false otherwise.
+     */
+    @Transactional
+    public boolean addMessageToTicket(Integer ticketId, int userId, String messageContent) {
+
+//        // Check that the user exists
+//        User user = _userRepo.findById(userId);
+//        if (user == null) return false;
+
+        //todo: communicate to user microservice to find user (customer or engineer)
+
+        //_ticketRepo.addMessageToTicket(ticketId, user, messageContent);
+        return true;
+    }
+
+    /**
+     * Retrieves discussion messages for a specific ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @return A list of discussion messages related to the ticket.
+     */
+    public List<DiscussionMessage> getDiscussionMessagesByTicket(Integer ticketId) {
+        return _ticketRepo.getDiscussionMessagesByTicket(ticketId);
+    }
+
+    /**
+     * Deletes a ticket by its ID.
+     *
+     * @param ticketId The ID of the ticket to be deleted.
+     */
+    public void deleteTicketById(Integer ticketId) {
+        _ticketRepo.deleteTicketById(ticketId);
+    }
+
+}
