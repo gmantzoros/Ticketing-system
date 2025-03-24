@@ -36,7 +36,10 @@ public class TicketResource {
     @Inject
     DiscussionMessageMapper _DiscussionMessageMapper;
 
-    //GET method to retrieve all tickets
+    /**
+     * Retrieves all tickets.
+     * @return Response containing a list of all tickets.
+     */
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAllTickets() {
@@ -47,7 +50,11 @@ public class TicketResource {
         return Response.status(200).entity(ticketReprs).build();
     }
 
-    //POST method to create a ticket
+    /**
+     * Creates a new ticket.
+     * @param ticketRepr The ticket representation containing necessary details.
+     * @return Response indicating success or failure.
+     */
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
@@ -80,6 +87,12 @@ public class TicketResource {
         return Response.status(200).entity(_ticketService.getSoftwareSystemById(softwareSystemId)).build();
     }
 
+    /**
+     * Updates the description of a ticket.
+     * @param id The ID of the ticket.
+     * @param ticketRepr The updated ticket representation.
+     * @return Response indicating success or failure.
+     */
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -101,6 +114,11 @@ public class TicketResource {
         return Response.status(204).build();
     }
 
+    /**
+     * Retrieves a ticket by ID.
+     * @param ticketId The ID of the ticket.
+     * @return Response containing the ticket details.
+     */
     @GET
     @Path("/{ticketId}")
     @Produces(MediaType.APPLICATION_JSON)
@@ -114,6 +132,13 @@ public class TicketResource {
         return Response.status(200).entity(ticketRepr).build();
     }
 
+    /**
+     * Retrieves all open tickets for a specific customer.
+     *
+     * @param customerId The ID of the customer.
+     * @return A JSON response containing the list of open tickets if found,
+     *         or a 404 error response if the customer does not exist.
+     */
     @GET
     @Path("/customer/{customerId}/open")
     @Produces(MediaType.APPLICATION_JSON)
@@ -130,6 +155,13 @@ public class TicketResource {
         return Response.status(200).entity(openTicketReprs).build();
     }
 
+    /**
+     * Retrieves all closed tickets for a specific customer.
+     *
+     * @param customerId The ID of the customer.
+     * @return A JSON response containing the list of closed tickets if found,
+     *         or a 404 error response if the customer does not exist.
+     */
     @GET
     @Path("/customer/{customerId}/closed")
     @Produces(MediaType.APPLICATION_JSON)
@@ -148,6 +180,13 @@ public class TicketResource {
         return Response.status(200).entity(closedTicketReprs).build();
     }
 
+    /**
+     * Retrieves all open tickets assigned to a specific engineer.
+     *
+     * @param engineerId The ID of the engineer.
+     * @return A JSON response containing the list of open tickets if found,
+     *         or a 404 error response if the engineer does not exist.
+     */
     @GET
     @Path("/engineer/{engineerId}/open")
     @Produces(MediaType.APPLICATION_JSON)
@@ -166,6 +205,13 @@ public class TicketResource {
         return Response.status(200).entity(openTicketReprs).build();
     }
 
+    /**
+     * Retrieves all closed tickets assigned to a specific engineer.
+     *
+     * @param engineerId The ID of the engineer.
+     * @return A JSON response containing the list of closed tickets if found,
+     *         or a 404 error response if the engineer does not exist.
+     */
     @GET
     @Path("/engineer/{engineerId}/closed")
     @Produces(MediaType.APPLICATION_JSON)
@@ -185,6 +231,16 @@ public class TicketResource {
         return Response.status(200).entity(closedTicketReprs).build();
     }
 
+    /**
+     * Submits a review score for a specific ticket.
+     *
+     * @param ticketId   The ID of the ticket to be reviewed.
+     * @param ticketRepr The representation containing the review score.
+     * @return A response indicating success or failure:
+     *         - 204 No Content if the review is successfully submitted.
+     *         - 400 Bad Request if the request is invalid (e.g., null review, ticket still open, or already reviewed).
+     *         - 404 Not Found if the ticket does not exist.
+     */
     @POST
     @Path("/{ticketId}/review")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -217,6 +273,13 @@ public class TicketResource {
         return Response.status(204).build();
     }
 
+    /**
+     * Retrieves the list of tasks associated with a specific ticket.
+     *
+     * @param ticketId The ID of the ticket for which tasks are requested.
+     * @return A JSON response containing the list of tasks if the ticket exists,
+     *         or a 404 error response if the ticket does not exist.
+     */
     @GET
     @Path("/{ticketId}/task")
     @Produces(MediaType.APPLICATION_JSON)
@@ -234,6 +297,14 @@ public class TicketResource {
         return Response.status(200).entity(taskReprs).build();
     }
 
+    /**
+     * Creates a new task for a ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param prerequisiteTaskId The ID of a prerequisite task, or null if none.
+     * @param taskRepr The task representation containing the description.
+     * @return A response indicating success (201) or failure (400 if description is null, 404 if ticket or prerequisite task does not exist).
+     */
     @POST
     @Path("/{ticketId}/task/{prerequisiteTaskId}") // If there is not prerequisiteId, have null value
     @Consumes(MediaType.APPLICATION_JSON)
@@ -270,6 +341,13 @@ public class TicketResource {
         return Response.status(201).entity("Task created successfully.").build();
     }
 
+    /**
+     * Marks a task as complete.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param taskId The ID of the task to mark as complete.
+     * @return A response indicating success (204) or failure (404 if task does not exist, 400 if prerequisites are not met).
+     */
     @PUT
     @Path("/{ticketId}/task/{taskId}/complete")
     @Produces(MediaType.APPLICATION_JSON)
@@ -291,6 +369,11 @@ public class TicketResource {
         }
     }
 
+    /**
+     * Closes a ticket.
+     * @param ticketId The ID of the ticket.
+     * @return Response indicating success or failure.
+     */
     @PUT
     @Path("/{ticketId}/close")
     @Produces(MediaType.APPLICATION_JSON)
@@ -310,6 +393,14 @@ public class TicketResource {
         }
     }
 
+    /**
+     * Adds a message to a ticket's discussion.
+     *
+     * @param ticketId The ID of the ticket.
+     * @param userId The ID of the user adding the message.
+     * @param dmRepr The message representation containing the content.
+     * @return A response indicating success (201) or failure (400 if content is empty, 404 if ticket or user does not exist).
+     */
     @POST
     @Path("/{ticketId}/message/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -332,6 +423,12 @@ public class TicketResource {
         return Response.status(201).entity("Message added successfully.").build();
     }
 
+    /**
+     * Retrieves the discussion messages for a given ticket.
+     *
+     * @param ticketId The ID of the ticket.
+     * @return A response containing a list of discussion messages (200) or an error (404 if ticket does not exist).
+     */
     @GET
     @Path("/{ticketId}/discussion")
     @Produces(MediaType.APPLICATION_JSON)
@@ -351,6 +448,12 @@ public class TicketResource {
         return Response.status(200).entity(messageReprs).build();
     }
 
+    /**
+     * Deletes a ticket by its ID.
+     *
+     * @param ticketId The ID of the ticket to delete.
+     * @return A response indicating success (204) or failure (400 if ID is invalid, 404 if ticket does not exist).
+     */
     @DELETE
     @Path("/{ticketId}")
     @Transactional
