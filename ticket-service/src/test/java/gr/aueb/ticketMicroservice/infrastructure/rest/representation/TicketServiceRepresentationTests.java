@@ -48,31 +48,31 @@ public class TicketServiceRepresentationTests
         Assertions.assertTrue(task.isCompleted);
     }
 
-//    @Test
-//    void canCreateTicketRepresentation() {
-//        TicketRepresentation ticket = new TicketRepresentation();
-//        // Set values
-//        ticket.id = 5;
-//        ticket.description = "Test Ticket";
-//        ticket.createdTime = LocalDateTime.of(2025, 1, 1, 9, 0);
-//        ticket.closedTime = LocalDateTime.of(2025, 1, 2, 10, 0);
-//        ticket.isOpen = false;
-//        ticket.reviewScore = 5;
-//        ticket.softwareSystem = new SoftwareSystemRepresentation();
-//        ticket.customer = "Customer1";
-//        ticket.engineer = "Engineer1";
-//
-//        // Assertions
-//        Assertions.assertNotNull(ticket);
-//        Assertions.assertEquals(5, ticket.id);
-//        Assertions.assertEquals("Test Ticket", ticket.description);
-//        Assertions.assertEquals(LocalDateTime.of(2025, 1, 1, 9, 0), ticket.createdTime);
-//        Assertions.assertEquals(LocalDateTime.of(2025, 1, 2, 10, 0), ticket.closedTime);
-//        Assertions.assertFalse(ticket.isOpen);
-//        Assertions.assertEquals(5, ticket.reviewScore);
-//        Assertions.assertNotNull(ticket.softwareSystem);
-//        Assertions.assertEquals("Customer1", ticket.customer);
-//        Assertions.assertEquals("Engineer1", ticket.engineer);
-//    }
+    @Test
+    void canCreateTicketRepresentation() {
+        TicketRepresentation ticket = new TicketRepresentation();
+        // Set values
+        ticket.id = 5;
+        ticket.description = "Test Ticket";
+        ticket.createdTime = LocalDateTime.of(2025, 1, 1, 9, 0);
+        ticket.closedTime = LocalDateTime.of(2025, 1, 2, 10, 0);
+        ticket.isOpen = false;
+        ticket.reviewScore = 5;
+        ticket.softwareSystemId = 1;
+        ticket.customerId = 2;
+        ticket.engineerId = 3;
+
+        // Assertions
+        Assertions.assertNotNull(ticket);
+        Assertions.assertEquals(5, ticket.id);
+        Assertions.assertEquals("Test Ticket", ticket.description);
+        Assertions.assertEquals(LocalDateTime.of(2025, 1, 1, 9, 0), ticket.createdTime);
+        Assertions.assertEquals(LocalDateTime.of(2025, 1, 2, 10, 0), ticket.closedTime);
+        Assertions.assertFalse(ticket.isOpen);
+        Assertions.assertEquals(5, ticket.reviewScore);
+        Assertions.assertNotNull(ticket.softwareSystemId);
+        Assertions.assertEquals(2, ticket.customerId);
+        Assertions.assertEquals(3, ticket.engineerId);
+    }
 
 }
