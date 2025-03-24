@@ -1,0 +1,349 @@
+package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
+
+import gr.aueb.ticketMicroservice.infrastructure.rest.representation.DiscussionMessageMapper;
+import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TaskMapper;
+import gr.aueb.ticketMicroservice.service.TicketServiceImpl;
+import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
+import gr.aueb.ticketMicroservice.domain.Task;
+import gr.aueb.ticketMicroservice.domain.Ticket;
+import gr.aueb.ticketMicroservice.infrastructure.rest.representation.DiscussionMessageRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TaskRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TicketMapper;
+import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TicketRepresentation;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Path("/ticket")
+@RequestScoped
+public class TicketResource {
+
+    @Inject
+    TicketServiceImpl _ticketService;
+
+    @Inject
+    TicketMapper _ticketMapper;
+
+    @Inject
+    TaskMapper _taskMapper;
+
+    @Inject
+    DiscussionMessageMapper _DiscussionMessageMapper;
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response createTicket(TicketRepresentation ticketRepr) {
+
+        if(ticketRepr == null){
+            return Response.status(400).entity("The representation object isnull.").build();
+        }
+
+        if (ticketRepr.description == null || ticketRepr.softwareSystemId == null) {
+            return Response.status(400).entity("The description or the softwareSystem is null.").build();
+        }
+
+        // Extract required values from representation
+        Ticket ticket = _ticketMapper.toEntity(ticketRepr);
+        var softSysId= ticketRepr.softwareSystemId;
+        var customerId = ticketRepr.customerId;
+
+        //var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerId);
+        //if(! creationSucceeded) return Response.status(404).entity("The specified customer or software system does not exist.").build();
+        return Response.status(201).entity("Ticket created successfully.").build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
+        if(ticketRepr == null){
+            return Response.status(400).entity("The representation object is null.").build();
+        }
+
+        if (ticketRepr.description == null) {
+            return Response.status(400).entity("The description is null.").build();
+        }
+
+        //Update the ticket description
+        var didItUpdate = _ticketService.updateTicketDescription(id, ticketRepr.description);
+        if(! didItUpdate){
+            return Response.status(404).entity("Ticket with id " + id + " does not exist.").build();
+        }
+        return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/{ticketId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTicketById(@PathParam("ticketId") Integer ticketId) {
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        TicketRepresentation ticketRepr = _ticketMapper.toRepresentation(ticket);
+        return Response.status(200).entity(ticketRepr).build();
+    }
+
+    @GET
+    @Path("/customer/{customerId}/open")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getOpenTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
+
+        // Get open tickets for requested customer
+        List<Ticket> openTickets = _ticketService.getOpenTicketsByCustomer(customerId);
+        if(openTickets== null) return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+
+        // Return the ticket list representation
+        List<TicketRepresentation> openTicketReprs = openTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+        return Response.status(200).entity(openTicketReprs).build();
+    }
+
+    @GET
+    @Path("/customer/{customerId}/closed")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getClosedTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
+
+        // Get closed tickets for requested customer
+        List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
+        if (closedTickets == null) {
+            return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+        }
+
+        // Return the ticket list representation
+        List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+        return Response.status(200).entity(closedTicketReprs).build();
+    }
+
+    @GET
+    @Path("/engineer/{engineerId}/open")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
+
+        // Get open tickets for requested engineer
+        List<Ticket> openTickets = _ticketService.getOpenTicketsByEngineer(engineerId);
+        if (openTickets == null) {
+            return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
+        }
+
+        // Return the ticket list representation
+        List<TicketRepresentation> openTicketReprs = openTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+        return Response.status(200).entity(openTicketReprs).build();
+    }
+
+    @GET
+    @Path("/engineer/{engineerId}/closed")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getClosedTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
+
+        // Get closed tickets for requested engineer
+        List<Ticket> closedTickets = _ticketService.getClosedTicketsByEngineer(engineerId);
+        if (closedTickets == null) {
+            return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
+        }
+
+        // Return the ticket list representation
+        List<TicketRepresentation> closedTicketReprs = closedTickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(closedTicketReprs).build();
+    }
+
+    @POST
+    @Path("/{ticketId}/review")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response submitTicketReview(@PathParam("ticketId") Integer ticketId, TicketRepresentation ticketRepr) {
+        if (ticketRepr == null) {
+            return Response.status(400).entity("The ticket representation is null.").build();
+        }
+
+        if (ticketRepr.reviewScore == null) {
+            return Response.status(400).entity("The rating is null.").build();
+        }
+
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        if (ticket.getOpen()) {
+            return Response.status(400).entity("Cannot submit a review for an open ticket.").build();
+        }
+
+        if(ticket.getReviewScore() != null){
+            return Response.status(400).entity("Cannot submit a review for a ticket that has already been reviewed.").build();
+        }
+
+        //Submit the review
+        _ticketService.submitReview(ticketId ,ticketRepr.reviewScore);
+
+        return Response.status(204).build();
+    }
+
+    @GET
+    @Path("/{ticketId}/task")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTasksByTicketId(@PathParam("ticketId") Integer ticketId) {
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        List<Task> tasks = _ticketService.getTasksByTicket(ticketId);
+        List<TaskRepresentation> taskReprs = tasks.stream()
+                .map(_taskMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(taskReprs).build();
+    }
+
+    @POST
+    @Path("/{ticketId}/task/{prerequisiteTaskId}") // If there is not prerequisiteId, have null value
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response createTaskForTicket(
+            @PathParam("ticketId") Integer ticketId,
+            @PathParam("prerequisiteTaskId") String prerequisiteTaskId, // String for optional handling
+            TaskRepresentation taskRepr) {
+
+        // Validate the task representation
+        if (taskRepr == null || taskRepr.description == null) {
+            return Response.status(400).entity("The task description is null.").build();
+        }
+
+        // Fetch and validate the ticket
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        //Store the task description
+        var taskDescription = taskRepr.description;
+
+        //check if the task is added
+        boolean didItAddTask = _ticketService.createNewTaskForTicket(ticketId, prerequisiteTaskId, taskDescription);
+
+        //check if the prerequisiteTaskId is null
+        if(! didItAddTask){
+            return Response.status(404).entity("Task with id " + prerequisiteTaskId + " does not exist in the ticket.").build();
+        }
+
+        //if everything is ok return 201
+        return Response.status(201).entity("Task created successfully.").build();
+    }
+
+    @PUT
+    @Path("/{ticketId}/task/{taskId}/complete")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response markTaskAsComplete(@PathParam("ticketId") Integer ticketId, @PathParam("taskId") Integer taskId) {
+        //Check that the ticket exist
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        try {
+            _ticketService.markTaskAsComplete(ticketId, taskId);
+            return Response.status(204).build();
+        } catch (IllegalArgumentException e) { //Task not Found
+            return Response.status(404).entity(e.getMessage()).build();
+        } catch (IllegalStateException e) { //Prerequisite tasks are not completed
+            return Response.status(400).entity(e.getMessage()).build();
+        }
+    }
+
+    @PUT
+    @Path("/{ticketId}/close")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response closeTicket(@PathParam("ticketId") Integer ticketId) {
+        //Check that the ticket exist
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        try {
+            _ticketService.closeTicket(ticketId);
+            return Response.status(204).build();
+        } catch (IllegalStateException e) {
+            return Response.status(400).entity(e.getMessage()).build(); //All tasks must be completed before closing the ticket
+        }
+    }
+
+    @POST
+    @Path("/{ticketId}/message/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response addMessageToTicket(@PathParam("ticketId") Integer ticketId, @PathParam("userId") Integer userId, DiscussionMessageRepresentation dmRepr) {
+        if (dmRepr == null || dmRepr.content == null || dmRepr.content.isEmpty()) {
+            return Response.status(400).entity("The message content is null or empty.").build();
+        }
+
+        // Check that the ticket exists
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        // Try to add the message to the ticket
+        var addedSuccessfully = _ticketService.addMessageToTicket(ticketId, userId, dmRepr.content);
+        if(! addedSuccessfully) return Response.status(404).entity("User with id " + userId + " does not exist.").build();
+        return Response.status(201).entity("Message added successfully.").build();
+    }
+
+    @GET
+    @Path("/{ticketId}/discussion")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTicketDiscussion(@PathParam("ticketId") Integer ticketId) {
+        // Check that the ticket exists
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        // Retrieve discussion messages
+        List<DiscussionMessage> discussionMessages = _ticketService.getDiscussionMessagesByTicket(ticketId);
+        List<DiscussionMessageRepresentation> messageReprs = discussionMessages.stream()
+                .map(_DiscussionMessageMapper::toRepresentation)
+                .collect(Collectors.toList());
+
+        return Response.status(200).entity(messageReprs).build();
+    }
+
+    @DELETE
+    @Path("/{ticketId}")
+    @Transactional
+    public Response deleteTicket(@PathParam("ticketId") Integer ticketId) {
+        //If the id is <0 then return bad request
+        if (ticketId <= 0) {
+            return Response.status(400).entity("The ticket id is invalid.").build();
+        }
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        _ticketService.deleteTicketById(ticketId);
+        return Response.status(204).build();
+    }
+}

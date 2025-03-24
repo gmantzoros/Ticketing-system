@@ -87,13 +87,15 @@ public class TicketServiceImpl {
      *
      * @param Id          The ID of the ticket to update.
      * @param description The new description to set.
+     * @return true if the ticket was successfully updated, false otherwise.
      */
     @Transactional
-    public void updateTicketDescription(int Id, String description){
+    public boolean updateTicketDescription(int Id, String description){
         Ticket ticket = _ticketRepo.findById(Id); //Find the ticket
-        if (ticket == null) return; //If the ticket does not exist return false
+        if (ticket == null) return false; //If the ticket does not exist return false
         ticket.setDescription(description);
         _ticketRepo.persist(ticket); //Persist the changes
+        return true;
     }
 
     /**
