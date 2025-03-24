@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.Optional;
 
 @QuarkusTest
@@ -66,5 +67,33 @@ public class TicketServiceImplTests extends IntegrationBase {
         Optional<Ticket> reviewedTicket = Optional.ofNullable(_ticketService.findTicketById(closedTicket.get().getId()));
         Assertions.assertTrue(reviewedTicket.isPresent(), "Reviewed ticket should be retrievable");
         Assertions.assertEquals(9, reviewedTicket.get().getReviewScore(), "Ticket review score should be updated");
+    }
+
+    //============== PERFORMANCE =====================
+    @Test
+    public void canExtractPerformanceFromTickets(){
+
+        //Act
+        var performance = _ticketService.getPerformance(10005);
+
+        //Assert
+        var expectedAverageDuration = Duration.ofDays(6);
+
+        Assertions.assertNotNull(performance);
+        Assertions.assertEquals(2,performance.solvedTickets);
+        Assertions.assertEquals(6,performance.rating);
+        Assertions.assertEquals(expectedAverageDuration,performance.averageTime);
+    }
+
+    @Test
+    public void cannotExtractPerformanceOnEngineersWithNoClosedTickets(){
+
+        //Act
+        var performanceEmpty = _ticketService.getPerformance(10004); //Engineer 10004 has no closed tickets
+
+        //Assert
+        Assertions.assertEquals(0,performanceEmpty.solvedTickets);
+        Assertions.assertEquals(0f,performanceEmpty.rating);
+        Assertions.assertNull(performanceEmpty.averageTime);
     }
 }

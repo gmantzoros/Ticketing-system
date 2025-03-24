@@ -232,6 +232,23 @@ public class TicketResource {
     }
 
     /**
+     * Retrieves the performance of a specific engineer based on their closed tickets.
+     *
+     * @param engineerId The ID of the engineer.
+     */
+    @GET
+    @Path("/engineer/{engineerId}/performance")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getPerformanceByEngineerId(@PathParam("engineerId") Integer engineerId) {
+
+        var performanceRepresentation = _ticketService.getPerformance(engineerId);
+        if(performanceRepresentation.solvedTickets==0){
+            return Response.status(404).build();
+        }
+        return Response.status(200).entity(performanceRepresentation).build();
+    }
+
+    /**
      * Submits a review score for a specific ticket.
      *
      * @param ticketId   The ID of the ticket to be reviewed.

@@ -6,7 +6,6 @@ import gr.aueb.ticketMicroservice.domain.Ticket;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.RequestScoped;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -92,37 +91,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         });
     }
 
-//Todo: calculate performance metrics
-
-//    public Performance getPerformance(int engId){
-//
-//        // Get all the CLOSED tickets concerning a specific engineer
-//        // Checking of whether this engID exists, will occur at a different place
-//        var closedTicketList = find("SELECT t FROM Ticket t WHERE t.engineer.id = ?1 AND t.isOpen = ?2",engId,false).list();
-//
-//        //Extract the performance metrics
-//        var solvedTicketNum = closedTicketList.size();
-//
-//        if(solvedTicketNum==0) return null; //There is no performance with 0 closed tickets
-//
-//        Duration sumDuration = Duration.ZERO;
-//        float sumRating = 0f;
-//
-//        for (Ticket t: closedTicketList ){
-//            //get ticketDuration
-//            Duration ticketDuration = Duration.between(t.getCreatedTime(), t.getClosedTime());
-//            //add it to the total
-//            sumDuration = sumDuration.plus(ticketDuration);
-//            //get ticket rating
-//            sumRating += t.getReviewScore();
-//        }
-//        Duration averageDuration = sumDuration.dividedBy(solvedTicketNum);
-//        float averageRating = sumRating/solvedTicketNum;
-//
-//        //Create Performance object
-//
-//        return new Performance(averageRating, averageDuration, solvedTicketNum);
-//    }
 }
 
 

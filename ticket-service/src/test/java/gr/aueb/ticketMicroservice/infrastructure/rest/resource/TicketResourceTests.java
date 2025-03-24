@@ -883,4 +883,23 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(400) // Assert the response status
                 .body(equalTo("The ticket id is invalid.")); // Assert the response body
     }
+
+    // Tests for /engineer/{engineerId}/performance
+    @Test
+    public void canGetPerformanceWithValidId() {
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/10005/performance")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void cannotGetPerformanceWithNoSolvedTickets() {
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/10004/performance")
+                .then()
+                .statusCode(404);
+    }
 }
