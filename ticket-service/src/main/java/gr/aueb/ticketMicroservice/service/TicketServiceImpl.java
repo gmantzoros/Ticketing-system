@@ -2,11 +2,14 @@ package gr.aueb.ticketMicroservice.service;
 
 import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
 import gr.aueb.ticketMicroservice.domain.Ticket;
+import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemClient;
+import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemRepresentation;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
 import gr.aueb.ticketMicroservice.domain.Task;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,10 +18,9 @@ import java.util.Optional;
 @RequestScoped
 public class TicketServiceImpl {
 
-//    //Inject the ticket repository
-//    @Inject
-//    SoftwareSystemRepository _softwareSystemRepo;
-    //todo: insert software system client for communication with software system microservice
+    @Inject
+    @RestClient
+    private SoftwareSystemClient _softwareSystemClient;
 
 //    @Inject
 //    UserRepository _userRepo;
@@ -27,15 +29,15 @@ public class TicketServiceImpl {
     @Inject
     TicketRepository _ticketRepo;
 
-    /**
-     * Attempts to create a new ticket with the specified details.
-     *
-     * @param ticket The ticket object to be created.
-     * @param softSystemId The ID of the software system related to the ticket.
-     * @param description The description of the issue.
-     * @param customerUsername The username of the customer creating the ticket.
-     * @return true if the ticket was successfully created, false otherwise.
-     */
+//    /**
+//     * Attempts to create a new ticket with the specified details.
+//     *
+//     * @param ticket The ticket object to be created.
+//     * @param softSystemId The ID of the software system related to the ticket.
+//     * @param description The description of the issue.
+//     * @param customerUsername The username of the customer creating the ticket.
+//     * @return true if the ticket was successfully created, false otherwise.
+//     */
     //todo: manage communications to create ticket
 //    @Transactional
 //    public boolean tryCreateNewTicket(Ticket ticket, int softSystemId, String description, String customerUsername){
@@ -61,6 +63,12 @@ public class TicketServiceImpl {
 //
 //        return true;
 //    }
+
+    //todo: delete this when everything else is working
+    //Create a get software system by id to test the connection to the software system microservice
+    public SoftwareSystemRepresentation getSoftwareSystemById(Integer id){
+        return _softwareSystemClient.getSystemById(String.valueOf(id));
+    }
 
     /**
      * Persists the given ticket in the repository.

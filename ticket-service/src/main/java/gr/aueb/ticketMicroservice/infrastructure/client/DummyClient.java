@@ -6,7 +6,7 @@ import jakarta.ws.rs.Path;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 @ApplicationScoped
-@RegisterRestClient(configKey = "myService-api")
+@RegisterRestClient(configKey = "software-system-api")
 public interface DummyClient {
 
     @GET

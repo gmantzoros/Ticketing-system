@@ -59,6 +59,15 @@ public class TicketResource {
         return Response.status(201).entity("Ticket created successfully.").build();
     }
 
+    //todo: delete this when everything is working
+    //Making a get request for a soft system to test the connection
+    @GET
+    @Path("/softwareSystem/{softwareSystemId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getSoftwareSystemById(@PathParam("softwareSystemId") Integer softwareSystemId) {
+        return Response.status(200).entity(_ticketService.getSoftwareSystemById(softwareSystemId)).build();
+    }
+
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
