@@ -144,27 +144,27 @@ public class Ticket {
         return id;
     }
 
-    public Integer getCustomer() {
+    public Integer getCustomerId() {
         return customerId;
     }
 
-    public void setCustomer(Integer customer_id) {
+    public void setCustomerId(Integer customer_id) {
         this.customerId = customer_id;
     }
 
-    public Integer getEngineer() {
+    public Integer getEngineerId() {
         return engineerId;
     }
 
-    public void setEngineer(Integer engineer_id) {
+    public void setEngineerId(Integer engineer_id) {
         this.engineerId = engineer_id;
     }
 
-    public Integer getSoftwareSystem() {
+    public Integer getSoftwareSystemId() {
         return softwareSystemId;
     }
 
-    public void setSoftwareSystem(Integer softwareSystem_id) {
+    public void setSoftwareSystemId(Integer softwareSystem_id) {
         this.softwareSystemId = softwareSystem_id;
     }
 
@@ -192,12 +192,12 @@ public class Ticket {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Ticket ticket = (Ticket) o;
-        return Objects.equals(getId(), ticket.getId()) && Objects.equals(getCustomer(), ticket.getCustomer()) && Objects.equals(getSoftwareSystem(), ticket.getSoftwareSystem()) && Objects.equals(getDescription(), ticket.getDescription());
+        return Objects.equals(getId(), ticket.getId()) && Objects.equals(getCustomerId(), ticket.getCustomerId()) && Objects.equals(getSoftwareSystemId(), ticket.getSoftwareSystemId()) && Objects.equals(getDescription(), ticket.getDescription());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getCustomer(), getSoftwareSystem(), getDescription());
+        return Objects.hash(getId(), getCustomerId(), getSoftwareSystemId(), getDescription());
     }
 
     // Additional domain functionality

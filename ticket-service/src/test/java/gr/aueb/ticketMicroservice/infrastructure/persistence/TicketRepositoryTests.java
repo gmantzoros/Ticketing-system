@@ -50,7 +50,7 @@ public class TicketRepositoryTests extends IntegrationBase {
 
         // Verify that all retrieved tickets belong to the customer and are open
         for (Ticket ticket : openTickets) {
-            Assertions.assertEquals(10002, ticket.getCustomer(), "Ticket should belong to the customer with ID 10002");
+            Assertions.assertEquals(10002, ticket.getCustomerId(), "Ticket should belong to the customer with ID 10002");
             Assertions.assertTrue(ticket.getOpen(), "Ticket should be open");
         }
     }
@@ -66,7 +66,7 @@ public class TicketRepositoryTests extends IntegrationBase {
 
         // Verify that all retrieved tickets belong to the customer and are closed
         for (Ticket ticket : closedTickets) {
-            Assertions.assertEquals(10003, ticket.getCustomer(), "Ticket should belong to the customer with ID 10003");
+            Assertions.assertEquals(10003, ticket.getCustomerId(), "Ticket should belong to the customer with ID 10003");
             Assertions.assertFalse(ticket.getOpen(), "Ticket should be closed");
         }
     }
@@ -82,7 +82,7 @@ public class TicketRepositoryTests extends IntegrationBase {
 
         // Verify that all retrieved tickets belong to the engineer and are open
         for (Ticket ticket : openTickets) {
-            Assertions.assertEquals(10004, ticket.getEngineer(), "Ticket should belong to the engineer with ID 10004");
+            Assertions.assertEquals(10004, ticket.getEngineerId(), "Ticket should belong to the engineer with ID 10004");
             Assertions.assertTrue(ticket.getOpen(), "Ticket should be open");
         }
     }
@@ -98,7 +98,7 @@ public class TicketRepositoryTests extends IntegrationBase {
 
         // Verify that all retrieved tickets belong to the engineer and are closed
         for (Ticket ticket : closedTickets) {
-            Assertions.assertEquals(10005, ticket.getEngineer(), "Ticket should belong to the engineer with ID 10005");
+            Assertions.assertEquals(10005, ticket.getEngineerId(), "Ticket should belong to the engineer with ID 10005");
             Assertions.assertFalse(ticket.getOpen(), "Ticket should be closed");
         }
     }

@@ -43,7 +43,7 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
     findTicketById(ticketId).ifPresent(ticket -> {
         DiscussionMessage message = new DiscussionMessage();
         message.setTicket(ticket);
-        message.setUser(user_id);
+        message.setUserId(user_id);
         message.setContent(messageContent);
         message.setSentTime(LocalDateTime.now());
         ticket.addDiscussionMessage(message);

@@ -63,8 +63,8 @@ public class DiscussionMessageTest
         DiscussionMessage message = new DiscussionMessage();
         Integer expectedUser_id = 1;
 
-        message.setUser(expectedUser_id);
-        Assertions.assertEquals(expectedUser_id, message.getUser(), "User should match the set value");
+        message.setUserId(expectedUser_id);
+        Assertions.assertEquals(expectedUser_id, message.getUserId(), "User should match the set value");
     }
 
     @Test

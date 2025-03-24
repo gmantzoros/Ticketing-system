@@ -192,27 +192,27 @@ public class TicketTest {
     }
 
     @Test
-    public void testSetAndGetCustomer() {
+    public void testSetAndGetCustomerId() {
         Ticket ticket = new Ticket();
         Integer customer_id = 1; // Create a mock Customer ID
-        ticket.setCustomer(customer_id);
-        assertEquals(customer_id, ticket.getCustomer(), "The Customer should be correctly set and retrieved");
+        ticket.setCustomerId(customer_id);
+        assertEquals(customer_id, ticket.getCustomerId(), "The Customer should be correctly set and retrieved");
     }
 
     @Test
-    public void testSetAndGetEngineer() {
+    public void testSetAndGetEngineerId() {
         Ticket ticket = new Ticket();
         Integer engineer_id = 2; // Create a mock Engineer ID
-        ticket.setEngineer(engineer_id);
-        assertEquals(engineer_id, ticket.getEngineer(), "The Engineer should be correctly set and retrieved");
+        ticket.setEngineerId(engineer_id);
+        assertEquals(engineer_id, ticket.getEngineerId(), "The Engineer should be correctly set and retrieved");
     }
 
     @Test
-    public void testSetAndGetSoftwareSystem() {
+    public void testSetAndGetSoftwareSystemId() {
         Ticket ticket = new Ticket();
         Integer softwareSystem_id = 3; // Creating a mock SoftwareSystem ID
-        ticket.setSoftwareSystem(softwareSystem_id);
-        assertEquals(softwareSystem_id, ticket.getSoftwareSystem(), "The SoftwareSystem should be correctly set and retrieved");
+        ticket.setSoftwareSystemId(softwareSystem_id);
+        assertEquals(softwareSystem_id, ticket.getSoftwareSystemId(), "The SoftwareSystem should be correctly set and retrieved");
     }
 
     @Test
@@ -334,15 +334,15 @@ public class TicketTest {
         Integer s2 = 2; //SoftwareSystem id for software system 2
 
         Ticket t1 = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
-        t1.setCustomer(c1);
-        t1.setSoftwareSystem(s1);
+        t1.setCustomerId(c1);
+        t1.setSoftwareSystemId(s1);
         Ticket t2 = new Ticket(LocalDateTime.now(), null, "Diff ticket description", true, null);
         Ticket t3 = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
-        t3.setCustomer(c2);
-        t3.setSoftwareSystem(s1);
+        t3.setCustomerId(c2);
+        t3.setSoftwareSystemId(s1);
         Ticket t4 = new Ticket(LocalDateTime.now(), null, "Sample ticket description", true, null);
-        t4.setCustomer(c1);
-        t3.setSoftwareSystem(s2);
+        t4.setCustomerId(c1);
+        t3.setSoftwareSystemId(s2);
 
         //Act
         boolean res1 = t1.equals(t2);

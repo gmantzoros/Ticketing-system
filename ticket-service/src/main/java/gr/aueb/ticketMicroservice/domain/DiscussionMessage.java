@@ -70,11 +70,7 @@ public class DiscussionMessage {
         this.ticket = ticket;
     }
 
-    public Integer getUser() {
-        return userId;
-    }
+    public Integer getUserId() {return userId;}
 
-    public void setUser(Integer user_id) {
-        this.userId = user_id;
-    }
+    public void setUserId(Integer userId) {this.userId = userId;}
 }
