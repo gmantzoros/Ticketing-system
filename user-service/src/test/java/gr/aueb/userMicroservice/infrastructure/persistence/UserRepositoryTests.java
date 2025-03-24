@@ -28,12 +28,6 @@ public class UserRepositoryTests extends IntegrationBase {
     }
 
     @Test
-    public void canGetCustomersSeperately(){
-        var customerList = _userRepo.getCustomers();
-        Assertions.assertEquals(2,customerList.size());
-    }
-
-    @Test
     public void canGetCustomer(){
         //Act
         var customer = _userRepo.getCustomerById(10002);
@@ -49,12 +43,6 @@ public class UserRepositoryTests extends IntegrationBase {
         var customer = _userRepo.getCustomerById(10004);
         //Assert
         Assertions.assertNull(customer);
-    }
-
-    @Test
-    public void canGetEngineersSeperately(){
-        var customerList = _userRepo.getEngineers();
-        Assertions.assertEquals(3,customerList.size());
     }
 
     @Test

@@ -311,6 +311,14 @@ public class UserResourceTests extends IntegrationBase
 
     //====================READ====================================
     @Test
+    public void canGetCustomers()
+    {
+        when().get(API_ROOT + USER + "/customer")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
     @Transactional
     public void canGetCustomerWithCorrectId()
     {
@@ -329,6 +337,15 @@ public class UserResourceTests extends IntegrationBase
         when().get(API_ROOT + USER + "/customer/10004")
                 .then()
                 .statusCode(404); // Assert the response status
+    }
+
+
+    @Test
+    public void canGetEngineers()
+    {
+        when().get(API_ROOT + USER + "/engineer")
+                .then()
+                .statusCode(200);
     }
 
     @Test

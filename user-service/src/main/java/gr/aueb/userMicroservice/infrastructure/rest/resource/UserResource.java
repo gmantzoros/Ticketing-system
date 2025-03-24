@@ -89,6 +89,22 @@ public class UserResource
     }
 
     @GET
+    @Path("/customer")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getCustomers(){
+
+        // Check for customers
+        var customers = _userService.getCustomers();
+        if(customers.isEmpty()){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        // Return customer representation
+        var custReprList = _custMapper.toRepresentationList(customers);
+        return Response.ok(custReprList).build();
+    }
+
+    @GET
     @Path("/engineer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
@@ -103,6 +119,22 @@ public class UserResource
         // Return engineer representation
         var engRepr = _engMapper.toRepresentation(engineer);
         return Response.ok(engRepr).build();
+    }
+
+    @GET
+    @Path("/engineer")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getEngineers(){
+
+        // Check if engineer with given id exists
+        var engineers = _userService.getEngineers();
+        if(engineers.isEmpty()){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        // Return engineer representation
+        var engReprList = _engMapper.toRepresentationList(engineers);
+        return Response.ok(engReprList).build();
     }
 
     @PUT

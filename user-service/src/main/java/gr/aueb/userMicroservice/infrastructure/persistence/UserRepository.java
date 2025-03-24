@@ -12,19 +12,10 @@ import java.util.List;
 
 @RequestScoped
 public class UserRepository implements PanacheRepositoryBase<User,Integer> {
-	
-    public List<Customer> getCustomers() {
 
-        return find("Select c from Customer c").list();
-    }
 
     public Customer getCustomerById(int customerId) {
         return find("Select c from Customer c WHERE c.id=?1",customerId).firstResult();
-    }
-
-    public List<Customer> getEngineers() {
-
-        return find("Select e from Engineer e").list();
     }
 
     public Engineer getEngineerById(int enginnerId) {

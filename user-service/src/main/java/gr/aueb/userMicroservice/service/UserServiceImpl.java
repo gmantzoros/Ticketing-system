@@ -64,6 +64,22 @@ public class UserServiceImpl {
     }
 
     /**
+     * Searches database for customers
+     * @return The list of customers found
+     */
+    public List<Customer> getCustomers() {
+        return _userRepo.find("Select c from Customer c").list();
+    }
+
+    /**
+     * Searches database for engineers
+     * @return The list of engineers found
+     */
+    public List<Engineer> getEngineers() {
+        return _userRepo.find("Select e from Engineer e").list();
+    }
+
+    /**
      * Searches database for a customer with the requested id
      * @param customerId The given id
      * @return The customer that was found or null

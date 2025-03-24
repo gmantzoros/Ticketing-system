@@ -47,6 +47,19 @@ public class UserServiceImplTests extends IntegrationBase {
                 .thenThrow(new WebApplicationException("System not found", 404));
     }
 
+    //============ READING DATA =============
+    @Test
+    public void canGetCustomersSeperately(){
+        var customerList = _userService.getCustomers();
+        Assertions.assertEquals(2,customerList.size());
+    }
+
+    @Test
+    public void canGetEngineersSeperately(){
+        var enginnerList = _userService.getEngineers();
+        Assertions.assertEquals(3,enginnerList.size());
+    }
+
     //============ LOGINS ===================
     @Test
     public void canGetEngineersOfSystem(){
