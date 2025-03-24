@@ -321,4 +321,7 @@ public class TicketServiceImpl {
         _ticketRepo.deleteTicketById(ticketId);
     }
 
+    public List<Ticket> getTickets() {
+        return _ticketRepo.getTickets();
+    }
 }

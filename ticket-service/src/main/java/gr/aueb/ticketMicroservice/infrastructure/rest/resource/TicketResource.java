@@ -36,6 +36,18 @@ public class TicketResource {
     @Inject
     DiscussionMessageMapper _DiscussionMessageMapper;
 
+    //GET method to retrieve all tickets
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getAllTickets() {
+        List<Ticket> tickets = _ticketService.getTickets();
+        List<TicketRepresentation> ticketReprs = tickets.stream()
+                .map(_ticketMapper::toRepresentation)
+                .collect(Collectors.toList());
+        return Response.status(200).entity(ticketReprs).build();
+    }
+
+    //POST method to create a ticket
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
