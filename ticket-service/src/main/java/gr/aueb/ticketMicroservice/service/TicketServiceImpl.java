@@ -2,8 +2,7 @@ package gr.aueb.ticketMicroservice.service;
 
 import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
 import gr.aueb.ticketMicroservice.domain.Ticket;
-import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemClient;
-import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.client.*;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
 import gr.aueb.ticketMicroservice.domain.Task;
 import gr.aueb.ticketMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
@@ -24,6 +23,9 @@ public class TicketServiceImpl {
     @RestClient
     private SoftwareSystemClient _softwareSystemClient;
 
+    @Inject
+    @RestClient
+    private UserClient _userClient;
 //    @Inject
 //    UserRepository _userRepo;
     //todo: insert user client for communication with user microservice
@@ -66,10 +68,34 @@ public class TicketServiceImpl {
 //        return true;
 //    }
 
-    //todo: delete this when everything else is working
-    //Create a get software system by id to test the connection to the software system microservice
+    /**
+     * Retrieves the software system details from the Software System microservice.
+     *
+     * @param id The ID of the software system.
+     * @return The representation of the software system.
+     */
     public SoftwareSystemRepresentation getSoftwareSystemById(Integer id){
         return _softwareSystemClient.getSystemById(String.valueOf(id));
+    }
+
+    /**
+     * Retrieves the customer details from the User microservice.
+     *
+     * @param id The ID of the customer.
+     * @return The representation of the customer.
+     */
+    public CustomerRepresentation getCustomerById(Integer id){
+        return _userClient.getCustomerById(String.valueOf(id));
+    }
+
+    /**
+     * Retrieves the engineer details from the User microservice.
+     *
+     * @param id The ID of the engineer.
+     * @return The representation of the engineer.
+     */
+    public EngineerRepresentation getEngineerById(Integer id){
+        return _userClient.getEngineerById(String.valueOf(id));
     }
 
     /**

@@ -45,6 +45,24 @@ public class TicketResource {
         return Response.status(200).entity(_ticketService.getSoftwareSystemById(softwareSystemId)).build();
     }
 
+    //todo: delete this when everything is working
+    //Making a get request for a customer to test the connection
+    @GET
+    @Path("/customer/{customerId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getCustomerById(@PathParam("customerId") Integer customerId) {
+        return Response.status(200).entity(_ticketService.getCustomerById(customerId)).build();
+    }
+
+    //todo: delete this when everything is working
+    //Making a get request for an engineer to test the connection
+    @GET
+    @Path("/engineer/{engineerId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getEngineerById(@PathParam("engineerId") Integer engineerId) {
+        return Response.status(200).entity(_ticketService.getEngineerById(engineerId)).build();
+    }
+
     //=========================== GET TICKET ===================================================
 
     /**
