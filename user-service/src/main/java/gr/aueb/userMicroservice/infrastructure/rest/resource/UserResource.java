@@ -74,7 +74,6 @@ public class UserResource
     @GET
     @Path("/customer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
     public Response getCustomerById(@PathParam("id") int custId){
 
         // Check if customer with given id exists
@@ -107,7 +106,6 @@ public class UserResource
     @GET
     @Path("/engineer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
     public Response getEngineerById(@PathParam("id") int engId){
 
         // Check if engineer with given id exists

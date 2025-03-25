@@ -36,6 +36,17 @@ public class TicketResource {
     @Inject
     DiscussionMessageMapper _DiscussionMessageMapper;
 
+    //todo: delete this when everything is working
+    //Making a get request for a soft system to test the connection
+    @GET
+    @Path("/softwareSystem/{softwareSystemId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getSoftwareSystemById(@PathParam("softwareSystemId") Integer softwareSystemId) {
+        return Response.status(200).entity(_ticketService.getSoftwareSystemById(softwareSystemId)).build();
+    }
+
+    //=========================== GET TICKET ===================================================
+
     /**
      * Retrieves all tickets.
      * @return Response containing a list of all tickets.
@@ -48,70 +59,6 @@ public class TicketResource {
                 .map(_ticketMapper::toRepresentation)
                 .collect(Collectors.toList());
         return Response.status(200).entity(ticketReprs).build();
-    }
-
-    /**
-     * Creates a new ticket.
-     * @param ticketRepr The ticket representation containing necessary details.
-     * @return Response indicating success or failure.
-     */
-    @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Transactional
-    public Response createTicket(TicketRepresentation ticketRepr) {
-
-        if(ticketRepr == null){
-            return Response.status(400).entity("The representation object isnull.").build();
-        }
-
-        if (ticketRepr.description == null || ticketRepr.softwareSystemId == null) {
-            return Response.status(400).entity("The description or the softwareSystem is null.").build();
-        }
-
-        // Extract required values from representation
-        Ticket ticket = _ticketMapper.toEntity(ticketRepr);
-        var softSysId= ticketRepr.softwareSystemId;
-        var customerId = ticketRepr.customerId;
-
-        //var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerId);
-        //if(! creationSucceeded) return Response.status(404).entity("The specified customer or software system does not exist.").build();
-        return Response.status(201).entity("Ticket created successfully.").build();
-    }
-
-    //todo: delete this when everything is working
-    //Making a get request for a soft system to test the connection
-    @GET
-    @Path("/softwareSystem/{softwareSystemId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getSoftwareSystemById(@PathParam("softwareSystemId") Integer softwareSystemId) {
-        return Response.status(200).entity(_ticketService.getSoftwareSystemById(softwareSystemId)).build();
-    }
-
-    /**
-     * Updates the description of a ticket.
-     * @param id The ID of the ticket.
-     * @param ticketRepr The updated ticket representation.
-     * @return Response indicating success or failure.
-     */
-    @PUT
-    @Path("/{id}")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Transactional
-    public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
-        if(ticketRepr == null){
-            return Response.status(400).entity("The representation object is null.").build();
-        }
-
-        if (ticketRepr.description == null) {
-            return Response.status(400).entity("The description is null.").build();
-        }
-
-        //Update the ticket description
-        var didItUpdate = _ticketService.updateTicketDescription(id, ticketRepr.description);
-        if(! didItUpdate){
-            return Response.status(404).entity("Ticket with id " + id + " does not exist.").build();
-        }
-        return Response.status(204).build();
     }
 
     /**
@@ -231,21 +178,61 @@ public class TicketResource {
         return Response.status(200).entity(closedTicketReprs).build();
     }
 
-    /**
-     * Retrieves the performance of a specific engineer based on their closed tickets.
-     *
-     * @param engineerId The ID of the engineer.
-     */
-    @GET
-    @Path("/engineer/{engineerId}/performance")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getPerformanceByEngineerId(@PathParam("engineerId") Integer engineerId) {
+    //=========================== CREATE & UPDATE TICKET ===================================================
 
-        var performanceRepresentation = _ticketService.getPerformance(engineerId);
-        if(performanceRepresentation.solvedTickets==0){
-            return Response.status(404).build();
+    /**
+     * Creates a new ticket.
+     * @param ticketRepr The ticket representation containing necessary details.
+     * @return Response indicating success or failure.
+     */
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response createTicket(TicketRepresentation ticketRepr) {
+
+        if(ticketRepr == null){
+            return Response.status(400).entity("The representation object isnull.").build();
         }
-        return Response.status(200).entity(performanceRepresentation).build();
+
+        if (ticketRepr.description == null || ticketRepr.softwareSystemId == null) {
+            return Response.status(400).entity("The description or the softwareSystem is null.").build();
+        }
+
+        // Extract required values from representation
+        Ticket ticket = _ticketMapper.toEntity(ticketRepr);
+        var softSysId= ticketRepr.softwareSystemId;
+        var customerId = ticketRepr.customerId;
+
+        //var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerId);
+        //if(! creationSucceeded) return Response.status(404).entity("The specified customer or software system does not exist.").build();
+        return Response.status(201).entity("Ticket created successfully.").build();
+    }
+
+    /**
+     * Updates the description of a ticket.
+     * @param id The ID of the ticket.
+     * @param ticketRepr The updated ticket representation.
+     * @return Response indicating success or failure.
+     */
+    @PUT
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
+        if(ticketRepr == null){
+            return Response.status(400).entity("The representation object is null.").build();
+        }
+
+        if (ticketRepr.description == null) {
+            return Response.status(400).entity("The description is null.").build();
+        }
+
+        //Update the ticket description
+        var didItUpdate = _ticketService.updateTicketDescription(id, ticketRepr.description);
+        if(! didItUpdate){
+            return Response.status(404).entity("Ticket with id " + id + " does not exist.").build();
+        }
+        return Response.status(204).build();
     }
 
     /**
@@ -289,6 +276,49 @@ public class TicketResource {
 
         return Response.status(204).build();
     }
+
+    /**
+     * Closes a ticket.
+     * @param ticketId The ID of the ticket.
+     * @return Response indicating success or failure.
+     */
+    @PUT
+    @Path("/{ticketId}/close")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response closeTicket(@PathParam("ticketId") Integer ticketId) {
+        //Check that the ticket exist
+        Ticket ticket = _ticketService.findTicketById(ticketId);
+        if (ticket == null) {
+            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
+        }
+
+        try {
+            _ticketService.closeTicket(ticketId);
+            return Response.status(204).build();
+        } catch (IllegalStateException e) {
+            return Response.status(400).entity(e.getMessage()).build(); //All tasks must be completed before closing the ticket
+        }
+    }
+
+    /**
+     * Retrieves the performance of a specific engineer based on their closed tickets.
+     *
+     * @param engineerId The ID of the engineer.
+     */
+    @GET
+    @Path("/engineer/{engineerId}/performance")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getPerformanceByEngineerId(@PathParam("engineerId") Integer engineerId) {
+
+        var performanceRepresentation = _ticketService.getPerformance(engineerId);
+        if(performanceRepresentation.solvedTickets==0){
+            return Response.status(404).build();
+        }
+        return Response.status(200).entity(performanceRepresentation).build();
+    }
+
+    //=========================== TASK ENDPOINTS ===================================================
 
     /**
      * Retrieves the list of tasks associated with a specific ticket.
@@ -386,29 +416,7 @@ public class TicketResource {
         }
     }
 
-    /**
-     * Closes a ticket.
-     * @param ticketId The ID of the ticket.
-     * @return Response indicating success or failure.
-     */
-    @PUT
-    @Path("/{ticketId}/close")
-    @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
-    public Response closeTicket(@PathParam("ticketId") Integer ticketId) {
-        //Check that the ticket exist
-        Ticket ticket = _ticketService.findTicketById(ticketId);
-        if (ticket == null) {
-            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
-        }
-
-        try {
-            _ticketService.closeTicket(ticketId);
-            return Response.status(204).build();
-        } catch (IllegalStateException e) {
-            return Response.status(400).entity(e.getMessage()).build(); //All tasks must be completed before closing the ticket
-        }
-    }
+    //=========================== DM ENDPOINTS ===================================================
 
     /**
      * Adds a message to a ticket's discussion.
@@ -465,6 +473,7 @@ public class TicketResource {
         return Response.status(200).entity(messageReprs).build();
     }
 
+    //=========================== TICKET DELETIONS ENDPOINTS ===================================================
     /**
      * Deletes a ticket by its ID.
      *
@@ -487,4 +496,8 @@ public class TicketResource {
         _ticketService.deleteTicketById(ticketId);
         return Response.status(204).build();
     }
+
+    //ToDo: FANIS - DELETE, PathParam("custId") : Deletes open tickets for customer id - Called by User MS
+
+    //ToDo: FANIS - PUT, PathParam("engId") : Unassigns open tickets for engineer id - Called by User MS
 }

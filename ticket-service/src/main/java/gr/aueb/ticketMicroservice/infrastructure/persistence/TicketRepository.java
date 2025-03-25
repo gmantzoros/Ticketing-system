@@ -80,11 +80,14 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         });
     }
 
+    //TODO: Move to service tier
     public void deleteTicketById(Integer ticketId) {
         //First Tasks regarding this Ticket must be deleted
         getTasksByTicket(ticketId).forEach(task -> getEntityManager().remove(task));
+
         //Second DMs regarding this Ticket must be deleted
         getDiscussionMessagesByTicket(ticketId).forEach(discussionMessage -> getEntityManager().remove(discussionMessage));
+
         // Check if the ticket exists, if not throw an exception
         findTicketById(ticketId).ifPresentOrElse(this::delete, () -> {
             throw new IllegalArgumentException("Ticket not found");
