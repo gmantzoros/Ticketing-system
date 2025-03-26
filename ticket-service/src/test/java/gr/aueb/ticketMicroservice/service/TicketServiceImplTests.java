@@ -96,4 +96,25 @@ public class TicketServiceImplTests extends IntegrationBase {
         Assertions.assertEquals(0f,performanceEmpty.rating);
         Assertions.assertNull(performanceEmpty.averageTime);
     }
+
+    //============== DELETIONS =====================
+    @Test
+    @Transactional
+    public void canDeleteOpenTickets(){
+
+        // Customer 10003 starts with 3 closed and 1 open ticket
+        var open = _ticketRepo.getOpenTicketsByCustomer(10003);
+        var closed = _ticketRepo.getClosedTicketsByCustomer(10003);
+        Assertions.assertEquals(1,open.size());
+        Assertions.assertEquals(3,closed.size());
+
+        // Delete ONLY the open tickets
+        _ticketService.deleteOpenTicketsOfCustomer(10003);
+
+        // Verify deletion of the one open ticket, while the closed ones remain
+        open = _ticketRepo.getOpenTicketsByCustomer(10003);
+        closed = _ticketRepo.getClosedTicketsByCustomer(10003);
+        Assertions.assertEquals(0,open.size());
+        Assertions.assertEquals(3,closed.size());
+    }
 }

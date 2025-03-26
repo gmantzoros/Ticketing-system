@@ -516,7 +516,24 @@ public class TicketResource {
         return Response.status(204).build();
     }
 
-    //ToDo: FANIS - DELETE, PathParam("custId") : Deletes open tickets for customer id - Called by User MS
+    /**
+     * Deletes the open tickets of a customer, if they exist
+     * @param custId The ID of the reuested customer
+     * @return
+     */
+    @DELETE
+    @Path("/openTickets/{custId}")
+    @Transactional
+    public Response deleteOpenTicketsOfCustomer(@PathParam("custId") Integer custId) {
+        //If the id is <0 then return bad request
+        if (custId <= 0) {
+            return Response.status(400).entity("The customer id is invalid.").build();
+        }
+
+        // dDelete the open tickets of this customer (if they exist)
+        _ticketService.deleteOpenTicketsOfCustomer(custId);
+        return Response.status(204).build();
+    }
 
     //ToDo: FANIS - PUT, PathParam("engId") : Unassigns open tickets for engineer id - Called by User MS
 }

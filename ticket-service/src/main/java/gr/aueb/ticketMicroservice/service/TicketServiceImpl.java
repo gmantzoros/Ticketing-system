@@ -133,6 +133,12 @@ public class TicketServiceImpl {
         return true;
     }
 
+    //======================== GET TICKETS =======================================
+
+    public List<Ticket> getTickets() {
+        return _ticketRepo.getTickets();
+    }
+
     /**
      * Retrieves a list of open tickets associated with a specific customer.
      *
@@ -201,6 +207,8 @@ public class TicketServiceImpl {
             _ticketRepo.persist(ticket);
         });
     }
+
+    //==================== TASK-RELATED ========================================
 
     /**
      * Retrieves a list of tasks associated with a specific ticket.
@@ -295,6 +303,7 @@ public class TicketServiceImpl {
         });
     }
 
+    //==================== DM-RELATED ========================================
     /**
      * Adds a discussion message to a ticket.
      *
@@ -325,21 +334,6 @@ public class TicketServiceImpl {
     public List<DiscussionMessage> getDiscussionMessagesByTicket(Integer ticketId) {
         return _ticketRepo.getDiscussionMessagesByTicket(ticketId);
     }
-
-    /**
-     * Deletes a ticket by its ID.
-     *
-     * @param ticketId The ID of the ticket to be deleted.
-     */
-    public void deleteTicketById(Integer ticketId) {
-        _ticketRepo.deleteTicketById(ticketId);
-    }
-
-    public List<Ticket> getTickets() {
-        return _ticketRepo.getTickets();
-    }
-
-    //Todo: calculate performance metrics
 
     public PerformanceRepresentation getPerformance(int engId){
 
@@ -374,4 +368,30 @@ public class TicketServiceImpl {
 
         return performanceRepresentation;
     }
+
+    //================================== TICKET DELETIONS =========================================
+    /**
+     * Deletes  tickets of a customer
+     * @param custId The ID of the customer whose tickets will be deleted
+     */
+    public void deleteOpenTicketsOfCustomer(Integer custId) {
+
+        //FInd open tickets
+        var openTickets = _ticketRepo.getOpenTicketsByCustomer(custId);
+
+        // delete them one by one along with their tasks
+        for (Ticket ticket : openTickets) {
+            _ticketRepo.deleteTicketById(ticket.getId());
+        }
+    }
+
+    /**
+     * Deletes a ticket by its ID.
+     *
+     * @param ticketId The ID of the ticket to be deleted.
+     */
+    public void deleteTicketById(Integer ticketId) {
+        _ticketRepo.deleteTicketById(ticketId);
+    }
+
 }

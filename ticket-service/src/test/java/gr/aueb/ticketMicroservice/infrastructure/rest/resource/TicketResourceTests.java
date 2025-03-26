@@ -902,4 +902,15 @@ public class TicketResourceTests extends IntegrationBase {
                 .then()
                 .statusCode(404);
     }
+
+    // Tests for /openTickets/{custId}
+    @Test
+    public void canDeleteOpenTicketsOfCustomer() {
+        given()
+                .when()
+                .delete(API_ROOT + TICKET + "/openTickets/10003")
+                .then()
+                .statusCode(204);
+    }
+
 }
