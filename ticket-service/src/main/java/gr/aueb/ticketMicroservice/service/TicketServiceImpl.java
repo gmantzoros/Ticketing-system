@@ -19,16 +19,15 @@ import java.util.Optional;
 @RequestScoped
 public class TicketServiceImpl {
 
+    //Inject rest client for software system microservice
     @Inject
     @RestClient
     private SoftwareSystemClient _softwareSystemClient;
 
+    //Inject rest client for user microservice
     @Inject
     @RestClient
     private UserClient _userClient;
-//    @Inject
-//    UserRepository _userRepo;
-    //todo: insert user client for communication with user microservice
 
     @Inject
     TicketRepository _ticketRepo;
@@ -142,10 +141,9 @@ public class TicketServiceImpl {
      */
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
 
-//        //Find customer with the requested id
-//        Customer customer = (Customer) _userRepo.findById(customerId);
-//        if (customer == null) return null;
-        //todo: communicate to user microservice to find customer
+        //Communicate with user microservice to find customer to ensure database integrity
+        //Make sure the customer that has customerID exists
+        if (_userClient.getCustomerById(String.valueOf(customerId)) == null) return null;
 
         return _ticketRepo.getOpenTicketsByCustomer(customerId);
     }
@@ -157,13 +155,8 @@ public class TicketServiceImpl {
      * @return A list of closed tickets, or null if the customer is not found.
      */
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
-
-//        //Find customer with the requested id
-//        Customer customer = (Customer) _userRepo.findById(customerId);
-//        if (customer == null) return null;
-
-        //todo: communicate to user microservice to find customer
-
+        //Return the closed tickets of the Customer.
+        //Customer may not exist, but we still want to return the archived tickets
         return _ticketRepo.getClosedTicketsByCustomer(customerId);
     }
 
@@ -175,11 +168,9 @@ public class TicketServiceImpl {
      */
     public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
 
-//        //Find engineer with the requested id
-//        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
-//        if (engineer == null) return null;
-
-        //todo: communicate to user microservice to find engineer
+        //Communicate with user microservice to find engineer to ensure database integrity
+        //Make sure the engineer that has engineerId exists
+        if (_userClient.getEngineerById(String.valueOf(engineerId)) == null) return null;
 
         return _ticketRepo.getOpenTicketsByEngineer(engineerId);
     }
@@ -191,13 +182,8 @@ public class TicketServiceImpl {
      * @return A list of closed tickets, or null if the engineer is not found.
      */
     public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
-
-//        //Find engineer with the requested id
-//        Engineer engineer = (Engineer) _userRepo.findById(engineerId);
-//        if (engineer == null) return null;
-
-        //todo: communicate to user microservice to find engineer
-
+        //Return the closed tickets of the Engineer.
+        //Engineer may not exist, but we still want to return the archived tickets
         return _ticketRepo.getClosedTicketsByEngineer(engineerId);
     }
 
