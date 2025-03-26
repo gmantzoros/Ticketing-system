@@ -17,8 +17,6 @@ public class TicketRepositoryTests extends IntegrationBase {
 
     //SUT
     private final TicketRepository _ticketRepo =  new TicketRepository();
-    //private final UserRepository _userRepo = new UserRepository();
-    //private final SoftwareSystemRepository _softRepo = new SoftwareSystemRepository();
 
     @Test
     public void importIsOK(){

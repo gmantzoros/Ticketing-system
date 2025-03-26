@@ -221,6 +221,7 @@ public class TicketResource {
         var softSysId= ticketRepr.softwareSystemId;
         var customerId = ticketRepr.customerId;
 
+        //todo: check if the customer and software system exist
         //var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerId);
         //if(! creationSucceeded) return Response.status(404).entity("The specified customer or software system does not exist.").build();
         return Response.status(201).entity("Ticket created successfully.").build();
