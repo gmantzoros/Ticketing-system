@@ -2,11 +2,9 @@ package gr.aueb.userMicroservice.infrastructure.client;
 
 import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 @ApplicationScoped
@@ -17,4 +15,8 @@ public interface TicketClient {
     @Path("ticket/engineer/{engineerId}/performance")
     @Produces(MediaType.APPLICATION_JSON)
     public PerformanceRepresentation getPerformanceByEngineerId(@PathParam("engineerId") Integer engineerId);
+
+    @DELETE
+    @Path("ticket/openTickets/{custId}")
+    public Response deleteOpenTicketsOfCustomer(@PathParam("custId") Integer custId);
 }

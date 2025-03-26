@@ -302,7 +302,7 @@ public class UserResource
         //Reject invalid ids
         if(custId<=0) return Response.status(400).build(); //Invalid id is BadRequest
 
-        // Try to get Engineer with engId
+        // Try to get Customer with customerId
         var customer = _userService.getCustomerById(custId);
         if(customer ==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound

@@ -13,6 +13,7 @@ import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRe
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
@@ -219,8 +220,13 @@ public class UserServiceImpl {
         //ToDo:First we delete the dms that belong to the specific customer (api call)
         //_ticketRepo.deleteMessagesByUserId(custId);
 
-        //ToDo:Go to every ticket that this customer has and null its field (api call)
-        //_ticketRepo.unassignCustomerFromTickets(custId);
+        // Delete customer's open tickets
+        try{
+            _ticketClient.deleteOpenTicketsOfCustomer(custId);
+        }
+        catch (WebApplicationException | ProcessingException ex){
+            return;
+        }
 
         //Delete the user
         _userRepo.deleteById(custId);
