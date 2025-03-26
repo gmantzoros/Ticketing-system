@@ -4,7 +4,9 @@ package gr.aueb.userMicroservice.infrastructure.rest.resource;
 import gr.aueb.userMicroservice.IntegrationBase;
 import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemClient;
 import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemRepresentation;
+import gr.aueb.userMicroservice.infrastructure.client.TicketClient;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
+import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -15,6 +17,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+
+import java.time.Duration;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
@@ -40,19 +44,35 @@ public class UserResourceTests extends IntegrationBase
     @RestClient
     private SoftwareSystemClient _softwareSystemClientMock;
 
+    @InjectMock
+    @RestClient
+    private TicketClient _ticketClientMock;
+
     @BeforeEach
     public void setup2() {
 
+        // setup mock behavior - software system client
         var softSysRepr = new SoftwareSystemRepresentation();
         softSysRepr.id = 10002;
         softSysRepr.systemName="Ubuntu";
 
-        // setup mock behavior
         Mockito.when(_softwareSystemClientMock.getSystemById("10002"))
                 .thenReturn(softSysRepr);
 
         Mockito.when(_softwareSystemClientMock.getSystemById("9999"))
                 .thenThrow(new WebApplicationException("System not found", 404));
+
+        // setup mock behavior - ticket client
+        var performanceRepr = new PerformanceRepresentation();
+        performanceRepr.averageTime = Duration.ofMinutes(60);
+        performanceRepr.solvedTickets = 5;
+        performanceRepr.rating = 4f;
+
+        Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10005))
+                .thenReturn(performanceRepr);
+
+        Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10006))
+                .thenThrow(new WebApplicationException("Engineer performance not found", 404));
     }
 
 
@@ -587,8 +607,7 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(404);
     }
 
-    //ToDo: Uncomment when rest client is ready (mockito required)
-    /*@Test
+    @Test
     void canUpdatePerformance() {
         // Note: Engineer #10005 has 2 closed tickets in the seeded dB
         when().get(API_ROOT + USER + "/engineer/10005/performance")
@@ -597,11 +616,11 @@ public class UserResourceTests extends IntegrationBase
 
         //Verify that the new performance is in the dB
         var performanceInDb = _userRepo.getEngineerPerformance(10005);
-        Assertions.assertEquals(2,performanceInDb.getSolvedTickets());
-        Assertions.assertEquals(6,performanceInDb.getRating());
-        Assertions.assertEquals(Duration.ofDays(6),performanceInDb.getAverageTime());
+        Assertions.assertEquals(5,performanceInDb.getSolvedTickets());
+        Assertions.assertEquals(4f,performanceInDb.getRating());
+        Assertions.assertEquals(Duration.ofMinutes(60),performanceInDb.getAverageTime());
+    }
 
-    }*/
 
     @Test
     void cannotUpdatePerformanceOfEngineerWithNoClosedTickets() {

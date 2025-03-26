@@ -4,7 +4,9 @@ package gr.aueb.userMicroservice.service;
 import gr.aueb.userMicroservice.IntegrationBase;
 import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemClient;
 import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemRepresentation;
+import gr.aueb.userMicroservice.infrastructure.client.TicketClient;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
+import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -15,6 +17,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+
+import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,6 +32,10 @@ public class UserServiceImplTests extends IntegrationBase {
     @InjectMock
     @RestClient
     private SoftwareSystemClient _softwareSystemClientMock;
+
+    @InjectMock
+    @RestClient
+    private TicketClient _ticketClientMock;
 
     private final UserRepository _userRepo =  new UserRepository();
 
@@ -45,6 +53,18 @@ public class UserServiceImplTests extends IntegrationBase {
 
         Mockito.when(_softwareSystemClientMock.getSystemById("9999"))
                 .thenThrow(new WebApplicationException("System not found", 404));
+
+        // setup mock behavior - ticket client
+        var performanceRepr = new PerformanceRepresentation();
+        performanceRepr.averageTime = Duration.ofMinutes(60);
+        performanceRepr.solvedTickets = 5;
+        performanceRepr.rating = 4f;
+
+        Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10005))
+                .thenReturn(performanceRepr);
+
+        Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10006))
+                .thenThrow(new WebApplicationException("Engineer performance not found", 404));
     }
 
     //============ READING DATA =============
@@ -60,7 +80,7 @@ public class UserServiceImplTests extends IntegrationBase {
         Assertions.assertEquals(3,enginnerList.size());
     }
 
-    //============ LOGINS ===================
+    //============ GETTING USERS ===================
     @Test
     public void canGetEngineersOfSystem(){
         var engineersList  = _userService.getEngineersOfSoftSystem(10001);
@@ -166,6 +186,38 @@ public class UserServiceImplTests extends IntegrationBase {
         var res = _userService.updateSoftSysOfEngineer(10004,9999);
         assertFalse(res);
     }
+
+    //============ PERFORMANCE-RELATED ===================
+    @Test
+    @Transactional
+    public void canUpdatePerformance(){
+
+        var res = _userService.updatePerformanceOfEngineer(10005);
+        assertTrue(res);
+
+        //Verify that the new performance is in the dB
+        var performanceInDb = _userRepo.getEngineerPerformance(10005);
+        Assertions.assertEquals(5,performanceInDb.getSolvedTickets());
+        Assertions.assertEquals(4f,performanceInDb.getRating());
+        Assertions.assertEquals(Duration.ofMinutes(60),performanceInDb.getAverageTime());
+    }
+
+    @Test
+    public void cannotUpdatePerformanceOnNonExistingEngineer(){
+
+        // engineer exists but soft sys with id 9999 does not
+        var res = _userService.updatePerformanceOfEngineer(600);
+        assertFalse(res);
+    }
+
+    @Test
+    public void cannotUpdatePerformanceOnFailedApiCall(){
+
+        // Engineer 10006 exists but the api call is mocked to fail
+        var res = _userService.updatePerformanceOfEngineer(10006);
+        assertFalse(res);
+    }
+
 
     //============ DELETIONS ===================
     //ToDo: Handle deletions

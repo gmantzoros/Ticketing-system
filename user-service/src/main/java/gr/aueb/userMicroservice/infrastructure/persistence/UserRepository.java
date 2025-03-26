@@ -45,17 +45,7 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         persistAndFlush(existingUser);
     }
 
-    public boolean setEngineerPerformance(int engId, Performance newPerf){
 
-        //get engineer
-        var existingEng = getEngineerById(engId);
-        if(existingEng ==null) return false;
-
-        //set performance of engineer
-        existingEng.setPerformance(newPerf);
-        persistAndFlush(existingEng);
-        return true;
-    }
 
     public Performance getEngineerPerformance(int engineerId){
 
