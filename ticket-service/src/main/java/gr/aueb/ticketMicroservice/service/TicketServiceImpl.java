@@ -141,7 +141,7 @@ public class TicketServiceImpl {
      */
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
 
-        //Communicate with user microservice to find customer
+        //Communicate with user microservice to find customer to ensure database integrity
         //Make sure the customer that has customerID exists
         if (_userClient.getCustomerById(String.valueOf(customerId)) == null) return null;
 
@@ -155,11 +155,8 @@ public class TicketServiceImpl {
      * @return A list of closed tickets, or null if the customer is not found.
      */
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
-
-        //Communicate with user microservice to find customer
-        //Make sure the customer that has customerID exists
-        if (_userClient.getCustomerById(String.valueOf(customerId)) == null) return null;
-
+        //Return the closed tickets of the Customer.
+        //Customer may not exist, but we still want to return the archived tickets
         return _ticketRepo.getClosedTicketsByCustomer(customerId);
     }
 
@@ -171,7 +168,7 @@ public class TicketServiceImpl {
      */
     public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
 
-        //Communicate with user microservice to find engineer
+        //Communicate with user microservice to find engineer to ensure database integrity
         //Make sure the engineer that has engineerId exists
         if (_userClient.getEngineerById(String.valueOf(engineerId)) == null) return null;
 
@@ -185,11 +182,8 @@ public class TicketServiceImpl {
      * @return A list of closed tickets, or null if the engineer is not found.
      */
     public List<Ticket> getClosedTicketsByEngineer(Integer engineerId) {
-
-        //Communicate with user microservice to find engineer
-        //Make sure the engineer that has engineerId exists
-        if (_userClient.getEngineerById(String.valueOf(engineerId)) == null) return null;
-
+        //Return the closed tickets of the Engineer.
+        //Engineer may not exist, but we still want to return the archived tickets
         return _ticketRepo.getClosedTicketsByEngineer(engineerId);
     }
 

@@ -135,7 +135,7 @@ public class TicketResource {
         // Get closed tickets for requested customer
         List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
         if (closedTickets == null) {
-            return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+            return Response.status(404).entity("Tickets with Customer ID: " + customerId + " do not exist.").build();
         }
 
         // Return the ticket list representation
@@ -185,7 +185,7 @@ public class TicketResource {
         // Get closed tickets for requested engineer
         List<Ticket> closedTickets = _ticketService.getClosedTicketsByEngineer(engineerId);
         if (closedTickets == null) {
-            return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
+            return Response.status(404).entity("Tickets with Engineer ID: " + engineerId + " do not exist.").build();
         }
 
         // Return the ticket list representation
