@@ -24,7 +24,12 @@ public class SoftwareSystemResource {
 
     @Inject
     SoftwareSystemMapper _softwareSysMapper;
-    
+
+    /**
+     * Creates a new software system
+     * @param softwareSystemRepresentation The details of the soft system to be created.
+     * @return Response
+     */
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
@@ -42,7 +47,11 @@ public class SoftwareSystemResource {
         return Response.status(Response.Status.CREATED).entity(softwareSystemRepresentation).build();
 
     }
-    
+
+    /**
+     * Returns all software systems
+     * @return Response
+     */
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAllSoftwareSystems() {
@@ -54,14 +63,19 @@ public class SoftwareSystemResource {
         List<SoftwareSystemRepresentation> representations = Mappers.getMapper(SoftwareSystemMapper.class).toSoftSystemRepresentationList(softwareSystems);
         return Response.ok(representations).build();
     }
-    
+
+    /**
+     * Returns the software system with the requested id, if it exists.
+     * @param Id The requested id
+     * @return A response containing the system
+     */
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
     public Response getSystemById(@PathParam("id") String Id){
     	
-    	// Check if param can be parsed as integer
+    	// Check if the parameter can be parsed as integer
         int systemId;
         try {
             systemId = Integer.parseInt(Id);
@@ -69,18 +83,23 @@ public class SoftwareSystemResource {
             return Response.status(Response.Status.BAD_REQUEST).entity("Invalid System ID").build();
         }
 
-        // Search for system with specified id
+        // Search for a system with specified id in the database
         var system = _softSysService.findSystemById(systemId);
         if(system==null){
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
         // Prepare representation and return Ok
-        var systRepr = Mappers.getMapper(SoftwareSystemMapper.class).toRepresentation(system);
-
-        return Response.ok(systRepr).build();
+        var systemRepresentation = Mappers.getMapper(SoftwareSystemMapper.class).toRepresentation(system);
+        return Response.ok(systemRepresentation).build();
     }
-    
+
+    /**
+     * Updates a software system of the specified id, if it exists.
+     * @param id The requested Id
+     * @param systRepr The system representation of the new system .
+     * @return A response based on the result.
+     */
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -107,6 +126,11 @@ public class SoftwareSystemResource {
         return Response.status(204).build();
     }
 
+    /**
+     * Deletes the software system of the specified id, if it exists.
+     * @param systemId The requested Id
+     * @return A response based on the result.
+     */
     @DELETE
     @Path("{systemId}")
     @Transactional
@@ -117,7 +141,6 @@ public class SoftwareSystemResource {
         	return Response.status(400).build(); 
         }
 
-        //TODO: Offer system deletions after all services are available
         var wasDeletedSuccesfully = _softSysService.tryDeleteSystemById(systemId);
 
         if(! wasDeletedSuccesfully) return Response.status(404).build();

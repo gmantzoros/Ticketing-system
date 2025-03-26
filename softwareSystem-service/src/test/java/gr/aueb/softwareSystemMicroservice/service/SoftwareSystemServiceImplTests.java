@@ -40,6 +40,9 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
 
         Mockito.doThrow(webException).when(_userClientMock).unassignEngineerSoftwareSystem(9999);
 
+        //This exists but for the sake of testing we return web exception
+        Mockito.doThrow(webException).when(_userClientMock).unassignEngineerSoftwareSystem(10002);
+
     }
 
     //=================== DELETIONS =======================
@@ -73,7 +76,7 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
     @Transactional
     public void cannotDeleteNonExistentSystem() {
         // Delete the system
-        var succeededInDeletion = softwareSystemService.tryDeleteSystemById(9999);
+        var succeededInDeletion = softwareSystemService.tryDeleteSystemById(10002);
         Assertions.assertFalse(succeededInDeletion);
 
         // System count is still 2

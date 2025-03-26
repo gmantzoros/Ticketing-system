@@ -7,6 +7,7 @@ import gr.aueb.softwareSystemMicroservice.infrastructure.persistence.SoftwareSys
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
@@ -17,8 +18,6 @@ public class SoftwareSystemServiceImpl {
 
     @Inject
     SoftwareSystemRepository _softwareSysRepo;
-
-    //TODO: Inject rest client to ticket repo
 
     @Inject
     @RestClient
@@ -88,12 +87,14 @@ public class SoftwareSystemServiceImpl {
         if(system==null) return false;
 
         try{
+            // Unassign the engineers assigned on this system
             _userClient.unassignEngineerSoftwareSystem(systemId);
-
-            //TODO: Remove the system from the tickets, tickets need to stay for archive purposes
-            //_ticketRepo.unassignSystemFromTickets(systemId);
+            //Note: tickets stay for archive purposes
         }
         catch (WebApplicationException e){
+            return false;
+        }
+        catch (ProcessingException e) { // Handle connection refused
             return false;
         }
 
