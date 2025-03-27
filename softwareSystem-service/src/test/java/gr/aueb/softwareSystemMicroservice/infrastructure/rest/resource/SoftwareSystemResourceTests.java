@@ -8,6 +8,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
@@ -24,7 +25,8 @@ import static io.restassured.RestAssured.when;
 @QuarkusTest
 public class SoftwareSystemResourceTests extends IntegrationBase{
 	
-	public static String API_ROOT  = "http://localhost:8081";
+	//Note: 8081 is the default port that quarkus tests are run on
+    public static String API_ROOT  = "http://localhost:8081";
     public static final String System = "/softwareSystem";
     
     @Inject
@@ -38,9 +40,12 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     public void setup2(){
 
         var webException = new WebApplicationException(" not found", 404);
+        var processExcpetion = new ProcessingException("");
 
         // setup mock behavior
         Mockito.doNothing().when(_userClientMock).unassignEngineerSoftwareSystem(10001);
+        Mockito.doThrow(processExcpetion)
+                .when(_userClientMock).unassignEngineerSoftwareSystem(10003);
 
         Mockito.doThrow(webException).when(_userClientMock).unassignEngineerSoftwareSystem(9999);
 
@@ -71,7 +76,8 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
         Assertions.assertNotNull(softwareSystemRepository.find("systemName","TestSystem").firstResult());
         
         var systemCount = softwareSystemRepository.count();
-        Assertions.assertEquals(4,systemCount); //Another system was added to the db (2 already existed).
+        //Another system was added to the db (3 already existed).
+        Assertions.assertEquals(4,systemCount);
     }
     
     @Test
@@ -87,8 +93,9 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
             .statusCode(400);
         
         var systemCount = softwareSystemRepository.count();
-        Assertions.assertEquals(3,systemCount); //No system was added to the db (2 already existed).
-        
+        //No system was added to the db (3 already existed).
+        Assertions.assertEquals(3,systemCount);
+
     }
     
     @Test
@@ -127,7 +134,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
             .response();
         
         List<Map<String, Object>> softwareSystems = response.jsonPath().getList("$");
-        Assertions.assertEquals(3, softwareSystems.size()); // 2 in the db
+        Assertions.assertEquals(3, softwareSystems.size()); // 3 in the db
     }
     
     @Test
@@ -279,7 +286,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     @Transactional
     void canDeleteExistingSystem() {
     	
-    	// count should be 2
+    	// count should be 3 at the start
     	Assertions.assertEquals(3, softwareSystemRepository.count());
     	
         // System existed before deletion
@@ -289,7 +296,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
                 .then()
                 .statusCode(204);
         	
-        //count should be 1 now
+        //count should be 2 now
         Assertions.assertEquals(2, softwareSystemRepository.count());
     }
     
@@ -309,6 +316,14 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
         when().delete(API_ROOT + System + "/5000") //non existent id
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    void cannotDeleteSystemWithNonExistentIdWhenTimeoutOccurred() {
+
+        when().delete(API_ROOT + System + "/10003") //non existent id
+                .then()
+                .statusCode(504);
     }
 
 

@@ -24,7 +24,7 @@ public class SoftwareSystemRepositoryTests extends IntegrationBase{
     @Test
     public void canGetSystems() {
         var systems = _softwareSysRepo.getSystems();
-        Assertions.assertEquals(3, systems.size(), "There should be 2 systems in the database");
+        Assertions.assertEquals(3, systems.size(), "There should be 3 systems in the database");
     }
     
     @Test

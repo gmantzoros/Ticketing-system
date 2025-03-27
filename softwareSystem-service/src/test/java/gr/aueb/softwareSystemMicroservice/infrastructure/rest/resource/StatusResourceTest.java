@@ -1,7 +1,6 @@
 package gr.aueb.softwareSystemMicroservice.infrastructure.rest.resource;
 
 import static io.restassured.RestAssured.when;
-import static io.restassured.RestAssured.given;
 
 import org.junit.jupiter.api.Test;
 

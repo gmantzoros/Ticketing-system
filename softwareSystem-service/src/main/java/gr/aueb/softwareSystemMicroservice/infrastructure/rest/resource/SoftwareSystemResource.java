@@ -4,6 +4,7 @@ import gr.aueb.softwareSystemMicroservice.domain.SoftwareSystem;
 import gr.aueb.softwareSystemMicroservice.infrastructure.rest.representation.SoftwareSystemMapper;
 import gr.aueb.softwareSystemMicroservice.infrastructure.rest.representation.SoftwareSystemRepresentation;
 import gr.aueb.softwareSystemMicroservice.services.SoftwareSystemServiceImpl;
+import gr.aueb.softwareSystemMicroservice.util.CallServiceResult;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -141,9 +142,17 @@ public class SoftwareSystemResource {
         	return Response.status(400).build(); 
         }
 
-        var wasDeletedSuccesfully = _softSysService.tryDeleteSystemById(systemId);
+        // try to delete
+        var deletionResult = _softSysService.tryDeleteSystemById(systemId);
 
-        if(! wasDeletedSuccesfully) return Response.status(404).build();
+        if(deletionResult == CallServiceResult.FAILURE){
+            return Response.status(404).entity("system not found").build();
+        }
+
+        if(deletionResult == CallServiceResult.TIMEOUT){
+            return Response.status(504).entity("User microservice timed out").build();
+        }
+
         return Response.status(204).build();
     }
 }

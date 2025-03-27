@@ -4,6 +4,7 @@ import gr.aueb.softwareSystemMicroservice.domain.SoftwareSystem;
 
 import gr.aueb.softwareSystemMicroservice.infrastructure.client.UserClient;
 import gr.aueb.softwareSystemMicroservice.infrastructure.persistence.SoftwareSystemRepository;
+import gr.aueb.softwareSystemMicroservice.util.CallServiceResult;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -80,11 +81,11 @@ public class SoftwareSystemServiceImpl {
      * @return Whether the operation was successful
      */
     @Transactional
-    public boolean tryDeleteSystemById(int systemId){
+    public CallServiceResult tryDeleteSystemById(int systemId){
 
         // Check if the requested id exists
         var system = _softwareSysRepo.findById(systemId);
-        if(system==null) return false;
+        if(system==null) return CallServiceResult.FAILURE;
 
         try{
             // Unassign the engineers assigned on this system
@@ -92,17 +93,17 @@ public class SoftwareSystemServiceImpl {
             //Note: tickets stay for archive purposes
         }
         catch (WebApplicationException e){
-            return false;
+            return CallServiceResult.FAILURE;
         }
         catch (ProcessingException e) { // Handle connection refused
-            return false;
+            return CallServiceResult.TIMEOUT;
         }
 
         // Delete the system
         _softwareSysRepo.getEntityManager().remove(system);
         _softwareSysRepo.getEntityManager().flush();
         _softwareSysRepo.getEntityManager().detach(system);
-        return true;
+        return CallServiceResult.SUCCESS;
     }
 
 }
