@@ -45,8 +45,6 @@ public class UserRepository implements PanacheRepositoryBase<User,Integer> {
         persistAndFlush(existingUser);
     }
 
-
-
     public Performance getEngineerPerformance(int engineerId){
 
         if(engineerId<=0) return null;

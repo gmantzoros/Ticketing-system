@@ -219,37 +219,4 @@ public class UserRepositoryTests extends IntegrationBase {
         // Assert
         Assertions.assertNull(nullPerformance);
     }
-
-    //TODO: add tests on setting performance
-    /*@Test
-    @Transactional
-    public void canSetPerformanceWithEngineerId() {
-        //Arrange
-        var newPerf = new Performance(8, Duration.ofDays(3),4);
-
-        // Act
-        var result = _userRepo.setEngineerPerformance(10004,newPerf);
-
-        // Assert
-        Assertions.assertTrue(result);
-
-        //Verify that the values have changed
-        var perfFromDb = _userRepo.getEngineerById(10004).getPerformance();
-        Assertions.assertEquals(newPerf.getSolvedTickets(), perfFromDb.getSolvedTickets());
-        Assertions.assertEquals(newPerf.getRating()       , perfFromDb.getRating());
-        Assertions.assertEquals(newPerf.getAverageTime()  , perfFromDb.getAverageTime());
-    }
-
-    @Test
-    @Transactional
-    public void cannotSetPerformanceWithInvalidEngineerId() {
-        //Arrange
-        var newPerf = new Performance(8, Duration.ofDays(3),4);
-        // Act
-        var result = _userRepo.setEngineerPerformance(8888,newPerf);
-        // Assert
-        Assertions.assertFalse(result);
-    }*/
-
-    
 }

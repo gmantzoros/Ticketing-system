@@ -62,21 +62,5 @@ public class Performance {
     public void setSolvedTickets(int solvedTickets) {
         this.solvedTickets = solvedTickets;
     }
-    
-    // rating needs Float.compare and solvedTickets needs ==
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Performance that = (Performance) o;
-        return Float.compare(that.rating, rating) == 0 && 
-                averageTime.equals(that.averageTime) &&   
-                solvedTickets == that.solvedTickets; 
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(rating, averageTime, solvedTickets);
-    }
 
 }
