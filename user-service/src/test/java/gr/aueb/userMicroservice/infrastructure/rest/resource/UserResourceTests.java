@@ -11,6 +11,7 @@ import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
@@ -56,6 +57,9 @@ public class UserResourceTests extends IntegrationBase
         softSysRepr.id = 10002;
         softSysRepr.systemName="Ubuntu";
 
+        Mockito.when(_softwareSystemClientMock.getSystemById("10001"))
+                .thenThrow(new ProcessingException(""));
+
         Mockito.when(_softwareSystemClientMock.getSystemById("10002"))
                 .thenReturn(softSysRepr);
 
@@ -73,6 +77,9 @@ public class UserResourceTests extends IntegrationBase
 
         Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10006))
                 .thenThrow(new WebApplicationException("Engineer performance not found", 404));
+
+        Mockito.when(_ticketClientMock.deleteOpenTicketsOfCustomer(10003))
+                .thenThrow(new ProcessingException(""));
     }
 
 
@@ -333,10 +340,13 @@ public class UserResourceTests extends IntegrationBase
     @Test
     public void canGetCustomers()
     {
+        assertEquals(6,_userRepo.count());
+
         when().get(API_ROOT + USER + "/customer")
                 .then()
                 .statusCode(200);
     }
+
 
     @Test
     @Transactional
@@ -566,6 +576,15 @@ public class UserResourceTests extends IntegrationBase
                 .statusCode(400);
     }
 
+    @Test
+    void cannotUpdateSoftSysOnTimeout() {
+
+        // soft sys 10001 mocked to simulate a timeout case
+        when().put(API_ROOT + USER + "/engineer/10004/softSystem/10001")
+                .then()
+                .statusCode(504);
+    }
+
 
 
     //==================== UNASSIGN SYSTEM ====================================
@@ -781,6 +800,20 @@ public class UserResourceTests extends IntegrationBase
 
         //Double-Check dB that customer does not exist anymore
         Assertions.assertNull(_userRepo.getCustomerById(10002));
+    }
+
+    @Test
+    void cannotDeleteCustomerOnTimeout() {
+
+        //Customer existed before deletion
+        Assertions.assertNotNull(_userRepo.getCustomerById(10003));
+
+        when().delete(API_ROOT + USER + "/customer/10003")
+                .then()
+                .statusCode(504);
+
+        //Double-Check dB that customer still exists
+        Assertions.assertNotNull(_userRepo.getCustomerById(10003));
     }
 
 

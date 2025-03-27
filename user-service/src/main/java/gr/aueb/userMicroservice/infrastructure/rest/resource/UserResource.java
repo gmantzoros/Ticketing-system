@@ -240,7 +240,6 @@ public class UserResource
         return Response.status(204).build();
     }
 
-    //ToDo: Re-Test after the rest client is setup in user service
     @GET
     @Path("/engineer/{engId}/performance")
     @Transactional
@@ -285,6 +284,7 @@ public class UserResource
         return Response.status(200).entity("User exists and is logged in.").build();
     }
 
+
     @DELETE
     @Path("/engineer/{engId}")
     @Transactional
@@ -318,7 +318,13 @@ public class UserResource
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        _userService.deleteCustomerById(custId);
+        var deletionResult = _userService.deleteCustomerById(custId);
+
+        if(deletionResult== CallServiceResult.TIMEOUT){
+            return Response.status(504)
+                    .entity("software system microservice timed out").build();
+        }
+
         return Response.status(204).build();
     }
 }

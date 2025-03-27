@@ -220,20 +220,20 @@ public class UserServiceImpl {
      * Deletes a customer with the given id.
      * @param custId The given customer id.
      */
-    public void deleteCustomerById(int custId){
-        //ToDo:First we delete the dms that belong to the specific customer (api call)
-        //_ticketRepo.deleteMessagesByUserId(custId);
+    public CallServiceResult deleteCustomerById(int custId){
 
         // Delete customer's open tickets
         try{
             _ticketClient.deleteOpenTicketsOfCustomer(custId);
+
+            //Delete the user
+            _userRepo.deleteById(custId);
+            return CallServiceResult.SUCCESS;
         }
-        catch (WebApplicationException | ProcessingException ex){
-            return;
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
         }
 
-        //Delete the user
-        _userRepo.deleteById(custId);
     }
 
     /**
@@ -241,8 +241,6 @@ public class UserServiceImpl {
      * @param engId The given engineer id.
      */
     public void deleteEngineerById(int engId){
-        //ToDo:First we delete the dms that belong to the specific engineer (api call)
-        //_ticketRepo.deleteMessagesByUserId(engId);
 
         //ToDo:Go to every ticket that this engineer has and null its field (api call)
         //_ticketRepo.unassignEngineerFromTickets(engId);

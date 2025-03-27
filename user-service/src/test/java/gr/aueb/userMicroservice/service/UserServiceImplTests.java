@@ -195,6 +195,15 @@ public class UserServiceImplTests extends IntegrationBase {
         assertEquals(CallServiceResult.FAILURE,res);
     }
 
+    @Test
+    @Transactional
+    public void cannotSoftSysOfEnginnerOnTimeout(){
+
+        // software system id 10001 is set to simulate a timeout case
+        var res = _userService.updateSoftSysOfEngineer(10004,10001);
+        assertEquals(CallServiceResult.TIMEOUT,res);
+    }
+
     //============ PERFORMANCE-RELATED ===================
     @Test
     @Transactional
@@ -226,35 +235,20 @@ public class UserServiceImplTests extends IntegrationBase {
         assertEquals(CallServiceResult.FAILURE,res);
     }
 
+    @Test
+    public void cannotUpdatePerformanceOnTimeout(){
 
-    //============ DELETIONS ===================
-    //ToDo: Handle deletions
-    /*@Test
-    @Transactional
-    public void canDeleteCustomer(){
-        _userService.deleteCustomerById(10002); //deletes the dms for the user along with the user
-
-        //Check the db after the deletion
-        var dmNumAfterDeletion = _userRepo.getEntityManager()
-                .createQuery("Select dm from DiscussionMessage dm", DiscussionMessage.class)
-                .getResultList().size();
-
-        //Assertions
-        Assertions.assertEquals(2,dmNumAfterDeletion);
-        //Assert that the ticket has null customer id
-        var ticket = _userRepo.getEntityManager()
-                .createQuery("Select t from Ticket t where t.customer.id = 10002", Ticket.class)
-                .getResultList();
-        Assertions.assertEquals(0,ticket.size());
-
-        //Assert that the ticket 2001 still exists
-        var ticket2 = _userRepo.getEntityManager()
-                .createQuery("Select t from Ticket t where t.id = 2001", Ticket.class)
-                .getResultList();
-        Assertions.assertEquals(1,ticket2.size());
+        // Engineer 10006 exists but the api call is mocked to timeout
+        var res = _userService.updatePerformanceOfEngineer(10004);
+        assertEquals(CallServiceResult.TIMEOUT,res);
     }
 
-    @Test
+
+    //============ DELETIONS ===================
+
+
+    //ToDo: Handle engineer deletions
+    /*@Test
     @Transactional
     public void canDeleteEngineer(){
         _userService.deleteEngineerById(10004); //deletes the dms for the user along with the user

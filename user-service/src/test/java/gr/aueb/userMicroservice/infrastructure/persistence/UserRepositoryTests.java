@@ -220,7 +220,7 @@ public class UserRepositoryTests extends IntegrationBase {
         Assertions.assertNull(nullPerformance);
     }
 
-    //TODO: reocver
+    //TODO: add tests on setting performance
     /*@Test
     @Transactional
     public void canSetPerformanceWithEngineerId() {
@@ -251,21 +251,5 @@ public class UserRepositoryTests extends IntegrationBase {
         Assertions.assertFalse(result);
     }*/
 
-    //============ DELETIONS ===================
-
-    //TODO: Take cate of unassigning a system from an engineer
-    /*@Test
-    @Transactional
-    public void testUnassignSystemFromEngineers() {
-        // Get the system with ID 10001
-    	  SoftwareSystem system = _softwareSysRepo.findSystemById(10001).get();
-
-        // Unassign the system from engineers
-        _userRepo.unassignSystemFromEngineers(system.getId());
-        // Verify that the engineer's assigned system is null
-        Engineer Engineer = _userRepo.getEngineerById(10004);
-        
-        Assertions.assertNull(Engineer.getSystem()); // Engineer with ID 10004 should not have an assigned system he had before from db
-    }*/
     
 }

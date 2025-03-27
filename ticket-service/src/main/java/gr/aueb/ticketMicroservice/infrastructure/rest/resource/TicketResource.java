@@ -530,7 +530,7 @@ public class TicketResource {
             return Response.status(400).entity("The customer id is invalid.").build();
         }
 
-        // dDelete the open tickets of this customer (if they exist)
+        // Delete the open tickets of this customer (if they exist)
         _ticketService.deleteOpenTicketsOfCustomer(custId);
         return Response.status(204).build();
     }
