@@ -371,11 +371,12 @@ public class TicketServiceImpl {
 
     //================================== TICKET DELETIONS =========================================
     /**
-     * Deletes  tickets of a customer
+     * Deletes open tickets of a customer
      * @param custId The ID of the customer whose tickets will be deleted
      */
     public void deleteOpenTicketsOfCustomer(Integer custId) {
 
+        //Note: Is called by the user microservice which has already checked this id
         //FInd open tickets
         var openTickets = _ticketRepo.getOpenTicketsByCustomer(custId);
 
@@ -383,6 +384,26 @@ public class TicketServiceImpl {
         for (Ticket ticket : openTickets) {
             _ticketRepo.deleteTicketById(ticket.getId());
         }
+    }
+
+    /**
+     * Deletes open tickets of a customer
+     * @param engId The ID of the customer whose tickets will be deleted
+     */
+    @Transactional
+    public void unassignOpenTicketsOfEngineer(Integer engId) {
+
+        //Note: Is called by the user microservice which has already checked this id
+        //FInd open tickets
+        var openTickets = _ticketRepo.getOpenTicketsByEngineer(engId);
+
+        // set responsible engineer to null
+        for (Ticket ticket : openTickets) {
+            ticket.setEngineerId(null);
+        }
+
+        //save to the database
+        _ticketRepo.persist(openTickets);
     }
 
     /**

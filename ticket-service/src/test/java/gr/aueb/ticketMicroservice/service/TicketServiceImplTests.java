@@ -100,7 +100,7 @@ public class TicketServiceImplTests extends IntegrationBase {
     //============== DELETIONS =====================
     @Test
     @Transactional
-    public void canDeleteOpenTickets(){
+    public void canDeleteOpenTicketsOfCustomer(){
 
         // Customer 10003 starts with 3 closed and 1 open ticket
         var open = _ticketRepo.getOpenTicketsByCustomer(10003);
@@ -116,5 +116,31 @@ public class TicketServiceImplTests extends IntegrationBase {
         closed = _ticketRepo.getClosedTicketsByCustomer(10003);
         Assertions.assertEquals(0,open.size());
         Assertions.assertEquals(3,closed.size());
+    }
+
+    @Test
+    @Transactional
+    public void canUnassignOpenTicketsOfEngineer(){
+
+        // Engineer 10005 starts with 2 closed and 1 open ticket
+        var open = _ticketRepo.getOpenTicketsByEngineer(10005);
+        var closed = _ticketRepo.getClosedTicketsByEngineer(10005);
+        Assertions.assertEquals(1,open.size());
+        Assertions.assertEquals(2,closed.size());
+        Assertions.assertEquals(10005,open.get(0).getEngineerId());
+        Assertions.assertEquals(10005,closed.get(0).getEngineerId());
+        Assertions.assertEquals(10005,closed.get(1).getEngineerId());
+
+        // Unassign engineer ONLY from the open ticket
+        _ticketService.unassignOpenTicketsOfEngineer(10005);
+
+        // Verify un-assignment in the one open ticket (cannot be found with 'get open tickets')
+        open = _ticketRepo.getOpenTicketsByEngineer(10005);
+        Assertions.assertEquals(0,open.size());
+
+        // While the closed tickets remain unaffected
+        closed = _ticketRepo.getClosedTicketsByEngineer(10005);
+        Assertions.assertEquals(10005,closed.get(0).getEngineerId());
+        Assertions.assertEquals(10005,closed.get(1).getEngineerId());
     }
 }

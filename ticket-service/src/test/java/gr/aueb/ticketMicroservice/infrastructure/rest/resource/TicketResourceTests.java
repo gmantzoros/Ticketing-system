@@ -1,9 +1,12 @@
 package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
 
 import gr.aueb.ticketMicroservice.IntegrationBase;
+import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -14,6 +17,9 @@ public class TicketResourceTests extends IntegrationBase {
 
     public static String API_ROOT = "http://localhost:8081";
     public static final String TICKET = "/ticket";
+
+    @Inject
+    private TicketRepository _ticketRepo;
 
     //Tests for /ticket endpoint
 
@@ -912,5 +918,21 @@ public class TicketResourceTests extends IntegrationBase {
                 .then()
                 .statusCode(204);
     }
+
+    // Tests for /unassignOpenTickets/{engId}
+    @Test
+    public void canUnassignOpenTicketsOfEngineer() {
+        given()
+                .when()
+                .put(API_ROOT + TICKET + "/unassignOpenTickets/10005")
+                .then()
+                .statusCode(204);
+
+        // Verify un-assignment in the one open ticket (cannot be found with 'get open tickets')
+        var open = _ticketRepo.getOpenTicketsByEngineer(10005);
+        Assertions.assertEquals(0,open.size());
+    }
+
+
 
 }

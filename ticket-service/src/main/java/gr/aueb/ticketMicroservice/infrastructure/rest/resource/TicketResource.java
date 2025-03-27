@@ -535,5 +535,20 @@ public class TicketResource {
         return Response.status(204).build();
     }
 
-    //ToDo: FANIS - PUT, PathParam("engId") : Unassigns open tickets for engineer id - Called by User MS
+    /**
+     * U assigns the open ticket of the engineer with the given id
+     * @param engId The requested engineer id
+     * @return a response
+     */
+    @PUT
+    @Path("/unassignOpenTickets/{engId}")
+    @Transactional
+    public Response unassignOpenTicketsOfEngineer(@PathParam("engId") Integer engId){
+
+        //Note: User microservice ensures a valid eng Id
+
+        // Unassign the open tickets of this engineer (if they exist)
+        _ticketService.unassignOpenTicketsOfEngineer(engId);
+        return Response.status(204).build();
+    }
 }
