@@ -519,7 +519,7 @@ public class TicketResource {
     /**
      * Deletes the open tickets of a customer, if they exist
      * @param custId The ID of the reuested customer
-     * @return
+     * @return A response
      */
     @DELETE
     @Path("/openTickets/{custId}")
@@ -536,7 +536,7 @@ public class TicketResource {
     }
 
     /**
-     * U assigns the open ticket of the engineer with the given id
+     * Unassigns the open ticket of the engineer with the given id
      * @param engId The requested engineer id
      * @return a response
      */

@@ -299,7 +299,13 @@ public class UserResource
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        _userService.deleteEngineerById(engId);
+        // try to delete the engineer and send a call to unassign their open tickets
+        var deletionResult = _userService.deleteEngineerById(engId);
+
+        if(deletionResult== CallServiceResult.TIMEOUT){
+            return Response.status(504)
+                    .entity("ticket microservice timed out").build();
+        }
 
         return Response.status(204).build();
     }

@@ -240,12 +240,18 @@ public class UserServiceImpl {
      * Deletes an engineer with the given id.
      * @param engId The given engineer id.
      */
-    public void deleteEngineerById(int engId){
+    public CallServiceResult deleteEngineerById(int engId){
 
-        //ToDo:Go to every ticket that this engineer has and null its field (api call)
-        //_ticketRepo.unassignEngineerFromTickets(engId);
+        try{
+            // Unassign engineer's open tickets (api-call)
+            _ticketClient.unassignOpenTicketsOfEngineer(engId);
 
-        //Delete the user
-        _userRepo.deleteById(engId);
+            //Delete the engineer
+            _userRepo.deleteById(engId);
+            return CallServiceResult.SUCCESS;
+        }
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
+        }
     }
 }

@@ -2,6 +2,7 @@ package gr.aueb.userMicroservice.infrastructure.client;
 
 import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -19,4 +20,8 @@ public interface TicketClient {
     @DELETE
     @Path("ticket/openTickets/{custId}")
     public Response deleteOpenTicketsOfCustomer(@PathParam("custId") Integer custId);
+
+    @PUT
+    @Path("/unassignOpenTickets/{engId}")
+    public Response unassignOpenTicketsOfEngineer(@PathParam("engId") Integer engId);
 }

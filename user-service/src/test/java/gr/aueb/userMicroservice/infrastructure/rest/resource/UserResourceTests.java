@@ -80,6 +80,9 @@ public class UserResourceTests extends IntegrationBase
 
         Mockito.when(_ticketClientMock.deleteOpenTicketsOfCustomer(10003))
                 .thenThrow(new ProcessingException(""));
+
+        Mockito.when(_ticketClientMock.unassignOpenTicketsOfEngineer(10006))
+                .thenThrow(new ProcessingException(""));
     }
 
 
@@ -816,5 +819,17 @@ public class UserResourceTests extends IntegrationBase
         Assertions.assertNotNull(_userRepo.getCustomerById(10003));
     }
 
+    @Test
+    void cannotDeleteEngineerOnTimeout() {
 
+        //Engineer existed before deletion
+        Assertions.assertNotNull(_userRepo.getEngineerById(10006));
+
+        when().delete(API_ROOT + USER + "/engineer/10006")
+                .then()
+                .statusCode(504);
+
+        //Double-Check dB that the engineer still exists
+        Assertions.assertNotNull(_userRepo.getEngineerById(10006));
+    }
 }
