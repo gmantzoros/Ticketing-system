@@ -71,7 +71,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
         Assertions.assertNotNull(softwareSystemRepository.find("systemName","TestSystem").firstResult());
         
         var systemCount = softwareSystemRepository.count();
-        Assertions.assertEquals(3,systemCount); //Another system was added to the db (2 already existed).
+        Assertions.assertEquals(4,systemCount); //Another system was added to the db (2 already existed).
     }
     
     @Test
@@ -87,7 +87,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
             .statusCode(400);
         
         var systemCount = softwareSystemRepository.count();
-        Assertions.assertEquals(2,systemCount); //No system was added to the db (2 already existed).
+        Assertions.assertEquals(3,systemCount); //No system was added to the db (2 already existed).
         
     }
     
@@ -127,7 +127,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
             .response();
         
         List<Map<String, Object>> softwareSystems = response.jsonPath().getList("$");
-        Assertions.assertEquals(2, softwareSystems.size()); // 2 in the db
+        Assertions.assertEquals(3, softwareSystems.size()); // 2 in the db
     }
     
     @Test
@@ -193,7 +193,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
                 .contentType(ContentType.JSON)
                 .body(updateSystemJson)
                 .when()
-                .put(API_ROOT + System + "/10003")
+                .put(API_ROOT + System + "/10004")
                 .then()
                 .statusCode(404); // Assert the response status
     }
@@ -280,7 +280,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
     void canDeleteExistingSystem() {
     	
     	// count should be 2
-    	Assertions.assertEquals(2, softwareSystemRepository.count());
+    	Assertions.assertEquals(3, softwareSystemRepository.count());
     	
         // System existed before deletion
         Assertions.assertNotNull(softwareSystemRepository.findById(10001));
@@ -290,7 +290,7 @@ public class SoftwareSystemResourceTests extends IntegrationBase{
                 .statusCode(204);
         	
         //count should be 1 now
-        Assertions.assertEquals(1, softwareSystemRepository.count());
+        Assertions.assertEquals(2, softwareSystemRepository.count());
     }
     
     @Test
