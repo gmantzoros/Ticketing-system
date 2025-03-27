@@ -3,13 +3,12 @@ package gr.aueb.userMicroservice.service;
 
 import gr.aueb.userMicroservice.domain.Customer;
 import gr.aueb.userMicroservice.domain.Engineer;
-import gr.aueb.userMicroservice.domain.Performance;
 import gr.aueb.userMicroservice.domain.User;
 import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemClient;
 import gr.aueb.userMicroservice.infrastructure.client.TicketClient;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceMapper;
-import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
+import gr.aueb.userMicroservice.util.CallServiceResult;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -17,7 +16,6 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
-import java.time.Duration;
 import java.util.List;
 
 @RequestScoped
@@ -35,7 +33,7 @@ public class UserServiceImpl {
     private PerformanceMapper _performanceMapper;
 
     @Inject
-    UserRepository _userRepo;
+    private UserRepository _userRepo;
 
 
     /**
@@ -143,12 +141,12 @@ public class UserServiceImpl {
      * @param newSoftSysId The requested id of the software system.
      * @return Whether the update operation was successful
      */
-    public boolean updateSoftSysOfEngineer(int engId, int newSoftSysId){
+    public CallServiceResult updateSoftSysOfEngineer(int engId, int newSoftSysId){
 
         // Try to get Engineer with given engId
         var engineer = _userRepo.getEngineerById(engId);
         if(engineer==null){
-            return false;
+            return CallServiceResult.FAILURE;
         }
 
         //Try to Get SoftwareSystem with given Id (api call)
@@ -158,10 +156,13 @@ public class UserServiceImpl {
             // Update the software system of the engineer
             engineer.setSoftwareSystemId(softsysRepr.id);
             _userRepo.persist(engineer);
-            return true;
+            return CallServiceResult.SUCCESS;
         }
         catch (WebApplicationException e) {
-            return false;
+            return CallServiceResult.FAILURE;
+        }
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
         }
     }
 
@@ -191,11 +192,11 @@ public class UserServiceImpl {
      * Updated the performance info of the engineer with the requested id.
      * @param engId The requested id.
      */
-    public boolean updatePerformanceOfEngineer(int engId){
+    public CallServiceResult updatePerformanceOfEngineer(int engId){
 
         //get engineer
         var existingEng = getEngineerById(engId);
-        if(existingEng ==null) return false;
+        if(existingEng ==null) return CallServiceResult.FAILURE;
 
         try {
             var performanceRepr = _ticketClient.getPerformanceByEngineerId(engId);
@@ -204,10 +205,13 @@ public class UserServiceImpl {
             //set performance of engineer
             existingEng.setPerformance(newPerformance);
             _userRepo.persistAndFlush(existingEng);
-            return true;
+            return CallServiceResult.SUCCESS;
         }
-        catch (WebApplicationException e){
-            return false;
+        catch (WebApplicationException e) {
+            return CallServiceResult.FAILURE;
+        }
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
         }
     }
 

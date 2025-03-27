@@ -7,10 +7,12 @@ import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemRepresentati
 import gr.aueb.userMicroservice.infrastructure.client.TicketClient;
 import gr.aueb.userMicroservice.infrastructure.persistence.UserRepository;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.PerformanceRepresentation;
+import gr.aueb.userMicroservice.util.CallServiceResult;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
@@ -47,7 +49,10 @@ public class UserServiceImplTests extends IntegrationBase {
         softSysRepr.id = 10002;
         softSysRepr.systemName="Ubuntu";
 
-        // setup mock behavior
+        // setup mock
+        Mockito.when(_softwareSystemClientMock.getSystemById("10001"))
+                .thenThrow( new ProcessingException(""));
+
         Mockito.when(_softwareSystemClientMock.getSystemById("10002"))
                 .thenReturn(softSysRepr);
 
@@ -59,6 +64,9 @@ public class UserServiceImplTests extends IntegrationBase {
         performanceRepr.averageTime = Duration.ofMinutes(60);
         performanceRepr.solvedTickets = 5;
         performanceRepr.rating = 4f;
+
+        Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10004))
+                .thenThrow(new ProcessingException(""));
 
         Mockito.when(_ticketClientMock.getPerformanceByEngineerId(10005))
                 .thenReturn(performanceRepr);
@@ -161,7 +169,7 @@ public class UserServiceImplTests extends IntegrationBase {
 
         var res =_userService.updateSoftSysOfEngineer(10004,10002);
 
-        assertTrue(res);
+        assertEquals(CallServiceResult.SUCCESS,res);
 
         //Verify assignment
         var engineer = _userService.getEngineerById(10004);
@@ -175,7 +183,7 @@ public class UserServiceImplTests extends IntegrationBase {
 
         // id 10002 is a customer not an engineer
         var res = _userService.updateSoftSysOfEngineer(10002,10002);
-        assertFalse(res);
+        assertEquals(CallServiceResult.FAILURE,res);
     }
 
     @Test
@@ -184,7 +192,7 @@ public class UserServiceImplTests extends IntegrationBase {
 
         // engineer exists but soft sys with id 9999 does not
         var res = _userService.updateSoftSysOfEngineer(10004,9999);
-        assertFalse(res);
+        assertEquals(CallServiceResult.FAILURE,res);
     }
 
     //============ PERFORMANCE-RELATED ===================
@@ -193,7 +201,7 @@ public class UserServiceImplTests extends IntegrationBase {
     public void canUpdatePerformance(){
 
         var res = _userService.updatePerformanceOfEngineer(10005);
-        assertTrue(res);
+        assertEquals(CallServiceResult.SUCCESS,res);
 
         //Verify that the new performance is in the dB
         var performanceInDb = _userRepo.getEngineerPerformance(10005);
@@ -207,7 +215,7 @@ public class UserServiceImplTests extends IntegrationBase {
 
         // engineer exists but soft sys with id 9999 does not
         var res = _userService.updatePerformanceOfEngineer(600);
-        assertFalse(res);
+        assertEquals(CallServiceResult.FAILURE,res);
     }
 
     @Test
@@ -215,7 +223,7 @@ public class UserServiceImplTests extends IntegrationBase {
 
         // Engineer 10006 exists but the api call is mocked to fail
         var res = _userService.updatePerformanceOfEngineer(10006);
-        assertFalse(res);
+        assertEquals(CallServiceResult.FAILURE,res);
     }
 
 

@@ -5,6 +5,7 @@ import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerRepre
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerMapper;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerRepresentation;
 import gr.aueb.userMicroservice.service.UserServiceImpl;
+import gr.aueb.userMicroservice.util.CallServiceResult;
 import gr.aueb.userMicroservice.util.Validator;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -207,12 +208,21 @@ public class UserResource
     public Response updateEngineerSoftwareSystem(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
 
         //Reject invalid ids
-        if(engId<=0) return Response.status(400).build();
-        if(softSysId<=0) return Response.status(400).build();
+        if(engId<=0) return Response.status(400).entity("invalid id").build();
+        if(softSysId<=0) return Response.status(400).entity("invalid id").build();
 
         // Try to update the soft system
-        var succeededInUpdating = _userService.updateSoftSysOfEngineer(engId,softSysId);
-        if(! succeededInUpdating) return Response.status(404).build();
+        var updateResult = _userService.updateSoftSysOfEngineer(engId,softSysId);
+
+        if(updateResult== CallServiceResult.FAILURE){
+            return Response.status(404).entity("engineer not found").build();
+        }
+
+        if(updateResult== CallServiceResult.TIMEOUT){
+            return Response.status(504)
+                    .entity("software system microservice timed out").build();
+        }
+
         return Response.status(204).build();
     }
 

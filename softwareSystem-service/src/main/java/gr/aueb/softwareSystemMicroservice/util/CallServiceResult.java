@@ -4,5 +4,4 @@ public enum CallServiceResult {
     SUCCESS,
     FAILURE,
     TIMEOUT,
-    UNKNOWN
 }
