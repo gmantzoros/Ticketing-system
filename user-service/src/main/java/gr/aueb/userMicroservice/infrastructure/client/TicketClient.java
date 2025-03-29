@@ -22,6 +22,6 @@ public interface TicketClient {
     public Response deleteOpenTicketsOfCustomer(@PathParam("custId") Integer custId);
 
     @PUT
-    @Path("/unassignOpenTickets/{engId}")
+    @Path("ticket/unassignOpenTickets/{engId}")
     public Response unassignOpenTicketsOfEngineer(@PathParam("engId") Integer engId);
 }
