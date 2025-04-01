@@ -198,7 +198,7 @@ public class UserResource
 
         var engineersList = _userService.getEngineersOfSoftSystem(softSysId);
         if(engineersList.isEmpty()) return Response.status(404).entity("no engineers found for system").build();
-        return Response.ok().build();
+        return Response.ok(engineersList).build();
     }
 
     @PUT
