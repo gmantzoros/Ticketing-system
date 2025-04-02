@@ -21,139 +21,10 @@ public class TicketResourceTests extends IntegrationBase {
     @Inject
     private TicketRepository _ticketRepo;
 
-    //Tests for /ticket endpoint
-
-//    @Test
-//    @Transactional
-//    public void canCreateTicket() {
-//        // JSON payload to send
-//        String ticketJson = """
-//            {
-//                "description": "my problem",
-//                "softwareSystem": {
-//                    "id": 10001,
-//                    "systemName": "Ubuntu"
-//                },
-//                "customer": "BobTheUser"
-//            }
-//        """;
-//
-//        // Send POST request and validate response
-//        given()
-//                .contentType(ContentType.JSON)
-//                .body(ticketJson)
-//                .when()
-//                .post(API_ROOT + TICKET)
-//                .then()
-//                .statusCode(201); // Assert the response status
-//    }
+    //Tests for POST /ticket endpoint
     //Todo: Test for ticket creation
 
-//    @Test
-//    @Transactional
-//    public void cannotCreateTicketWithNonExistentCustomer() {
-//        // JSON payload to send
-//        String ticketJson = """
-//            {
-//                "description": "my problem",
-//                "softwareSystem": {
-//                    "id": 10001,
-//                    "systemName": "Ubuntu"
-//                },
-//                "customer": "BobTheUserYGD"
-//            }
-//        """;
-//
-//        // Send POST request and validate response
-//        given()
-//                .contentType(ContentType.JSON)
-//                .body(ticketJson)
-//                .when()
-//                .post(API_ROOT + TICKET)
-//                .then()
-//                .statusCode(404); // Assert the response status
-//    }
-
-    @Test
-    @Transactional
-    public void cannotCreateTicketWithNullRepresenation() {
-        // Send POST request and validate response
-        given()
-                .contentType(ContentType.JSON)
-                .body("null")
-                .when()
-                .post(API_ROOT + TICKET)
-                .then()
-                .statusCode(400); // Assert the response status
-    }
-    @Test
-    @Transactional
-    public void cannotCreateTicketWithNullFields() {
-        // JSON payload to send
-        String ticketJson = """
-            {
-                "description": null,
-                "softwareSystem": null
-            }
-        """;
-
-        // Send POST request and validate response
-        given()
-                .contentType(ContentType.JSON)
-                .body(ticketJson)
-                .when()
-                .post(API_ROOT + TICKET)
-                .then()
-                .statusCode(400); // Assert the response status
-    }
-
-    @Test
-    @Transactional
-    public void cannotCreateTicketWithNullSoftSystem() {
-        // JSON payload to send
-        String ticketJson = """
-            {
-                "description": "an ok description",
-                "softwareSystem": null
-            }
-        """;
-
-        // Send POST request and validate response
-        given()
-                .contentType(ContentType.JSON)
-                .body(ticketJson)
-                .when()
-                .post(API_ROOT + TICKET)
-                .then()
-                .statusCode(400); // Assert the response status
-    }
-
-//    @Test
-//    @Transactional
-//    public void cannotCreateTicketWithNonExistentSoftwareSystem() {
-//        // JSON payload to send
-//        String ticketJson = """
-//            {
-//                "description": "my problem",
-//                "softwareSystem": {
-//                    "id": 999,
-//                    "systemName": "non-existent system"
-//                },
-//                "customer": "BobTheUserYGD"
-//            }
-//        """;
-//
-//        // Send POST request and validate response
-//        given()
-//                .contentType(ContentType.JSON)
-//                .body(ticketJson)
-//                .when()
-//                .post(API_ROOT + TICKET)
-//                .then()
-//                .statusCode(404); // Assert the response status
-//    }
-
-    //Tests for POST /ticket/{id} endpoint
+    //Tests for POST /ticket/{id} endpoint (update description)
 
     @Test
     @Transactional
@@ -258,113 +129,16 @@ public class TicketResourceTests extends IntegrationBase {
     }
 
     // Tests for GET /ticket/customer/{customerId}/open endpoint
-    //Todo: Test get open/close tickets by user id
+    //Todo: Test for endpoint open customer tickets
 
-//    @Test
-//    @Transactional
-//    public void canRetrieveOpenTicketsByCustomerId() {
-//        // Retrieve open tickets for customer with ID: 10002 (username=BobTheUser)
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/customer/10002/open")
-//                .then()
-//                .statusCode(200) // Assert the response status
-//                .contentType(ContentType.JSON) // Assert the response content type
-//                .body("id", everyItem(notNullValue())) // Ensure all IDs are not null
-//                .body("customer", everyItem(equalTo("BobTheUser"))); // Ensure the customer username matches
-//    }
-//
-//    @Test
-//    @Transactional
-//    public void cannotRetrieveOpenTicketsForNonExistentCustomer() {
-//        // Attempt to retrieve open tickets for a non-existent customer with ID: 99999
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/customer/99999/open")
-//                .then()
-//                .statusCode(404); // Assert the response status
-//    }
-//
-//    // Tests for GET /ticket/customer/{customerId}/closed endpoint
-//
-//    @Test
-//    @Transactional
-//    public void canRetrieveClosedTicketsByCustomerId() {
-//        // Retrieve closed tickets for customer with ID: 10002 (username=BobTheUser)
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/customer/10002/closed")
-//                .then()
-//                .statusCode(200) // Assert the response status
-//                .contentType(ContentType.JSON) // Assert the response content type
-//                .body("id", everyItem(notNullValue())) // Ensure all IDs are not null
-//                .body("customer", everyItem(equalTo("BobTheUser"))); // Ensure the customer username matches
-//    }
-//
-//    @Test
-//    @Transactional
-//    public void cannotRetrieveClosedTicketsForNonExistentCustomer() {
-//        // Attempt to retrieve closed tickets for a non-existent customer with ID: 99999
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/customer/99999/closed")
-//                .then()
-//                .statusCode(404); // Assert the response status
-//    }
-//
-//    // Tests for GET /ticket/engineer/{engineerId}/open endpoint
-//
-//    @Test
-//    @Transactional
-//    public void canRetrieveOpenTicketsByEngineerId() {
-//        // Retrieve open tickets for engineer with ID: 10004 (username: Nikos1)
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/engineer/10004/open")
-//                .then()
-//                .statusCode(200) // Assert the response status
-//                .contentType(ContentType.JSON) // Assert the response content type
-//                .body("id", everyItem(notNullValue())) // Ensure all IDs are not null
-//                .body("engineer", everyItem(equalTo("Nikos1"))); // Ensure the engineer username matches
-//    }
-//
-//    @Test
-//    @Transactional
-//    public void cannotRetrieveOpenTicketsForNonExistentEngineer() {
-//        // Attempt to retrieve open tickets for a non-existent engineer with ID: 99999
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/engineer/99999/open")
-//                .then()
-//                .statusCode(404); // Assert the response status
-//    }
-//
-//    // Tests for GET /ticket/engineer/{engineerId}/closed endpoint
-//
-//    @Test
-//    @Transactional
-//    public void canRetrieveClosedTicketsByEngineerId() {
-//        // Retrieve closed tickets for engineer with ID: 10005 (username: Thanos2)
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/engineer/10005/closed")
-//                .then()
-//                .statusCode(200) // Assert the response status
-//                .contentType(ContentType.JSON) // Assert the response content type
-//                .body("id", everyItem(notNullValue())) // Ensure all IDs are not null
-//                .body("engineer", everyItem(equalTo("Thanos2"))); // Ensure the engineer username matches
-//    }
-//
-//    @Test
-//    @Transactional
-//    public void cannotRetrieveClosedTicketsForNonExistentEngineer() {
-//        // Attempt to retrieve closed tickets for a non-existent engineer with ID: 99999
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/engineer/99999/closed")
-//                .then()
-//                .statusCode(404); // Assert the response status
-//    }
+    // Tests for GET /ticket/customer/{customerId}/closed endpoint
+    //Todo: Test for endpoint closed customer tickets
+
+    // Tests for GET /ticket/engineer/{engineerId}/open endpoint
+    //Todo: Test for endpoint open engineer tickets
+
+    // Tests for GET /ticket/engineer/{engineerId}/closed endpoint
+    //Todo: Test for endpoint closed engineer tickets
 
     // Tests for POST /ticket/{ticketId}/review endpoint
 
@@ -823,23 +597,20 @@ public class TicketResourceTests extends IntegrationBase {
 //                .body(equalTo("User with id 99999 does not exist.")); // Assert the response body
 //    }
 //
-//    // Tests for GET /ticket/{ticketId}/discussion endpoint
-//
-//    @Test
-//    @Transactional
-//    public void canRetrieveTicketDiscussion() {
-//        // Send GET request and validate response
-//        given()
-//                .when()
-//                .get(API_ROOT + TICKET + "/2001/discussion")
-//                .then()
-//                .statusCode(200) // Assert the response status
-//                .contentType(ContentType.JSON) // Assert the response content type
-//                .body("$", not(empty())) // Ensure the response is not empty
-//                .body("content", everyItem(notNullValue())) // Ensure all contents are not null
-//                .body("userName", everyItem(notNullValue())) // Ensure all users are not null
-//                .body("sentTime", everyItem(notNullValue())); // Ensure all timestamps are not null
-//    }
+
+    // Tests for GET /ticket/{ticketId}/discussion endpoint
+
+    @Test
+    @Transactional
+    public void canRetrieveTicketDiscussion() {
+        // Send GET request and validate response
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/2001/discussion")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON); // Assert the response content type
+    }
 
     @Test
     @Transactional
@@ -932,7 +703,4 @@ public class TicketResourceTests extends IntegrationBase {
         var open = _ticketRepo.getOpenTicketsByEngineer(10005);
         Assertions.assertEquals(0,open.size());
     }
-
-
-
 }

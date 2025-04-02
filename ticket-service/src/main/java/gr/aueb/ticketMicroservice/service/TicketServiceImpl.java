@@ -319,7 +319,7 @@ public class TicketServiceImpl {
 //        User user = _userRepo.findById(userId);
 //        if (user == null) return false;
 
-        //todo: communicate to user microservice to find user (customer or engineer)
+        //todo: figure out if user exists in open tickets internally
 
         //_ticketRepo.addMessageToTicket(ticketId, user, messageContent);
         return true;
