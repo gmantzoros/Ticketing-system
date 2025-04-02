@@ -314,17 +314,11 @@ public class TicketServiceImpl {
      */
     @Transactional
     public boolean addMessageToTicket(Integer ticketId, int userId, String messageContent) {
-
-//        // Check that the user exists
-//        User user = _userRepo.findById(userId);
-//        if (user == null) return false;
-
-        //todo: figure out if user exists in open tickets internally
-
         //Check if userId exists in either as customer or as engineer in any of the open tickets
         //if it doesn't user is not part of the system and cannot add a message
         if (_ticketRepo.getOpenTicketsByCustomer(userId).isEmpty() && _ticketRepo.getOpenTicketsByEngineer(userId).isEmpty()) return false;
 
+        //Add the message to the ticket
         _ticketRepo.addMessageToTicket(ticketId, userId, messageContent);
         return true;
     }
