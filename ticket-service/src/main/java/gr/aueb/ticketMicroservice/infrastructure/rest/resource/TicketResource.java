@@ -36,33 +36,6 @@ public class TicketResource {
     @Inject
     DiscussionMessageMapper _DiscussionMessageMapper;
 
-    //todo: delete this when everything is working
-    //Making a get request for a soft system to test the connection
-    @GET
-    @Path("/softwareSystem/{softwareSystemId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getSoftwareSystemById(@PathParam("softwareSystemId") Integer softwareSystemId) {
-        return Response.status(200).entity(_ticketService.getSoftwareSystemById(softwareSystemId)).build();
-    }
-
-    //todo: delete this when everything is working
-    //Making a get request for a customer to test the connection
-    @GET
-    @Path("/customer/{customerId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getCustomerById(@PathParam("customerId") Integer customerId) {
-        return Response.status(200).entity(_ticketService.getCustomerById(customerId)).build();
-    }
-
-    //todo: delete this when everything is working
-    //Making a get request for an engineer to test the connection
-    @GET
-    @Path("/engineer/{engineerId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getEngineerById(@PathParam("engineerId") Integer engineerId) {
-        return Response.status(200).entity(_ticketService.getEngineerById(engineerId)).build();
-    }
-
     //=========================== GET TICKET ===================================================
 
     /**
@@ -134,7 +107,7 @@ public class TicketResource {
 
         // Get closed tickets for requested customer
         List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
-        if (closedTickets == null) {
+        if (closedTickets.isEmpty()) {
             return Response.status(404).entity("Tickets with Customer ID: " + customerId + " do not exist.").build();
         }
 
@@ -184,7 +157,7 @@ public class TicketResource {
 
         // Get closed tickets for requested engineer
         List<Ticket> closedTickets = _ticketService.getClosedTicketsByEngineer(engineerId);
-        if (closedTickets == null) {
+        if (closedTickets.isEmpty()) {
             return Response.status(404).entity("Tickets with Engineer ID: " + engineerId + " do not exist.").build();
         }
 

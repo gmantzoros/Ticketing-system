@@ -163,6 +163,8 @@ public class TicketServiceImpl {
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
         //Return the closed tickets of the Customer.
         //Customer may not exist, but we still want to return the archived tickets
+        //return false if the list is empty
+
         return _ticketRepo.getClosedTicketsByCustomer(customerId);
     }
 

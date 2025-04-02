@@ -132,13 +132,59 @@ public class TicketResourceTests extends IntegrationBase {
     //Todo: Test for endpoint open customer tickets
 
     // Tests for GET /ticket/customer/{customerId}/closed endpoint
-    //Todo: Test for endpoint closed customer tickets
+
+    @Test
+    @Transactional
+    public void canRetrieveClosedTicketsByCustomerId() {
+        // Retrieve closed tickets for customer with ID: 10003
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/customer/10003/closed")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("id", everyItem(notNullValue())); // Ensure all IDs are not null
+    }
+
+    @Test
+    @Transactional
+    public void cannotRetrieveClosedTicketsForNonExistentCustomer() {
+        // Attempt to retrieve closed tickets for a non-existent customer with ID: 99999
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/customer/99999/closed")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
 
     // Tests for GET /ticket/engineer/{engineerId}/open endpoint
     //Todo: Test for endpoint open engineer tickets
 
     // Tests for GET /ticket/engineer/{engineerId}/closed endpoint
-    //Todo: Test for endpoint closed engineer tickets
+
+    @Test
+    @Transactional
+    public void canRetrieveClosedTicketsByEngineerId() {
+        // Retrieve closed tickets for engineer with ID: 10005 (username: Thanos2)
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/10005/closed")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("id", everyItem(notNullValue())); // Ensure all IDs are not null
+    }
+
+    @Test
+    @Transactional
+    public void cannotRetrieveClosedTicketsForNonExistentEngineer() {
+        // Attempt to retrieve closed tickets for a non-existent engineer with ID: 99999
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/99999/closed")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
 
     // Tests for POST /ticket/{ticketId}/review endpoint
 
