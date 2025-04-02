@@ -38,6 +38,7 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         return find("Select t from Ticket t where t.engineerId = ?1 and t.isOpen = false", engineerId).list();
     }
 
+    //Todo: mby move to service tier
     public void addMessageToTicket(Integer ticketId, Integer user_id, String messageContent) {
     findTicketById(ticketId).ifPresent(ticket -> {
         DiscussionMessage message = new DiscussionMessage();
@@ -64,6 +65,7 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
                 .getResultList();
     }
 
+    //Todo: maybe move to service tier
     public void addTaskToTicket(Integer ticketId, Task task, Integer prerequisiteTaskId) {
         findTicketById(ticketId).ifPresent(ticket -> {
             if (prerequisiteTaskId != null) {

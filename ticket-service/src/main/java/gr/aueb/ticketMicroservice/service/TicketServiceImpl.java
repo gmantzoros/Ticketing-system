@@ -321,7 +321,11 @@ public class TicketServiceImpl {
 
         //todo: figure out if user exists in open tickets internally
 
-        //_ticketRepo.addMessageToTicket(ticketId, user, messageContent);
+        //Check if userId exists in either as customer or as engineer in any of the open tickets
+        //if it doesn't user is not part of the system and cannot add a message
+        if (_ticketRepo.getOpenTicketsByCustomer(userId).isEmpty() && _ticketRepo.getOpenTicketsByEngineer(userId).isEmpty()) return false;
+
+        _ticketRepo.addMessageToTicket(ticketId, userId, messageContent);
         return true;
     }
 

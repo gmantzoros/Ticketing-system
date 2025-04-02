@@ -509,7 +509,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status //Ticket not found
     }
 
-    // Tests for POST /ticket/{ticketId}/message/{userId} endpoint
+    // Tests for POST /ticket/{ticketId}/message/{userId} endpoint (add message to ticket)
 
     @Test
     @Transactional
@@ -574,29 +574,26 @@ public class TicketResourceTests extends IntegrationBase {
                 .body(equalTo("Ticket with id 99999 does not exist.")); // Assert the response body
     }
 
+    @Test
+    @Transactional
+    public void cannotAddMessageFromNonExistentUser() {
+        // JSON payload to send
+        String messageJson = """
+            {
+                "content": "my message"
+            }
+        """;
 
-    //todo: Test discussion messages and user communication
-//    @Test
-//    @Transactional
-//    public void cannotAddMessageFromNonExistentUser() {
-//        // JSON payload to send
-//        String messageJson = """
-//            {
-//                "content": "my message"
-//            }
-//        """;
-//
-//        // Send POST request and validate response
-//        given()
-//                .contentType(ContentType.JSON)
-//                .body(messageJson)
-//                .when()
-//                .post(API_ROOT + TICKET + "/2001/message/99999")
-//                .then()
-//                .statusCode(404) // Assert the response status
-//                .body(equalTo("User with id 99999 does not exist.")); // Assert the response body
-//    }
-//
+        // Send POST request and validate response
+        given()
+                .contentType(ContentType.JSON)
+                .body(messageJson)
+                .when()
+                .post(API_ROOT + TICKET + "/2001/message/99999")
+                .then()
+                .statusCode(404) // Assert the response status
+                .body(equalTo("User with id 99999 does not exist.")); // Assert the response body
+    }
 
     // Tests for GET /ticket/{ticketId}/discussion endpoint
 
