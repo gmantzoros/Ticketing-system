@@ -1,6 +1,5 @@
 package gr.aueb.userMicroservice.infrastructure.rest.representation;
 
-import gr.aueb.userMicroservice.infrastructure.client.DummyRepresentation;
 import gr.aueb.userMicroservice.infrastructure.client.SoftwareSystemRepresentation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -84,24 +83,6 @@ public class RepresentationTests
         Assertions.assertNotNull(system);
         Assertions.assertEquals(3, system.id);
         Assertions.assertEquals("TestSystem", system.systemName);
-    }
-
-    @Test
-    void canCreateDummyRepresentation() {
-        var dummy = new DummyRepresentation();
-        var dummy2 = new DummyRepresentation(21,"test2");
-        // Set values
-        dummy.setNumber(20);
-        dummy.setWord("test");
-
-        // Assertions
-        Assertions.assertNotNull(dummy);
-        Assertions.assertEquals(20, dummy.getNumber());
-        Assertions.assertEquals("test", dummy.getWord());
-
-        Assertions.assertNotNull(dummy2);
-        Assertions.assertEquals(21, dummy2.getNumber());
-        Assertions.assertEquals("test2", dummy2.getWord());
     }
 
 }

@@ -20,11 +20,4 @@ public class StatusResourceTest
                 .statusCode(200);
     }
 
-    @Test
-    public void findst() {
-        when().get(API_ROOT + STATUS + "/dummy")
-                .then()
-                .statusCode(200);
-    }
-
 }
