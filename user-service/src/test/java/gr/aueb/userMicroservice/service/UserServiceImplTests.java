@@ -50,13 +50,13 @@ public class UserServiceImplTests extends IntegrationBase {
         softSysRepr.systemName="Ubuntu";
 
         // setup mock
-        Mockito.when(_softwareSystemClientMock.getSystemById("10001"))
+        Mockito.when(_softwareSystemClientMock.getSystemById(10001))
                 .thenThrow( new ProcessingException(""));
 
-        Mockito.when(_softwareSystemClientMock.getSystemById("10002"))
+        Mockito.when(_softwareSystemClientMock.getSystemById(10002))
                 .thenReturn(softSysRepr);
 
-        Mockito.when(_softwareSystemClientMock.getSystemById("9999"))
+        Mockito.when(_softwareSystemClientMock.getSystemById(9999))
                 .thenThrow(new WebApplicationException("System not found", 404));
 
         // setup mock behavior - ticket client

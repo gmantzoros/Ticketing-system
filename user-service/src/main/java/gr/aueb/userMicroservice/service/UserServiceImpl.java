@@ -151,7 +151,7 @@ public class UserServiceImpl {
 
         //Try to Get SoftwareSystem with given Id (api call)
         try{
-            var softsysRepr = _softwareSystemClient.getSystemById(String.valueOf(newSoftSysId));
+            var softsysRepr = _softwareSystemClient.getSystemById(newSoftSysId);
 
             // Update the software system of the engineer
             engineer.setSoftwareSystemId(softsysRepr.id);
