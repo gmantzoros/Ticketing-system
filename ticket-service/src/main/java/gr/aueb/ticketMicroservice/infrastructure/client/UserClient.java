@@ -8,6 +8,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
+import java.util.List;
+
 @ApplicationScoped
 @RegisterRestClient(configKey = "user-api")
 @Path("/user")
@@ -34,4 +36,16 @@ public interface UserClient {
     @Path("/engineer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public EngineerRepresentation getEngineerById(@PathParam("id") Integer Id);
+
+    /**
+     * Retrieves a list of available engineers that belong to the Software System
+     * with ID: softSysId from the User microservice.
+     *
+     * @param Id The ID of the Software System.
+     * @return The list of representations of the engineers in JSON format.
+     */
+    @GET
+    @Path("/engineer/assign/{softSysId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<EngineerRepresentation> getAvailableEngineersForSystem(@PathParam("softSysId") Integer Id);
 }

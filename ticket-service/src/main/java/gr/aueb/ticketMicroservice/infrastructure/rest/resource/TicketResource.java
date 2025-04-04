@@ -224,6 +224,12 @@ public class TicketResource {
         }
 
         //ToDo: assign to engineer
+        //ToDo: Manage when the suitable engineer is null
+        //Find the suitable engineer and update the ticket engineer field
+        ticket.setEngineerId(_ticketService.findSuitableEngineer(ticket.getSoftwareSystemId()));
+
+        //Persist the ticket into the db
+        _ticketService.persistTicket(ticket);
 
         return Response.status(201).entity("Ticket created successfully.").build();
     }

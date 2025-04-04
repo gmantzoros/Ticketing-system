@@ -191,7 +191,7 @@ public class UserResource
     @GET
     @Path("/engineer/assign/{softSysId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getAssignedSystemsForEngineer(@PathParam("engId") int engId, @PathParam("softSysId") int softSysId){
+    public Response getAvailableEngineersForSystem(@PathParam("engId") int engId, @PathParam("softSysId") int softSysId){
 
         //Reject invalid ids
         if(softSysId<=0) return Response.status(400).entity("softSysId must be positive").build();

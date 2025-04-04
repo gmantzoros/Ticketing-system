@@ -78,6 +78,24 @@ public class TicketServiceImpl {
         }
     }
 
+    public Integer findSuitableEngineer(Integer softwareSystemId){
+        //Get a list with all available engineers for this softwareSystem
+        List <EngineerRepresentation> availableEngineers = _userClient.getAvailableEngineersForSystem(softwareSystemId);
+        if (availableEngineers.isEmpty()) {return null;}
+
+        //Decide who is the most suitable engineer
+        EngineerRepresentation leastBusy = availableEngineers.get(0);
+        for (EngineerRepresentation e : availableEngineers){
+
+            if(getOpenTicketsByEngineer(e.id).size() >=  getOpenTicketsByEngineer(leastBusy.id).size()) continue;
+
+            leastBusy = e;
+        }
+
+        //Return the most suitable engineer's id
+        return leastBusy.id;
+    }
+
     /**
      * Persists the given ticket in the repository.
      *
