@@ -1,13 +1,21 @@
 package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
 
 import gr.aueb.ticketMicroservice.IntegrationBase;
+import gr.aueb.ticketMicroservice.infrastructure.client.CustomerRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.client.EngineerRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.client.UserClient;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
@@ -20,6 +28,29 @@ public class TicketResourceTests extends IntegrationBase {
 
     @Inject
     private TicketRepository _ticketRepo;
+
+    @InjectMock
+    @RestClient
+    private UserClient  _userClientMock;
+
+    @BeforeEach
+    public void setup() {
+        //setup mock behavior - user client
+        var customerRepr = new CustomerRepresentation();
+        customerRepr.id = 10002; //we just need to the id for testing purposes
+
+        var engineerRepr = new EngineerRepresentation();
+        engineerRepr.id = 10004; //we just need to the id for testing purposes
+
+        //Mockito the api calls
+        Mockito.when(_userClientMock.getCustomerById(String.valueOf(10002))).thenReturn(customerRepr);
+        Mockito.when(_userClientMock.getCustomerById("9999"))
+                .thenThrow(new WebApplicationException("Customer does not exist", 404));
+
+        Mockito.when(_userClientMock.getEngineerById(String.valueOf(10004))).thenReturn(engineerRepr);
+        Mockito.when(_userClientMock.getEngineerById("9999"))
+                .thenThrow(new WebApplicationException("Engineer does not exist", 404));
+    }
 
     //Tests for POST /ticket endpoint
     //Todo: Test for ticket creation
@@ -129,12 +160,32 @@ public class TicketResourceTests extends IntegrationBase {
     }
 
     // Tests for GET /ticket/customer/{customerId}/open endpoint
-    //Todo: Test for endpoint open customer tickets
+
+    @Test
+    public void canRetrieveOpenTicketsByCustomerId() {
+        // Retrieve open tickets for customer with ID: 10002
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/customer/10002/open")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("id", everyItem(notNullValue())); // Ensure all IDs are not null
+    }
+
+    @Test
+    public void cannotRetrieveOpenTicketsForNonExistentCustomer() {
+        // Attempt to retrieve open tickets for a non-existent customer with ID: 9999
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/customer/9999/open")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
 
     // Tests for GET /ticket/customer/{customerId}/closed endpoint
 
     @Test
-    @Transactional
     public void canRetrieveClosedTicketsByCustomerId() {
         // Retrieve closed tickets for customer with ID: 10003
         given()
@@ -147,7 +198,6 @@ public class TicketResourceTests extends IntegrationBase {
     }
 
     @Test
-    @Transactional
     public void cannotRetrieveClosedTicketsForNonExistentCustomer() {
         // Attempt to retrieve closed tickets for a non-existent customer with ID: 99999
         given()
@@ -158,12 +208,32 @@ public class TicketResourceTests extends IntegrationBase {
     }
 
     // Tests for GET /ticket/engineer/{engineerId}/open endpoint
-    //Todo: Test for endpoint open engineer tickets
+
+    @Test
+    public void canRetrieveOpenTicketsByEngineerId() {
+        // Retrieve open tickets for engineer with ID: 10004
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/10004/open")
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("id", everyItem(notNullValue())); // Ensure all IDs are not null
+    }
+
+    @Test
+    public void cannotRetrieveOpenTicketsForNonExistentEngineer() {
+        // Attempt to retrieve open tickets for a non-existent engineer with ID: 9999
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/9999/open")
+                .then()
+                .statusCode(404); // Assert the response status
+    }
 
     // Tests for GET /ticket/engineer/{engineerId}/closed endpoint
 
     @Test
-    @Transactional
     public void canRetrieveClosedTicketsByEngineerId() {
         // Retrieve closed tickets for engineer with ID: 10005 (username: Thanos2)
         given()
@@ -176,7 +246,6 @@ public class TicketResourceTests extends IntegrationBase {
     }
 
     @Test
-    @Transactional
     public void cannotRetrieveClosedTicketsForNonExistentEngineer() {
         // Attempt to retrieve closed tickets for a non-existent engineer with ID: 99999
         given()

@@ -14,6 +14,6 @@ public interface SoftwareSystemClient {
 
     @GET
     @Path("/softwareSystem/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON) //todo: valto integer anti gia string
     public SoftwareSystemRepresentation getSystemById(@PathParam("id") String Id);
 }

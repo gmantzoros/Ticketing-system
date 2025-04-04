@@ -21,7 +21,7 @@ public interface UserClient {
      */
     @GET
     @Path("/customer/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON) //todo: valto integer anti gia string
     public CustomerRepresentation getCustomerById(@PathParam("id") String Id);
 
     /**
