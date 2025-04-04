@@ -43,12 +43,12 @@ public class TicketResourceTests extends IntegrationBase {
         engineerRepr.id = 10004; //we just need to the id for testing purposes
 
         //Mockito the api calls
-        Mockito.when(_userClientMock.getCustomerById(String.valueOf(10002))).thenReturn(customerRepr);
-        Mockito.when(_userClientMock.getCustomerById("9999"))
+        Mockito.when(_userClientMock.getCustomerById(10002)).thenReturn(customerRepr);
+        Mockito.when(_userClientMock.getCustomerById(9999))
                 .thenThrow(new WebApplicationException("Customer does not exist", 404));
 
-        Mockito.when(_userClientMock.getEngineerById(String.valueOf(10004))).thenReturn(engineerRepr);
-        Mockito.when(_userClientMock.getEngineerById("9999"))
+        Mockito.when(_userClientMock.getEngineerById(10004)).thenReturn(engineerRepr);
+        Mockito.when(_userClientMock.getEngineerById(9999))
                 .thenThrow(new WebApplicationException("Engineer does not exist", 404));
     }
 

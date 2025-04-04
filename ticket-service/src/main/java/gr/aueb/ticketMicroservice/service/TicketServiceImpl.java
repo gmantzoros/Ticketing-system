@@ -119,7 +119,7 @@ public class TicketServiceImpl {
 
         //Communicate with user microservice to find customer to ensure database integrity
         //Make sure the customer that has customerID exists
-        if (_userClient.getCustomerById(String.valueOf(customerId)) == null) return null;
+        if (_userClient.getCustomerById(customerId) == null) return null;
 
         return _ticketRepo.getOpenTicketsByCustomer(customerId);
     }
@@ -148,7 +148,7 @@ public class TicketServiceImpl {
 
         //Communicate with user microservice to find engineer to ensure database integrity
         //Make sure the engineer that has engineerId exists
-        if (_userClient.getEngineerById(String.valueOf(engineerId)) == null) return null;
+        if (_userClient.getEngineerById(engineerId) == null) return null;
 
         return _ticketRepo.getOpenTicketsByEngineer(engineerId);
     }

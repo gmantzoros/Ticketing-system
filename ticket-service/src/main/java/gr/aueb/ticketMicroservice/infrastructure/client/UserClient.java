@@ -21,8 +21,8 @@ public interface UserClient {
      */
     @GET
     @Path("/customer/{id}")
-    @Produces(MediaType.APPLICATION_JSON) //todo: valto integer anti gia string
-    public CustomerRepresentation getCustomerById(@PathParam("id") String Id);
+    @Produces(MediaType.APPLICATION_JSON)
+    public CustomerRepresentation getCustomerById(@PathParam("id") Integer Id);
 
     /**
      * Retrieves an engineer by their ID from the User microservice.
@@ -33,5 +33,5 @@ public interface UserClient {
     @GET
     @Path("/engineer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public EngineerRepresentation getEngineerById(@PathParam("id") String Id);
+    public EngineerRepresentation getEngineerById(@PathParam("id") Integer Id);
 }

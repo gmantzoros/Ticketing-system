@@ -12,8 +12,15 @@ import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 @RegisterRestClient(configKey = "software-system-api")
 public interface SoftwareSystemClient {
 
+    /**
+     * Retrieves a software system by its ID.
+     *
+     * @param Id The ID of the software system.
+     * @return The representation of the software system in JSON format.
+     */
     @GET
     @Path("/softwareSystem/{id}")
-    @Produces(MediaType.APPLICATION_JSON) //todo: valto integer anti gia string
-    public SoftwareSystemRepresentation getSystemById(@PathParam("id") String Id);
+    @Produces(MediaType.APPLICATION_JSON)
+    public SoftwareSystemRepresentation getSystemById(@PathParam("id") Integer Id);
+
 }
