@@ -4,12 +4,23 @@ import gr.aueb.ticketMicroservice.IntegrationBase;
 import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
 import gr.aueb.ticketMicroservice.domain.Task;
 import gr.aueb.ticketMicroservice.domain.Ticket;
+import gr.aueb.ticketMicroservice.infrastructure.client.CustomerRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemClient;
+import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemRepresentation;
+import gr.aueb.ticketMicroservice.infrastructure.client.UserClient;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import util.CallServiceResult;
 
 import java.time.Duration;
 import java.util.List;
@@ -21,8 +32,100 @@ public class TicketServiceImplTests extends IntegrationBase {
     //SUT
     @Inject
     private TicketServiceImpl _ticketService;
+
+    @InjectMock
+    @RestClient
+    private SoftwareSystemClient _softwareSystemClientMock;
+
+    @InjectMock
+    @RestClient
+    private UserClient _userClientMock;
+
     private final TicketRepository _ticketRepo =  new TicketRepository();
 
+
+    @BeforeEach
+    public void setup() {
+
+        // setup software system mock
+        var softSysRepr = new SoftwareSystemRepresentation();
+        softSysRepr.id = 10002;
+        softSysRepr.systemName="Ubuntu";
+
+        Mockito.when(_softwareSystemClientMock.getSystemById(10001))
+                .thenThrow( new ProcessingException(""));
+
+        Mockito.when(_softwareSystemClientMock.getSystemById(10002))
+                .thenReturn(softSysRepr);
+
+        Mockito.when(_softwareSystemClientMock.getSystemById(9999))
+                .thenThrow(new WebApplicationException("System not found", 404));
+
+        // setup user mock
+        var customerRepr = new CustomerRepresentation();
+
+        Mockito.when(_userClientMock.getCustomerById(20001))
+                .thenThrow( new ProcessingException(""));
+
+        Mockito.when(_userClientMock.getCustomerById(20002))
+                .thenReturn(customerRepr);
+
+        Mockito.when(_userClientMock.getCustomerById(9999))
+                .thenThrow(new WebApplicationException("System not found", 404));
+    }
+
+
+    //========== Test evaluation of ids ============================
+    @Test
+    public void canCatchProcessingExceptionOnSoftSysEvaluation() {
+
+        var result = _ticketService.evaluateSoftSysId(10001);
+
+        Assertions.assertEquals(CallServiceResult.TIMEOUT, result);
+    }
+    @Test
+    public void canCatchWebExceptionOnSoftSysEvaluation() {
+
+        var result = _ticketService.evaluateSoftSysId(9999);
+
+        Assertions.assertEquals(CallServiceResult.FAILURE, result);
+    }
+
+    @Test
+    public void canVerifyExistenceOfSoftSys() {
+
+        var result = _ticketService.evaluateSoftSysId(10002);
+
+        Assertions.assertEquals(CallServiceResult.SUCCESS, result);
+    }
+
+
+    @Test
+    public void canCatchProcessingExceptionOnCustomerEvaluation() {
+
+        var result = _ticketService.evaluateCustomerId(20001);
+
+        Assertions.assertEquals(CallServiceResult.TIMEOUT, result);
+    }
+
+    @Test
+    public void canCatchWebExceptionOnCustomerEvaluation() {
+
+        var result = _ticketService.evaluateCustomerId(9999);
+
+        Assertions.assertEquals(CallServiceResult.FAILURE, result);
+    }
+
+    @Test
+    public void canVerifyExistenceOfCustomer() {
+
+        var result = _ticketService.evaluateCustomerId(20002);
+
+        Assertions.assertEquals(CallServiceResult.SUCCESS, result);
+    }
+
+
+    //========== Test Getting Tickets ============================
     @Test
     public void testGetTickets() {
         // Act

@@ -16,6 +16,7 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import util.CallServiceResult;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -205,12 +206,25 @@ public class TicketResource {
         var softSysId= ticketRepr.softwareSystemId;
         var customerId = ticketRepr.customerId;
 
-        // TODO: Check that the given ids are valid
+        // Check that the given ids are valid
+        var callResult1 = _ticketService.evaluateSoftSysId(softSysId);
+        if( callResult1 == CallServiceResult.FAILURE){
+            return Response.status(400).entity("The provided softwareSystemId does not exist.").build();
+        }
+        if( callResult1 == CallServiceResult.TIMEOUT){
+            return Response.status(504).entity("Software System Microservice timed out.").build();
+        }
 
+        var callResult2 = _ticketService.evaluateCustomerId(customerId);
+        if( callResult2 == CallServiceResult.FAILURE){
+            return Response.status(400).entity("The provided customerId does not exist.").build();
+        }
+        if( callResult2 == CallServiceResult.TIMEOUT){
+            return Response.status(504).entity("User Microservice timed out.").build();
+        }
 
-        //todo: check if the customer and software system exist
-        //var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerId);
-        //if(! creationSucceeded) return Response.status(404).entity("The specified customer or software system does not exist.").build();
+        //ToDo: assign to engineer
+
         return Response.status(201).entity("Ticket created successfully.").build();
     }
 

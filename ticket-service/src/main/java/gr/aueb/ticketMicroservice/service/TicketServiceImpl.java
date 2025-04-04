@@ -9,7 +9,10 @@ import gr.aueb.ticketMicroservice.infrastructure.rest.representation.Performance
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import util.CallServiceResult;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -32,40 +35,48 @@ public class TicketServiceImpl {
     @Inject
     private TicketRepository _ticketRepo;
 
-//    /**
-//     * Attempts to create a new ticket with the specified details.
-//     *
-//     * @param ticket The ticket object to be created.
-//     * @param softSystemId The ID of the software system related to the ticket.
-//     * @param description The description of the issue.
-//     * @param customerUsername The username of the customer creating the ticket.
-//     * @return true if the ticket was successfully created, false otherwise.
-//     */
+
     //todo: manage communications to create ticket
-//    @Transactional
-//    public boolean tryCreateNewTicket(Ticket ticket, int softSystemId, String description, String customerUsername){
-//
-//        //Find the software system
-//        SoftwareSystem softwareSystem = _softwareSystemRepo.findById(softSystemId);
-//        if (softwareSystem == null) return false;
-//
-//        //Find the customer
-//        Customer customer = _userRepo.findCustomerByUserName(customerUsername);
-//        if (customer == null) return false;
-//
-//        // Override files
-//        ticket.setSoftwareSystem(softwareSystem);
-//        ticket.setDescription(description);
-//        ticket.setCreatedTime(LocalDateTime.now());
-//        ticket.setOpen(true);
-//        ticket.setCustomer(customer);
-//
-//        Engineer suitableEngineer = Admin.findSuitableEngineer(ticket);
-//        ticket.setEngineer(suitableEngineer); //Assign suitable Engineer
-//        _ticketRepo.persist(ticket);
-//
-//        return true;
-//    }
+
+    /**
+     * Checks whether the provided id is valid, by calling the software system microservice
+     * @param softSystemId The requested software system id
+     * @return The result of the search
+     */
+    public CallServiceResult evaluateSoftSysId(int softSystemId){
+
+        //Find the software system
+        try{
+            var softwareSystem = _softwareSystemClient.getSystemById(softSystemId);
+            return CallServiceResult.SUCCESS;
+        }
+        catch (WebApplicationException e) {
+            return CallServiceResult.FAILURE;
+        }
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
+        }
+    }
+
+    /**
+     * Checks whether the provided id is valid, by calling the user microservice
+     * @param customerId The requested customer id
+     * @return The result of the search
+     */
+    public CallServiceResult evaluateCustomerId(int customerId){
+
+        //Find the customer
+        try{
+            var customer = _userClient.getCustomerById(customerId);
+            return CallServiceResult.SUCCESS;
+        }
+        catch (WebApplicationException e) {
+            return CallServiceResult.FAILURE;
+        }
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
+        }
+    }
 
     /**
      * Persists the given ticket in the repository.

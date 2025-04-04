@@ -1,15 +1,14 @@
 package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
 
 import gr.aueb.ticketMicroservice.IntegrationBase;
-import gr.aueb.ticketMicroservice.infrastructure.client.CustomerRepresentation;
-import gr.aueb.ticketMicroservice.infrastructure.client.EngineerRepresentation;
-import gr.aueb.ticketMicroservice.infrastructure.client.UserClient;
+import gr.aueb.ticketMicroservice.infrastructure.client.*;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Assertions;
@@ -34,6 +33,10 @@ public class TicketResourceTests extends IntegrationBase {
     @RestClient
     private UserClient  _userClientMock;
 
+    @InjectMock
+    @RestClient
+    private SoftwareSystemClient _softwareSystemClientMock;
+
     @BeforeEach
     public void setup() {
         //setup mock behavior - user client
@@ -47,10 +50,22 @@ public class TicketResourceTests extends IntegrationBase {
         Mockito.when(_userClientMock.getCustomerById(10002)).thenReturn(customerRepr);
         Mockito.when(_userClientMock.getCustomerById(9999))
                 .thenThrow(new WebApplicationException("Customer does not exist", 404));
+        Mockito.when(_userClientMock.getCustomerById(20001)).thenThrow(new ProcessingException(""));
 
         Mockito.when(_userClientMock.getEngineerById(10004)).thenReturn(engineerRepr);
         Mockito.when(_userClientMock.getEngineerById(9999))
                 .thenThrow(new WebApplicationException("Engineer does not exist", 404));
+
+        // setup software system mock
+        var softSysRepr = new SoftwareSystemRepresentation();
+        Mockito.when(_softwareSystemClientMock.getSystemById(20001))
+                .thenThrow( new ProcessingException(""));
+
+        Mockito.when(_softwareSystemClientMock.getSystemById(10002))
+                .thenReturn(softSysRepr);
+
+        Mockito.when(_softwareSystemClientMock.getSystemById(9999))
+                .thenThrow(new WebApplicationException("System not found", 404));
     }
 
     //Tests for POST /ticket endpoint
@@ -75,8 +90,6 @@ public class TicketResourceTests extends IntegrationBase {
     @Transactional
     public void cannotCreateTicketWithNullDescription() {
 
-        // Send POST request and validate response
-        //Update ticket description with ID: 2001
         given()
                 .contentType(ContentType.JSON)
                 .body(TicketJsons.ticketNullDescriptionJson)
@@ -90,8 +103,6 @@ public class TicketResourceTests extends IntegrationBase {
     @Transactional
     public void cannotCreateTicketWithNullCustomerId() {
 
-        // Send POST request and validate response
-        //Update ticket description with ID: 2001
         given()
                 .contentType(ContentType.JSON)
                 .body(TicketJsons.ticketNullCustomerIdJson)
@@ -105,8 +116,6 @@ public class TicketResourceTests extends IntegrationBase {
     @Transactional
     public void cannotCreateTicketWithNullSoftwareSystemId() {
 
-        // Send POST request and validate response
-        //Update ticket description with ID: 2001
         given()
                 .contentType(ContentType.JSON)
                 .body(TicketJsons.ticketNullSoftwareSystemIdJson)
@@ -133,11 +142,61 @@ public class TicketResourceTests extends IntegrationBase {
     @Transactional
     public void cannotCreateTicketWithNullRepresentation() {
 
-        // Send POST request and validate response
-        //Update ticket description with ID: 2001
         given()
                 .contentType(ContentType.JSON)
                 .body("null")
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNonExistentCustomerId() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.ticketInvalidCustomerIdJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithTimeoutOnCustomerMicroservice() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.customerServiceDownJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(504);
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithTimeoutOnSoftSysMicroservice() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.SoftwareSystemServiceDownJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(504);
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNonExistentSoftSysId() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.ticketInvalidSoftSysIdJson)
                 .when()
                 .post(API_ROOT + TICKET )
                 .then()
