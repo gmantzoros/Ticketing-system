@@ -25,16 +25,16 @@ import java.util.stream.Collectors;
 public class TicketResource {
 
     @Inject
-    TicketServiceImpl _ticketService;
+    private TicketServiceImpl _ticketService;
 
     @Inject
-    TicketMapper _ticketMapper;
+    private TicketMapper _ticketMapper;
 
     @Inject
-    TaskMapper _taskMapper;
+    private TaskMapper _taskMapper;
 
     @Inject
-    DiscussionMessageMapper _DiscussionMessageMapper;
+    private DiscussionMessageMapper _DiscussionMessageMapper;
 
     //=========================== GET TICKET ===================================================
 
@@ -181,18 +181,32 @@ public class TicketResource {
     @Transactional
     public Response createTicket(TicketRepresentation ticketRepr) {
 
+        // Check that the representation object is valid
         if(ticketRepr == null){
             return Response.status(400).entity("The representation object isnull.").build();
         }
 
-        if (ticketRepr.description == null || ticketRepr.softwareSystemId == null) {
-            return Response.status(400).entity("The description or the softwareSystem is null.").build();
+        if (ticketRepr.description == null) {
+            return Response.status(400).entity("The description is null.").build();
         }
+
+        if (ticketRepr.softwareSystemId == null) {
+            return Response.status(400).entity("The softwareSystemId is null.").build();
+        }
+
+        if (ticketRepr.customerId == null) {
+            return Response.status(400).entity("The customerId is null.").build();
+        }
+
+        //Note: Engineer id must be null because it's not yet assigned
 
         // Extract required values from representation
         Ticket ticket = _ticketMapper.toEntity(ticketRepr);
         var softSysId= ticketRepr.softwareSystemId;
         var customerId = ticketRepr.customerId;
+
+        // TODO: Check that the given ids are valid
+
 
         //todo: check if the customer and software system exist
         //var creationSucceeded = _ticketService.tryCreateNewTicket(ticket,softSysId, ticketRepr.description, customerId);

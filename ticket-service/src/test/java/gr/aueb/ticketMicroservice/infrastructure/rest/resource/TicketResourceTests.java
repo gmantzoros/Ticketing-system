@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import gr.aueb.ticketMicroservice.infrastructure.rest.resource.TicketJsons;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
@@ -55,6 +56,66 @@ public class TicketResourceTests extends IntegrationBase {
     //Tests for POST /ticket endpoint
     //Todo: Test for ticket creation
 
+    @Test
+    @Transactional
+    public void canCreateTicket() {
+
+        // Send POST request and validate response
+        //Update ticket description with ID: 2001
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.ticketJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(201); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNullDescription() {
+
+        // Send POST request and validate response
+        //Update ticket description with ID: 2001
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.ticketNullDescriptionJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNullCustomerId() {
+
+        // Send POST request and validate response
+        //Update ticket description with ID: 2001
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.ticketNullCustomerIdJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNullSoftwareSystemId() {
+
+        // Send POST request and validate response
+        //Update ticket description with ID: 2001
+        given()
+                .contentType(ContentType.JSON)
+                .body(TicketJsons.ticketNullSoftwareSystemIdJson)
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(400); // Assert the response status
+    }
+
     //Tests for GET /ticket endpoint (get all tickets)
     @Test
     public void canGetAllTickets() {
@@ -68,8 +129,22 @@ public class TicketResourceTests extends IntegrationBase {
                 .body("id", everyItem(notNullValue())); // Ensure all IDs are not null
     }
 
-    //Tests for POST /ticket/{id} endpoint (update description)
+    @Test
+    @Transactional
+    public void cannotCreateTicketWithNullRepresentation() {
 
+        // Send POST request and validate response
+        //Update ticket description with ID: 2001
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .post(API_ROOT + TICKET )
+                .then()
+                .statusCode(400);
+    }
+
+    //Tests for PUT /ticket/{id} endpoint (update description)
     @Test
     @Transactional
     public void canUpdateTicketDescription() {
