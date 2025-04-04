@@ -208,27 +208,6 @@ public class TicketRepositoryTests extends IntegrationBase {
 
     @Test
     @Transactional
-    public void testAddMessageToTicket() {
-        // Retrieve an existing ticket
-        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
-        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
-
-        // Mock an existing user's ID
-        Integer existingUserId = 10002;
-
-        // Add a new message to the ticket
-        String messageContent = "This is a new discussion message.";
-        _ticketRepo.addMessageToTicket(existingTicket.get().getId(), existingUserId, messageContent);
-
-        // Retrieve the updated list of discussion messages for the ticket
-        List<DiscussionMessage> messages = _ticketRepo.getDiscussionMessagesByTicket(existingTicket.get().getId());
-
-        // Verify that the new message has been added
-        Assertions.assertTrue(messages.stream().anyMatch(message -> message.getContent().equals(messageContent)), "The new message should be added to the ticket");
-    }
-
-    @Test
-    @Transactional
     public void canDeleteDm(){
 
         //Check the db before the deletion

@@ -1,6 +1,7 @@
 package gr.aueb.ticketMicroservice.service;
 
 import gr.aueb.ticketMicroservice.IntegrationBase;
+import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
 import gr.aueb.ticketMicroservice.domain.Task;
 import gr.aueb.ticketMicroservice.domain.Ticket;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 @QuarkusTest
@@ -67,6 +69,27 @@ public class TicketServiceImplTests extends IntegrationBase {
         Optional<Ticket> reviewedTicket = Optional.ofNullable(_ticketService.findTicketById(closedTicket.get().getId()));
         Assertions.assertTrue(reviewedTicket.isPresent(), "Reviewed ticket should be retrievable");
         Assertions.assertEquals(9, reviewedTicket.get().getReviewScore(), "Ticket review score should be updated");
+    }
+
+    @Test
+    @Transactional
+    public void testAddMessageToTicket() {
+        // Retrieve an existing ticket
+        Optional<Ticket> existingTicket = _ticketRepo.findTicketById(2001);
+        Assertions.assertTrue(existingTicket.isPresent(), "Ticket with ID 2001 should exist in the database");
+
+        // Mock an existing user's ID
+        int existingUserId = 10002;
+
+        // Add a new message to the ticket
+        String messageContent = "This is a new discussion message.";
+        _ticketService.addMessageToTicket(existingTicket.get().getId(), existingUserId, messageContent);
+
+        // Retrieve the updated list of discussion messages for the ticket
+        List<DiscussionMessage> messages = _ticketRepo.getDiscussionMessagesByTicket(existingTicket.get().getId());
+
+        // Verify that the new message has been added
+        Assertions.assertTrue(messages.stream().anyMatch(message -> message.getContent().equals(messageContent)), "The new message should be added to the ticket");
     }
 
     //============== PERFORMANCE =====================

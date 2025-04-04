@@ -321,7 +321,15 @@ public class TicketServiceImpl {
         if (_ticketRepo.getOpenTicketsByCustomer(userId).isEmpty() && _ticketRepo.getOpenTicketsByEngineer(userId).isEmpty()) return false;
 
         //Add the message to the ticket
-        _ticketRepo.addMessageToTicket(ticketId, userId, messageContent);
+        _ticketRepo.findTicketById(ticketId).ifPresent(ticket -> {
+            DiscussionMessage message = new DiscussionMessage();
+            message.setTicket(ticket);
+            message.setUserId(userId);
+            message.setContent(messageContent);
+            message.setSentTime(LocalDateTime.now());
+            ticket.addDiscussionMessage(message);
+            _ticketRepo.persist(ticket);
+        });
         return true;
     }
 

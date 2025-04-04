@@ -38,19 +38,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         return find("Select t from Ticket t where t.engineerId = ?1 and t.isOpen = false", engineerId).list();
     }
 
-    //Todo: mby move to service tier
-    public void addMessageToTicket(Integer ticketId, Integer user_id, String messageContent) {
-    findTicketById(ticketId).ifPresent(ticket -> {
-        DiscussionMessage message = new DiscussionMessage();
-        message.setTicket(ticket);
-        message.setUserId(user_id);
-        message.setContent(messageContent);
-        message.setSentTime(LocalDateTime.now());
-        ticket.addDiscussionMessage(message);
-        persist(ticket);
-    });
-    }
-
     public List<DiscussionMessage> getDiscussionMessagesByTicket(Integer ticketId) {
         return getEntityManager()
                 .createQuery("Select dm from DiscussionMessage dm where dm.ticket.id = :ticketId", DiscussionMessage.class)
@@ -65,7 +52,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
                 .getResultList();
     }
 
-    //Todo: maybe move to service tier
     public void addTaskToTicket(Integer ticketId, Task task, Integer prerequisiteTaskId) {
         findTicketById(ticketId).ifPresent(ticket -> {
             if (prerequisiteTaskId != null) {
@@ -82,7 +68,6 @@ public class TicketRepository implements PanacheRepositoryBase<Ticket, Integer> 
         });
     }
 
-    //TODO: Move to service tier
     public void deleteTicketById(Integer ticketId) {
         //First Tasks regarding this Ticket must be deleted
         getTasksByTicket(ticketId).forEach(task -> getEntityManager().remove(task));
