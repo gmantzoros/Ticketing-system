@@ -84,7 +84,7 @@ public class TicketResource {
 
         // Get open tickets for requested customer
         List<Ticket> openTickets = _ticketService.getOpenTicketsByCustomer(customerId);
-        if(openTickets== null) return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+        if(openTickets.isEmpty()) return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
 
         // Return the ticket list representation
         List<TicketRepresentation> openTicketReprs = openTickets.stream()
@@ -132,7 +132,7 @@ public class TicketResource {
 
         // Get open tickets for requested engineer
         List<Ticket> openTickets = _ticketService.getOpenTicketsByEngineer(engineerId);
-        if (openTickets == null) {
+        if (openTickets.isEmpty()) {
             return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
         }
 

@@ -55,6 +55,19 @@ public class TicketResourceTests extends IntegrationBase {
     //Tests for POST /ticket endpoint
     //Todo: Test for ticket creation
 
+    //Tests for GET /ticket endpoint (get all tickets)
+    @Test
+    public void canGetAllTickets() {
+        // Send GET request and validate response
+        given()
+                .when()
+                .get(API_ROOT + TICKET)
+                .then()
+                .statusCode(200) // Assert the response status
+                .contentType(ContentType.JSON) // Assert the response content type
+                .body("id", everyItem(notNullValue())); // Ensure all IDs are not null
+    }
+
     //Tests for POST /ticket/{id} endpoint (update description)
 
     @Test

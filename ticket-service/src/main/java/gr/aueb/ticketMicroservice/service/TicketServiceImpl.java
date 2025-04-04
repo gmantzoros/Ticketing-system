@@ -68,36 +68,6 @@ public class TicketServiceImpl {
 //    }
 
     /**
-     * Retrieves the software system details from the Software System microservice.
-     *
-     * @param id The ID of the software system.
-     * @return The representation of the software system.
-     */
-    public SoftwareSystemRepresentation getSoftwareSystemById(Integer id){
-        return _softwareSystemClient.getSystemById(String.valueOf(id));
-    }
-
-    /**
-     * Retrieves the customer details from the User microservice.
-     *
-     * @param id The ID of the customer.
-     * @return The representation of the customer.
-     */
-    public CustomerRepresentation getCustomerById(Integer id){
-        return _userClient.getCustomerById(String.valueOf(id));
-    }
-
-    /**
-     * Retrieves the engineer details from the User microservice.
-     *
-     * @param id The ID of the engineer.
-     * @return The representation of the engineer.
-     */
-    public EngineerRepresentation getEngineerById(Integer id){
-        return _userClient.getEngineerById(String.valueOf(id));
-    }
-
-    /**
      * Persists the given ticket in the repository.
      *
      * @param ticket The ticket to persist.

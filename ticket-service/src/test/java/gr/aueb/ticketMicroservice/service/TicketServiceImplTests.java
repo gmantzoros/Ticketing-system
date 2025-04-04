@@ -24,6 +24,17 @@ public class TicketServiceImplTests extends IntegrationBase {
     private final TicketRepository _ticketRepo =  new TicketRepository();
 
     @Test
+    public void testGetTickets() {
+        // Act
+        List<Ticket> tickets = _ticketService.getTickets();
+
+        // Assert
+        Assertions.assertNotNull(tickets, "Ticket list should not be null");
+        Assertions.assertFalse(tickets.isEmpty(), "Ticket list should not be empty");
+        Assertions.assertEquals(5, tickets.size(), "There should be 5 tickets in the database");
+    }
+
+    @Test
     @Transactional
     public void testUpdateTicketDescription() {
         // Retrieve an existing ticket
