@@ -30,7 +30,7 @@ public class TicketServiceImpl {
     private UserClient _userClient;
 
     @Inject
-    TicketRepository _ticketRepo;
+    private TicketRepository _ticketRepo;
 
 //    /**
 //     * Attempts to create a new ticket with the specified details.

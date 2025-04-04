@@ -21,10 +21,10 @@ public class SoftwareSystemResource {
 
 	// Dependencies
     @Inject
-    SoftwareSystemServiceImpl _softSysService;
+    private SoftwareSystemServiceImpl _softSysService;
 
     @Inject
-    SoftwareSystemMapper _softwareSysMapper;
+    private SoftwareSystemMapper _softwareSysMapper;
 
     /**
      * Creates a new software system

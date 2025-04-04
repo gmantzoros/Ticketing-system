@@ -18,11 +18,11 @@ import java.util.List;
 public class SoftwareSystemServiceImpl {
 
     @Inject
-    SoftwareSystemRepository _softwareSysRepo;
+    private SoftwareSystemRepository _softwareSysRepo;
 
     @Inject
     @RestClient
-    UserClient _userClient;
+    private UserClient _userClient;
 
     /**
      * Creates a new software system if there is not one with the same name

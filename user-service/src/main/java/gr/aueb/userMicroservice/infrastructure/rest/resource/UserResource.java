@@ -20,13 +20,13 @@ public class UserResource
 {
     // Dependencies
     @Inject
-    UserServiceImpl _userService;
+    private UserServiceImpl _userService;
 
     @Inject
-    CustomerMapper _custMapper;
+    private CustomerMapper _custMapper;
 
     @Inject
-    EngineerMapper _engMapper;
+    private EngineerMapper _engMapper;
 
     @POST
     @Path("/customer")
