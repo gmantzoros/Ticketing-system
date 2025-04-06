@@ -251,6 +251,23 @@ public class TicketResource {
     }
 
     /**
+     * Assign an engineer to a ticket
+     * @param ticketId The requested ticket id
+     * @return The response
+     */
+    @PUT
+    @Path("/{id}/assign")
+    @Transactional
+    public Response assignEngineerToTicket(@PathParam("id") Integer ticketId) {
+        //Assign the ticket
+        var didItAssign = _ticketService.assignEngineerToTicket(ticketId);
+        if(! didItAssign){
+            return Response.status(400).entity("Could not assign an engineer").build();
+        }
+        return Response.status(204).build();
+    }
+
+    /**
      * Updates the description of a ticket.
      * @param id The ID of the ticket.
      * @param ticketRepr The updated ticket representation.

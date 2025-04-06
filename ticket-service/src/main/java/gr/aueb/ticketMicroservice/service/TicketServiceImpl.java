@@ -119,6 +119,32 @@ public class TicketServiceImpl {
     }
 
     /**
+     * Assigns an engineer to existing ticket, in case it stayed without one
+     * @param ticketId the requested ticket Id
+     * @return Teh result of the assignment attempt
+     */
+    public boolean assignEngineerToTicket(int ticketId){
+
+        //Check if the ticket exists
+        var ticketOrOptional = _ticketRepo.findTicketById(ticketId);
+        if(ticketOrOptional.isEmpty()) return false;
+
+        // Take the software system from the ticket
+        var ticket = ticketOrOptional.get();
+        var softwareSystemId = ticket.getSoftwareSystemId();
+
+        // Try to find suitable engineer
+        var chosenEngineerId = findSuitableEngineer(softwareSystemId);
+        if(chosenEngineerId==null) return false;
+
+        // Set the new engineer id and persist
+        ticket.setEngineerId(chosenEngineerId);
+        _ticketRepo.persist(ticket);
+
+        return true;
+    }
+
+    /**
      * Persists the given ticket in the repository.
      *
      * @param ticket The ticket to persist.
