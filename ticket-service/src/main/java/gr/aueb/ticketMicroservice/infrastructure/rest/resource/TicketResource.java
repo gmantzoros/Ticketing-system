@@ -83,9 +83,18 @@ public class TicketResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getOpenTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
 
+        //Check if the customer exists
+        var callResult = _ticketService.evaluateCustomerId(customerId);
+        if( callResult == CallServiceResult.FAILURE){
+            return Response.status(404).entity("The provided customerId does not exist.").build();
+        }
+        if( callResult == CallServiceResult.TIMEOUT){
+            return Response.status(504).entity("User Microservice timed out.").build();
+        }
+
         // Get open tickets for requested customer
         List<Ticket> openTickets = _ticketService.getOpenTicketsByCustomer(customerId);
-        if(openTickets.isEmpty()) return Response.status(404).entity("Customer with id " + customerId + " does not exist.").build();
+        if(openTickets.isEmpty()) return Response.status(404).entity("No open tickets found for customer").build();
 
         // Return the ticket list representation
         List<TicketRepresentation> openTicketReprs = openTickets.stream()
@@ -109,7 +118,7 @@ public class TicketResource {
         // Get closed tickets for requested customer
         List<Ticket> closedTickets = _ticketService.getClosedTicketsByCustomer(customerId);
         if (closedTickets.isEmpty()) {
-            return Response.status(404).entity("Tickets with Customer ID: " + customerId + " do not exist.").build();
+            return Response.status(404).entity("No closed tickets found for customer").build();
         }
 
         // Return the ticket list representation
@@ -131,10 +140,19 @@ public class TicketResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
 
+        //Check if the customer exists
+        var callResult = _ticketService.evaluateEngineerId(engineerId);
+        if( callResult == CallServiceResult.FAILURE){
+            return Response.status(404).entity("The provided engineerId does not exist.").build();
+        }
+        if( callResult == CallServiceResult.TIMEOUT){
+            return Response.status(504).entity("User Microservice timed out.").build();
+        }
+
         // Get open tickets for requested engineer
         List<Ticket> openTickets = _ticketService.getOpenTicketsByEngineer(engineerId);
         if (openTickets.isEmpty()) {
-            return Response.status(404).entity("Engineer with id " + engineerId + " does not exist.").build();
+            return Response.status(404).entity("No open tickets found for this engineerId.").build();
         }
 
         // Return the ticket list representation

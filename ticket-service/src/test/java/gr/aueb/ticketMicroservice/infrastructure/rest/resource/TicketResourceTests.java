@@ -48,6 +48,7 @@ public class TicketResourceTests extends IntegrationBase {
 
         //Mockito the api calls
         Mockito.when(_userClientMock.getCustomerById(10002)).thenReturn(customerRepr);
+        Mockito.when(_userClientMock.getCustomerById(30001)).thenReturn(customerRepr);
         Mockito.when(_userClientMock.getCustomerById(9999))
                 .thenThrow(new WebApplicationException("Customer does not exist", 404));
         Mockito.when(_userClientMock.getCustomerById(20001)).thenThrow(new ProcessingException(""));
@@ -55,6 +56,8 @@ public class TicketResourceTests extends IntegrationBase {
         Mockito.when(_userClientMock.getEngineerById(10004)).thenReturn(engineerRepr);
         Mockito.when(_userClientMock.getEngineerById(9999))
                 .thenThrow(new WebApplicationException("Engineer does not exist", 404));
+        Mockito.when(_userClientMock.getEngineerById(20001)).thenThrow(new ProcessingException(""));
+        Mockito.when(_userClientMock.getEngineerById(30001)).thenReturn(engineerRepr);
 
         // setup software system mock
         var softSysRepr = new SoftwareSystemRepresentation();
@@ -124,7 +127,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(400); // Assert the response status
     }
 
-    //Tests for GET /ticket endpoint (get all tickets)
+    //====================Tests for GET /ticket endpoint (get all tickets)===========================
     @Test
     public void canGetAllTickets() {
         // Send GET request and validate response
@@ -279,7 +282,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(400); // Assert the response status
     }
 
-    // Tests for GET /ticket/{ticketId} endpoint
+    //==================== Tests for GET /ticket/{ticketId} endpoint====================
 
     @Test
     @Transactional
@@ -305,7 +308,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
-    // Tests for GET /ticket/customer/{customerId}/open endpoint
+    //==================== Tests for GET /ticket/customer/{customerId}/open endpoint====================
 
     @Test
     public void canRetrieveOpenTicketsByCustomerId() {
@@ -329,7 +332,25 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
-    // Tests for GET /ticket/customer/{customerId}/closed endpoint
+    @Test
+    public void cannotRetrieveOpenTicketsOnTimeout() {
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/customer/20001/open")
+                .then()
+                .statusCode(504);
+    }
+
+    @Test
+    public void canRetrieveZeroOpenTickets() {
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/customer/30001/open")
+                .then()
+                .statusCode(404);
+    }
+
+    // ====================Tests for GET /ticket/customer/{customerId}/closed endpoint====================
 
     @Test
     public void canRetrieveClosedTicketsByCustomerId() {
@@ -353,7 +374,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
-    // Tests for GET /ticket/engineer/{engineerId}/open endpoint
+    //==================== Tests for GET /ticket/engineer/{engineerId}/open endpoint====================
 
     @Test
     public void canRetrieveOpenTicketsByEngineerId() {
@@ -377,7 +398,25 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
-    // Tests for GET /ticket/engineer/{engineerId}/closed endpoint
+    @Test
+    public void cannotRetrieveOpenTicketsOfEngineerOnTimeout() {
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/20001/open")
+                .then()
+                .statusCode(504);
+    }
+
+    @Test
+    public void canRetrieveZeroOpenTicketsOfEngineer() {
+        given()
+                .when()
+                .get(API_ROOT + TICKET + "/engineer/30001/open")
+                .then()
+                .statusCode(404);
+    }
+
+    //==================== Tests for GET /ticket/engineer/{engineerId}/closed endpoint====================
 
     @Test
     public void canRetrieveClosedTicketsByEngineerId() {
@@ -401,7 +440,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
-    // Tests for POST /ticket/{ticketId}/review endpoint
+    //==================== Tests for POST /ticket/{ticketId}/review endpoint====================
 
     @Test
     @Transactional
@@ -530,7 +569,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(400); // Assert the response status
     }
 
-    // Tests for GET /ticket/{ticketId}/task endpoint
+    // ====================Tests for GET /ticket/{ticketId}/task endpoint====================
 
     @Test
     @Transactional
@@ -557,7 +596,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status
     }
 
-    // Tests for POST /ticket/{ticketId}/task/{prerequisiteTaskId} endpoint
+    //==================== Tests for POST /ticket/{ticketId}/task/{prerequisiteTaskId} endpoint====================
 
     @Test
     @Transactional
@@ -661,7 +700,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(400); // Assert the response status
     }
 
-    // Tests for PUT /ticket/{ticketId}/task/{taskId}/complete endpoint
+    //==================== Tests for PUT /ticket/{ticketId}/task/{taskId}/complete endpoint====================
 
     @Test
     @Transactional
@@ -699,7 +738,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status //Ticket not found
     }
 
-    // Tests for PUT /ticket/{ticketId}/close endpoint
+    //==================== Tests for PUT /ticket/{ticketId}/close endpoint====================
 
     @Test
     @Transactional
@@ -770,7 +809,7 @@ public class TicketResourceTests extends IntegrationBase {
                 .statusCode(404); // Assert the response status //Ticket not found
     }
 
-    // Tests for POST /ticket/{ticketId}/message/{userId} endpoint (add message to ticket)
+    //==================== Tests for POST /ticket/{ticketId}/message/{userId} endpoint (add message to ticket)====================
 
     @Test
     @Transactional

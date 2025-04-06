@@ -4,10 +4,7 @@ import gr.aueb.ticketMicroservice.IntegrationBase;
 import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
 import gr.aueb.ticketMicroservice.domain.Task;
 import gr.aueb.ticketMicroservice.domain.Ticket;
-import gr.aueb.ticketMicroservice.infrastructure.client.CustomerRepresentation;
-import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemClient;
-import gr.aueb.ticketMicroservice.infrastructure.client.SoftwareSystemRepresentation;
-import gr.aueb.ticketMicroservice.infrastructure.client.UserClient;
+import gr.aueb.ticketMicroservice.infrastructure.client.*;
 import gr.aueb.ticketMicroservice.infrastructure.persistence.TicketRepository;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
@@ -71,48 +68,67 @@ public class TicketServiceImplTests extends IntegrationBase {
                 .thenReturn(customerRepr);
 
         Mockito.when(_userClientMock.getCustomerById(9999))
-                .thenThrow(new WebApplicationException("System not found", 404));
+                .thenThrow(new WebApplicationException("customer not found", 404));
+
+        var engineerRepr = new EngineerRepresentation();
+
+        Mockito.when(_userClientMock.getEngineerById(20001))
+                .thenThrow( new ProcessingException(""));
+
+        Mockito.when(_userClientMock.getEngineerById(10004))
+                .thenReturn(engineerRepr);
+
+        Mockito.when(_userClientMock.getEngineerById(9999))
+                .thenThrow(new WebApplicationException("engineer not found", 404));
     }
 
 
     //========== Test evaluation of ids ============================
     @Test
     public void canCatchProcessingExceptionOnSoftSysEvaluation() {
-
         var result = _ticketService.evaluateSoftSysId(10001);
-
         Assertions.assertEquals(CallServiceResult.TIMEOUT, result);
     }
     @Test
     public void canCatchWebExceptionOnSoftSysEvaluation() {
-
         var result = _ticketService.evaluateSoftSysId(9999);
-
         Assertions.assertEquals(CallServiceResult.FAILURE, result);
     }
 
     @Test
     public void canVerifyExistenceOfSoftSys() {
-
         var result = _ticketService.evaluateSoftSysId(10002);
-
         Assertions.assertEquals(CallServiceResult.SUCCESS, result);
     }
 
 
     @Test
     public void canCatchProcessingExceptionOnCustomerEvaluation() {
-
         var result = _ticketService.evaluateCustomerId(20001);
-
         Assertions.assertEquals(CallServiceResult.TIMEOUT, result);
     }
 
     @Test
     public void canCatchWebExceptionOnCustomerEvaluation() {
-
         var result = _ticketService.evaluateCustomerId(9999);
+        Assertions.assertEquals(CallServiceResult.FAILURE, result);
+    }
 
+    @Test
+    public void canVerifyExistenceOfEngineer() {
+        var result = _ticketService.evaluateEngineerId(10004);
+        Assertions.assertEquals(CallServiceResult.SUCCESS, result);
+    }
+
+    @Test
+    public void canCatchProcessingExceptionOnEngineerEvaluation() {
+        var result = _ticketService.evaluateCustomerId(20001);
+        Assertions.assertEquals(CallServiceResult.TIMEOUT, result);
+    }
+
+    @Test
+    public void canCatchWebExceptionOnEngineerEvaluation() {
+        var result = _ticketService.evaluateCustomerId(9999);
         Assertions.assertEquals(CallServiceResult.FAILURE, result);
     }
 

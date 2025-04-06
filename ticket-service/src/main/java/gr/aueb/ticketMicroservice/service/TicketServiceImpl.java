@@ -76,6 +76,26 @@ public class TicketServiceImpl {
     }
 
     /**
+     * Checks whether the provided id is valid, by calling the user microservice
+     * @param engineerId The requested customer id
+     * @return The result of the search
+     */
+    public CallServiceResult evaluateEngineerId(int engineerId){
+
+        //Find the customer
+        try{
+            var customer = _userClient.getEngineerById(engineerId);
+            return CallServiceResult.SUCCESS;
+        }
+        catch (WebApplicationException e) {
+            return CallServiceResult.FAILURE;
+        }
+        catch (ProcessingException e) {
+            return CallServiceResult.TIMEOUT;
+        }
+    }
+
+    /**
      * Find the engineer that is the least busy.
      * @param softwareSystemId The software system of the engineer
      * @return
@@ -147,11 +167,6 @@ public class TicketServiceImpl {
      * @return A list of open tickets, or null if the customer is not found.
      */
     public List<Ticket> getOpenTicketsByCustomer(Integer customerId) {
-
-        //Communicate with user microservice to find customer to ensure database integrity
-        //Make sure the customer that has customerID exists
-        if (_userClient.getCustomerById(customerId) == null) return null;
-
         return _ticketRepo.getOpenTicketsByCustomer(customerId);
     }
 
@@ -162,10 +177,7 @@ public class TicketServiceImpl {
      * @return A list of closed tickets, or null if the customer is not found.
      */
     public List<Ticket> getClosedTicketsByCustomer(Integer customerId) {
-        //Return the closed tickets of the Customer.
         //Customer may not exist, but we still want to return the archived tickets
-        //return false if the list is empty
-
         return _ticketRepo.getClosedTicketsByCustomer(customerId);
     }
 
@@ -176,11 +188,6 @@ public class TicketServiceImpl {
      * @return A list of open tickets, or null if the engineer is not found.
      */
     public List<Ticket> getOpenTicketsByEngineer(Integer engineerId) {
-
-        //Communicate with user microservice to find engineer to ensure database integrity
-        //Make sure the engineer that has engineerId exists
-        if (_userClient.getEngineerById(engineerId) == null) return null;
-
         return _ticketRepo.getOpenTicketsByEngineer(engineerId);
     }
 
