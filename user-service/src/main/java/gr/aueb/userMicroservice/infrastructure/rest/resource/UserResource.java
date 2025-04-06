@@ -328,7 +328,7 @@ public class UserResource
 
         if(deletionResult== CallServiceResult.TIMEOUT){
             return Response.status(504)
-                    .entity("software system microservice timed out").build();
+                    .entity("ticket microservice timed out").build();
         }
 
         return Response.status(204).build();
