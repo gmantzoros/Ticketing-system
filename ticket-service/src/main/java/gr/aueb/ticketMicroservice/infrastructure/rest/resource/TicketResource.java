@@ -223,8 +223,6 @@ public class TicketResource {
             return Response.status(504).entity("User Microservice timed out.").build();
         }
 
-        //ToDo: assign to engineer
-        //ToDo: Manage when the suitable engineer is null
         //Find the suitable engineer and update the ticket engineer field
         ticket.setEngineerId(_ticketService.findSuitableEngineer(ticket.getSoftwareSystemId()));
 

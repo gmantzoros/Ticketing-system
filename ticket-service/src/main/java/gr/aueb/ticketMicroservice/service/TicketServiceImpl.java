@@ -35,9 +35,6 @@ public class TicketServiceImpl {
     @Inject
     private TicketRepository _ticketRepo;
 
-
-    //todo: manage communications to create ticket
-
     /**
      * Checks whether the provided id is valid, by calling the software system microservice
      * @param softSystemId The requested software system id
@@ -78,6 +75,11 @@ public class TicketServiceImpl {
         }
     }
 
+    /**
+     * Find the engineer that is the least busy.
+     * @param softwareSystemId The software system of the engineer
+     * @return
+     */
     public Integer findSuitableEngineer(Integer softwareSystemId){
         //Get a list with all available engineers for this softwareSystem
         List <EngineerRepresentation> availableEngineers = _userClient.getAvailableEngineersForSystem(softwareSystemId);

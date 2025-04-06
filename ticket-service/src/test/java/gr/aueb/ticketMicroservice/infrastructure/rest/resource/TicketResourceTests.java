@@ -69,7 +69,6 @@ public class TicketResourceTests extends IntegrationBase {
     }
 
     //Tests for POST /ticket endpoint
-    //Todo: Test for ticket creation
 
     @Test
     @Transactional
