@@ -17,10 +17,12 @@ The system was divided into three microservices: **User Management**, **Ticket M
 ## Software System Management Microservice
 Manages Information about supported Software Systems. <br>
 ### **Available Endpoints**
+![image](https://github.com/user-attachments/assets/54edabdb-829d-434c-8252-99d29b2cad10)
 
 ## Ticket Management Microservice
 Manages information about support Tickets, Tasks and Discussion Messages. <br>
 ### **Available Endpoints**
+![image](https://github.com/user-attachments/assets/c36e4c18-fa31-4471-a852-26f38e9bd863)
 
 **Microservice Interactions for creating a new Ticket:** <br>
 - Calls User Management Microservice to assign the appropriate engineer.
@@ -31,4 +33,5 @@ Manages information about support Tickets, Tasks and Discussion Messages. <br>
 ## User Management Microservice
 Manages User accounts (Customers, Engineers) and supports registration, authentication, and personal data management.
 ### **Available Endpoints**
+![image](https://github.com/user-attachments/assets/c027bef8-1ada-496a-9c07-5b2eb365c502)
 
