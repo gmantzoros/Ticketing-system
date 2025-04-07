@@ -119,9 +119,10 @@ public class TicketServiceImpl {
     }
 
     /**
-     * Assigns an engineer to existing ticket, in case it stayed without one
-     * @param ticketId the requested ticket Id
-     * @return Teh result of the assignment attempt
+     * Assigns an engineer to existing ticket, in case it was initialized without one
+     * Tries to find the most suitable engineer (the least busy one)
+     * @param ticketId the requested ticket ID
+     * @return The result of the assignment attempt
      */
     public boolean assignEngineerToTicket(int ticketId){
 

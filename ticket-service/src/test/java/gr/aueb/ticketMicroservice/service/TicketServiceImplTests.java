@@ -20,8 +20,13 @@ import org.mockito.Mockito;
 import util.CallServiceResult;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.when;
 
 @QuarkusTest
 public class TicketServiceImplTests extends IntegrationBase {
@@ -295,5 +300,103 @@ public class TicketServiceImplTests extends IntegrationBase {
         closed = _ticketRepo.getClosedTicketsByEngineer(10005);
         Assertions.assertEquals(10005,closed.get(0).getEngineerId());
         Assertions.assertEquals(10005,closed.get(1).getEngineerId());
+    }
+
+    @Test
+    public void testFindSuitableEngineer_NoAvailableEngineers() {
+        // Arrange
+        Integer softwareSystemId = 1;
+        //Mock the userClient call and get an empty list
+        Mockito.when(_userClientMock.getAvailableEngineersForSystem(softwareSystemId)).thenReturn(Collections.emptyList());
+
+        // Act
+        Integer result = _ticketService.findSuitableEngineer(softwareSystemId);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    @Transactional
+    public void testFindSuitableEngineer_OneAvailableEngineer() {
+        // Arrange
+        Integer softwareSystemId = 1;
+        EngineerRepresentation engineer = new EngineerRepresentation();
+        engineer.id = 1;
+        Mockito.when(_userClientMock.getAvailableEngineersForSystem(softwareSystemId)).thenReturn(Collections.singletonList(engineer));
+
+        // Act
+        Integer result = _ticketService.findSuitableEngineer(softwareSystemId);
+
+        // Assert
+        Assertions.assertEquals(engineer.id, result);
+    }
+
+    @Test
+    @Transactional
+    public void testFindSuitableEngineer_MultipleAvailableEngineers() {
+        // Arrange
+        Integer softwareSystemId = 1;
+        EngineerRepresentation engineer1 = new EngineerRepresentation();
+        engineer1.id = 10005;
+        EngineerRepresentation engineer2 = new EngineerRepresentation();
+        engineer2.id = 10006;
+        Mockito.when(_userClientMock.getAvailableEngineersForSystem(softwareSystemId)).thenReturn(List.of(engineer1, engineer2));
+
+        //10006 is the one with the least tickets so we expect to get him as the most suitable engineer
+        Integer result = _ticketService.findSuitableEngineer(softwareSystemId);
+
+        // Assert
+        Assertions.assertEquals(engineer2.id, result);
+    }
+
+    @Test
+    void testAssignEngineer_TicketNotFound_ReturnsFalse() {
+        boolean result = _ticketService.assignEngineerToTicket(999); // Non-existent ID
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    @Transactional
+    void testAssignEngineer_ticketExists_butNoEngineerFound_returnsFalse() {
+        // Given a ticket in the DB
+        Ticket ticket = new Ticket();
+        ticket.setCustomerId(10009);
+        ticket.setDescription("one");
+        ticket.setSoftwareSystemId(3001); //this software system doesnt exist
+        ticket.setCreatedTime(LocalDateTime.now());
+        ticket.setOpen(true);
+        _ticketRepo.persist(ticket);
+
+        // Mock the userClient call to return empty list for available engineers
+        Mockito.when(_userClientMock.getAvailableEngineersForSystem(3001)).thenReturn(Collections.emptyList());
+
+        // Assuming findSuitableEngineer returns null for 3001
+        boolean result = _ticketService.assignEngineerToTicket(ticket.getId());
+        Assertions.assertFalse(result);
+        assertNull(ticket.getEngineerId());
+    }
+
+    @Test
+    @Transactional
+    void testAssignEngineer_ticketExists_getsAssigned_returnsTrue() {
+        // Given a ticket in the DB
+        Ticket ticket = new Ticket();
+        ticket.setCustomerId(10009);
+        ticket.setDescription("one");
+        ticket.setSoftwareSystemId(10002); //this software system exists
+        ticket.setCreatedTime(LocalDateTime.now());
+        ticket.setOpen(true);
+        _ticketRepo.persist(ticket);
+
+        //Mock the userClient call to return a list with one engineer
+        EngineerRepresentation engineer = new EngineerRepresentation();
+        engineer.id = 10002;
+        Mockito.when(_userClientMock.getAvailableEngineersForSystem(10002)).thenReturn(List.of(engineer));
+
+        // Assuming findSuitableEngineer returns null for 10002
+        boolean result = _ticketService.assignEngineerToTicket(ticket.getId());
+        Assertions.assertTrue(result);
+        Assertions.assertNotNull(ticket.getEngineerId());
     }
 }
