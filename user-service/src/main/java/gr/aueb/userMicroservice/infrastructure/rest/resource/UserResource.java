@@ -28,6 +28,15 @@ public class UserResource
     @Inject
     private EngineerMapper _engMapper;
 
+    /**
+     * Creates a new customer based on the provided customer representation.
+     * Validates the input for required fields and customer information before creating a new customer.
+     *
+     * @param custRepr The customer representation containing the information to create a new customer.
+     * @return A Response indicating the outcome of the customer creation:
+     *         - 400 if the input is invalid or the customer could not be created,
+     *         - 201 if the customer was successfully created.
+     */
     @POST
     @Path("/customer")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -51,6 +60,15 @@ public class UserResource
         return Response.status(201).build();
     }
 
+    /**
+     * Creates a new engineer based on the provided engineer representation.
+     * Validates the input for required fields and engineer information before creating a new engineer.
+     *
+     * @param engRepr The engineer representation containing the information to create a new engineer.
+     * @return A Response indicating the outcome of the engineer creation:
+     *         - 400 if the input is invalid or the engineer could not be created,
+     *         - 201 if the engineer was successfully created.
+     */
     @POST
     @Path("/engineer")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -72,6 +90,16 @@ public class UserResource
         return Response.status(201).build();
     }
 
+    /**
+     * Retrieves the customer with the specified ID.
+     * If the customer with the given ID does not exist, a 404 Not Found response is returned.
+     * If the customer exists, the customer representation is returned in the response body.
+     *
+     * @param custId The ID of the customer to retrieve.
+     * @return A Response containing:
+     *         - 404 if the customer does not exist,
+     *         - 200 OK with the customer representation if the customer exists.
+     */
     @GET
     @Path("/customer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
@@ -88,6 +116,15 @@ public class UserResource
         return Response.ok(custRepr).build();
     }
 
+    /**
+     * Retrieves a list of all customers.
+     * If no customers exist, a 404 Not Found response is returned.
+     * If customers exist, a list of customer representations is returned in the response body.
+     *
+     * @return A Response containing:
+     *         - 404 if no customers are found,
+     *         - 200 OK with a list of customer representations if customers exist.
+     */
     @GET
     @Path("/customer")
     @Produces(MediaType.APPLICATION_JSON)
@@ -104,6 +141,16 @@ public class UserResource
         return Response.ok(custReprList).build();
     }
 
+    /**
+     * Retrieves the engineer with the specified ID.
+     * If the engineer with the given ID does not exist, a 404 Not Found response is returned.
+     * If the engineer exists, the engineer representation is returned in the response body.
+     *
+     * @param engId The ID of the engineer to retrieve.
+     * @return A Response containing:
+     *         - 404 if the engineer does not exist,
+     *         - 200 OK with the engineer representation if the engineer exists.
+     */
     @GET
     @Path("/engineer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
@@ -120,6 +167,15 @@ public class UserResource
         return Response.ok(engRepr).build();
     }
 
+    /**
+     * Retrieves a list of all engineers.
+     * If no engineers exist, a 404 Not Found response is returned.
+     * If engineers exist, a list of engineer representations is returned in the response body.
+     *
+     * @return A Response containing:
+     *         - 404 if no engineers are found,
+     *         - 200 OK with a list of engineer representations if engineers exist.
+     */
     @GET
     @Path("/engineer")
     @Produces(MediaType.APPLICATION_JSON)
@@ -136,6 +192,18 @@ public class UserResource
         return Response.ok(engReprList).build();
     }
 
+    /**
+     * Updates an engineer's information based on the provided engineer representation.
+     * Validates the engineer ID, checks if the engineer exists, and ensures that the username is unique.
+     * If the update is successful, a 204 No Content response is returned.
+     *
+     * @param engId The ID of the engineer to update.
+     * @param engRepr The engineer representation containing the updated information.
+     * @return A Response indicating:
+     *         - 400 if the engineer ID is invalid or the username already exists,
+     *         - 404 if the engineer does not exist,
+     *         - 204 if the engineer is successfully updated.
+     */
     @PUT
     @Path("/engineer/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -163,6 +231,18 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    /**
+     * Updates a customer's information based on the provided customer representation.
+     * Validates the customer ID, checks if the customer exists, and ensures that the username is unique.
+     * If the update is successful, a 204 No Content response is returned.
+     *
+     * @param custId The ID of the customer to update.
+     * @param custRepr The customer representation containing the updated information.
+     * @return A Response indicating:
+     *         - 400 if the customer ID is invalid or the username already exists,
+     *         - 404 if the customer does not exist,
+     *         - 204 if the customer is successfully updated.
+     */
     @PUT
     @Path("/customer/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -188,6 +268,18 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    /**
+     * Retrieves a list of available engineers for a given software system.
+     * Validates the software system ID and checks if engineers are available for that system.
+     * If no engineers are found, a 404 Not Found response is returned.
+     *
+     * @param engId The ID of the engineer (not used in the current implementation but included in the method signature).
+     * @param softSysId The ID of the software system for which to find available engineers.
+     * @return A Response containing:
+     *         - 400 if the software system ID is invalid,
+     *         - 404 if no engineers are found for the software system,
+     *         - 200 OK with a list of available engineers for the software system.
+     */
     @GET
     @Path("/engineer/assign/{softSysId}")
     @Produces(MediaType.APPLICATION_JSON)
@@ -201,6 +293,21 @@ public class UserResource
         return Response.ok(engineersList).build();
     }
 
+    /**
+     * Updates the software system assignment for the specified engineer.
+     * Validates the engineer and software system IDs, and attempts to update the assignment.
+     * If the update is successful, a 204 No Content response is returned.
+     * If the engineer is not found, a 404 Not Found response is returned.
+     * If a timeout occurs while updating the software system, a 504 Gateway Timeout response is returned.
+     *
+     * @param engId The ID of the engineer to update.
+     * @param softSysId The ID of the software system to assign to the engineer.
+     * @return A Response indicating:
+     *         - 400 if the engineer or software system IDs are invalid,
+     *         - 404 if the engineer is not found,
+     *         - 504 if a timeout occurs during the update,
+     *         - 204 if the update is successful.
+     */
     @PUT
     @Path("/engineer/{engId}/softSystem/{softSysId}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -226,6 +333,16 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    /**
+     * Unassigns the specified software system from all engineers.
+     * Validates the software system ID and attempts to unassign the system.
+     * If successful, a 204 No Content response is returned.
+     *
+     * @param softSysId The ID of the software system to unassign.
+     * @return A Response indicating:
+     *         - 400 if the software system ID is invalid,
+     *         - 204 if the system is successfully unassigned.
+     */
     @PUT
     @Path("/engineer/unassignSystem/{softSysId}")
     @Transactional
@@ -240,6 +357,18 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    /**
+     * Updates and retrieves the performance of the specified engineer.
+     * Validates the engineer ID and attempts to update the engineer's performance.
+     * If the engineer does not exist, a 404 Not Found response is returned.
+     * If the update is successful, a 204 No Content response is returned.
+     *
+     * @param engId The ID of the engineer whose performance is to be updated.
+     * @return A Response indicating:
+     *         - 400 if the engineer ID is invalid,
+     *         - 404 if the engineer is not found,
+     *         - 204 if the performance update is successful.
+     */
     @GET
     @Path("/engineer/{engId}/performance")
     @Transactional
@@ -259,6 +388,21 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    /**
+     * Logs in a user based on the provided login credentials.
+     * Accepts a login request in the form of a CustomerRepresentation (which works for both customers and engineers).
+     * Validates the login request and checks if the user exists with the given username and password.
+     * Returns appropriate responses based on the validation:
+     * - 400 if the login request or credentials are invalid,
+     * - 404 if no user is found with the provided credentials,
+     * - 200 if the user exists and is successfully logged in.
+     *
+     * @param loginRepr The representation of the login request, containing the username and password.
+     * @return A Response indicating the result of the login attempt:
+     *         - 400 if the login request or credentials are invalid,
+     *         - 404 if the user does not exist with the provided credentials,
+     *         - 200 if the login is successful.
+     */
     @POST
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -284,7 +428,20 @@ public class UserResource
         return Response.status(200).entity("User exists and is logged in.").build();
     }
 
-
+    /**
+     * Deletes the specified engineer based on their ID.
+     * Validates the engineer ID and attempts to delete the engineer.
+     * If the engineer does not exist, a 404 Not Found response is returned.
+     * If the deletion process times out, a 504 Gateway Timeout response is returned.
+     * If successful, a 204 No Content response is returned.
+     *
+     * @param engId The ID of the engineer to be deleted.
+     * @return A Response indicating:
+     *         - 400 if the engineer ID is invalid,
+     *         - 404 if the engineer does not exist,
+     *         - 504 if the deletion times out,
+     *         - 204 if the engineer is successfully deleted.
+     */
     @DELETE
     @Path("/engineer/{engId}")
     @Transactional
@@ -310,6 +467,20 @@ public class UserResource
         return Response.status(204).build();
     }
 
+    /**
+     * Deletes the specified customer based on their ID.
+     * Validates the customer ID and attempts to delete the customer.
+     * If the customer does not exist, a 404 Not Found response is returned.
+     * If the deletion process times out, a 504 Gateway Timeout response is returned.
+     * If successful, a 204 No Content response is returned.
+     *
+     * @param custId The ID of the customer to be deleted.
+     * @return A Response indicating:
+     *         - 400 if the customer ID is invalid,
+     *         - 404 if the customer does not exist,
+     *         - 504 if the deletion times out,
+     *         - 204 if the customer is successfully deleted.
+     */
     @DELETE
     @Path("/customer/{custId}")
     @Transactional
