@@ -15,21 +15,21 @@ public class TicketServiceRepresentationTests
 
     @Test
     void canCreateDiscussionMessageRepresentation() {
-        DiscussionMessageRepresentation message = new DiscussionMessageRepresentation();
+        DiscussionMessageRepresentation messageRepr = new DiscussionMessageRepresentation();
         // Set values
-        message.id = 1;
-        message.ticket = new Ticket();
-        message.content = "Test content";
-        message.sentTime = LocalDateTime.of(2025, 1, 1, 10, 0);
-        message.userId = 3;
+        messageRepr.id = 1;
+        messageRepr.ticketId = 5;
+        messageRepr.content = "Test content";
+        messageRepr.sentTime = LocalDateTime.of(2025, 1, 1, 10, 0);
+        messageRepr.userId = 3;
 
         // Assertions
-        Assertions.assertNotNull(message);
-        Assertions.assertEquals(1, message.id);
-        Assertions.assertNotNull(message.ticket);
-        Assertions.assertEquals("Test content", message.content);
-        Assertions.assertEquals(LocalDateTime.of(2025, 1, 1, 10, 0), message.sentTime);
-        Assertions.assertEquals(3, message.userId);
+        Assertions.assertNotNull(messageRepr);
+        Assertions.assertEquals(1, messageRepr.id);
+        Assertions.assertEquals(5, messageRepr.ticketId);
+        Assertions.assertEquals("Test content", messageRepr.content);
+        Assertions.assertEquals(LocalDateTime.of(2025, 1, 1, 10, 0), messageRepr.sentTime);
+        Assertions.assertEquals(3, messageRepr.userId);
     }
 
 

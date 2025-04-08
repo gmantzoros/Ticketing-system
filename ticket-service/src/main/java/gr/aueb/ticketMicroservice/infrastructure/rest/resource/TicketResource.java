@@ -524,12 +524,11 @@ public class TicketResource {
         }
 
         // Retrieve discussion messages
-        List<DiscussionMessage> discussionMessages = _ticketService.getDiscussionMessagesByTicket(ticketId);
-        List<DiscussionMessageRepresentation> messageReprs = discussionMessages.stream()
-                .map(_DiscussionMessageMapper::toRepresentation)
-                .collect(Collectors.toList());
+        List<DiscussionMessage> discussionMessagesList = _ticketService.getDiscussionMessagesByTicket(ticketId);
 
-        return Response.status(200).entity(messageReprs).build();
+        // Change to representation and return
+        var discussionMessagesReprList = _DiscussionMessageMapper.toRepresentationList(discussionMessagesList);
+        return Response.status(200).entity(discussionMessagesReprList).build();
     }
 
     //=========================== TICKET DELETIONS ENDPOINTS ===================================================

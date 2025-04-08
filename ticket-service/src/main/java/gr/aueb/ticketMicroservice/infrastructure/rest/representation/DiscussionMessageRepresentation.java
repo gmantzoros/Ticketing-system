@@ -8,9 +8,7 @@ public class DiscussionMessageRepresentation
 {
     public Integer id;
 
-    //@JsonbTransient // Exclude from serialization to avoid circular reference
-    public Ticket ticket;
-
+    public Integer ticketId;
     public String content;
     public LocalDateTime sentTime = LocalDateTime.now(); //Assign a default value of the current time upon initialization
 
