@@ -1,6 +1,6 @@
 package gr.aueb.userMicroservice.infrastructure.rest.resource;
 
-import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerMapper;
+import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerRepresentation;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerMapper;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerRepresentation;
 import gr.aueb.userMicroservice.service.UserServiceImpl;
@@ -12,6 +12,13 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 @Path("/user")
 @RequestScoped
@@ -37,6 +44,32 @@ public class EngineerResource {
     @Path("/engineer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            operationId = "createEngineer",
+            summary = "Create a new engineer",
+            description = "This operation creates a new engineer."
+    )
+    @RequestBody(
+            name = "engineer",
+            description = "Engineer details to be created",
+            required = true,
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = EngineerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "201",
+            description = "Engineer created successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = EngineerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid input data"
+    )
     public Response createEngineer(EngineerRepresentation engRepr){
 
         // Null and invalid engineers not allowed
@@ -67,6 +100,24 @@ public class EngineerResource {
     @GET
     @Path("/engineer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            operationId = "getEngineerById",
+            summary = "Retrieve an engineer by ID",
+            description = "This operation retrieves an engineer's details by their unique ID."
+    )
+    @Parameter(name = "id", description = "ID of the engineer to retrieve", required = true)
+    @APIResponse(
+            responseCode = "200",
+            description = "Engineer retrieved successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = EngineerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Engineer with given id not found"
+    )
     public Response getEngineerById(@PathParam("id") int engId){
 
         // Check if engineer with given id exists
@@ -92,6 +143,23 @@ public class EngineerResource {
     @GET
     @Path("/engineer")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            operationId = "getEngineers",
+            summary = "Retrieve all engineers",
+            description = "This operation retrieves a list of all engineers in the system."
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "List of engineers retrieved successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = EngineerRepresentation.class, type = SchemaType.ARRAY)
+            )
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "No engineers found"
+    )
     public Response getEngineers(){
 
         // Check if engineer with given id exists
@@ -121,6 +189,23 @@ public class EngineerResource {
     @Path("/engineer/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            operationId = "updateEngineerById",
+            summary = "Update engineer details by ID",
+            description = "This operation updates an engineer's details based on their ID."
+    )
+    @APIResponse(
+            responseCode = "204",
+            description = "Engineer updated successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid input data or username of engineer already exists"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Engineer not found"
+    )
     public Response updateEngineerById(@PathParam("id") int engId, EngineerRepresentation engRepr){
 
         //Reject invalid ids
@@ -159,6 +244,29 @@ public class EngineerResource {
     @GET
     @Path("/engineer/assign/{softSysId}")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            operationId = "getAvailableEngineersForSystem",
+            summary = "Get available engineers for a software system",
+            description = "This operation retrieves a list of engineers available for a specific software system."
+    )
+    @Parameter(name = "engId", description = "ID of the engineer to retrieve", required = true)
+    @Parameter(name = "softSysId", description = "ID of the software system to retrieve", required = true)
+    @APIResponse(
+            responseCode = "200",
+            description = "List of available engineers for the software system",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = EngineerRepresentation.class, type = SchemaType.ARRAY)
+            )
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid software system ID"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "No engineers found for the system"
+    )
     public Response getAvailableEngineersForSystem(@PathParam("engId") int engId, @PathParam("softSysId") int softSysId){
 
         //Reject invalid ids
@@ -188,6 +296,29 @@ public class EngineerResource {
     @Path("/engineer/{engId}/softSystem/{softSysId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            operationId = "updateEngineerSoftwareSystem",
+            summary = "Update engineer's software system",
+            description = "This operation assigns a software system to an engineer."
+    )
+    @Parameter(name = "engId", description = "ID of the engineer to retrieve", required = true)
+    @Parameter(name = "softSysId", description = "ID of the software system to retrieve", required = true)
+    @APIResponse(
+            responseCode = "204",
+            description = "Engineer’s software system updated successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid input data"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Engineer or software system not found"
+    )
+    @APIResponse(
+            responseCode = "504",
+            description = "Software system microservice timed out"
+    )
     public Response updateEngineerSoftwareSystem(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
 
         //Reject invalid ids
@@ -222,6 +353,20 @@ public class EngineerResource {
     @PUT
     @Path("/engineer/unassignSystem/{softSysId}")
     @Transactional
+    @Operation(
+            operationId = "unassignEngineerSoftwareSystem",
+            summary = "Unassign engineer from a software system",
+            description = "This operation unassigns an engineer from a software system."
+    )
+    @Parameter(name = "softSysId", description = "ID of the software system to retrieve", required = true)
+    @APIResponse(
+            responseCode = "204",
+            description = "Engineer unassigned from the software system successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid software system ID"
+    )
     public Response unassignEngineerSoftwareSystem(@PathParam("softSysId") int softSysId){
 
         //Reject invalid ids
@@ -248,6 +393,24 @@ public class EngineerResource {
     @GET
     @Path("/engineer/{engId}/performance")
     @Transactional
+    @Operation(
+            operationId = "updateEngineerPerformance",
+            summary = "Update performance of an engineer",
+            description = "This operation updates the performance of an engineer and retrieves the updated information."
+    )
+    @Parameter(name = "engId", description = "ID of the engineer to retrieve", required = true)
+    @APIResponse(
+            responseCode = "204",
+            description = "Performance of engineer updated successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid engineer ID"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Engineer not found"
+    )
     public Response updateAndGetPerformance(@PathParam("engId") int engId){
 
         //Reject invalid ids
@@ -281,6 +444,28 @@ public class EngineerResource {
     @DELETE
     @Path("/engineer/{engId}")
     @Transactional
+    @Operation(
+            operationId = "deleteEngineer",
+            summary = "Delete an engineer",
+            description = "This operation deletes an engineer from the system."
+    )
+    @Parameter(name = "engId", description = "ID of the engineer to retrieve", required = true)
+    @APIResponse(
+            responseCode = "204",
+            description = "Engineer deleted successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid engineer ID"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Engineer not found"
+    )
+    @APIResponse(
+            responseCode = "504",
+            description = "Ticket microservice timed out"
+    )
     public Response deleteEngineer(@PathParam("engId") int engId){
 
         //Reject invalid ids
