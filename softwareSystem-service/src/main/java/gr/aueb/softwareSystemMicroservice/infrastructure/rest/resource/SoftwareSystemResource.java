@@ -12,11 +12,13 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
-import org.eclipse.microprofile.openapi.annotations.tags.Tags;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -44,9 +46,15 @@ public class SoftwareSystemResource {
     @Operation(operationId = "createSoftwareSystem",
             summary = "Creates a new software system",
             description = "Creates a new software system from the given software system representation, if the same name doesn't already exist")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = SoftwareSystemRepresentation.class))
+    )
     @APIResponse(responseCode = "201",
                 description = "The software system was created successfully",
-                content = @Content(mediaType ="application/json",
+                content = @Content(mediaType =MediaType.APPLICATION_JSON,
                                     schema = @Schema(implementation = SoftwareSystemRepresentation.class)))
     @APIResponse(responseCode = "400",
             description = "A null name was provided or the name already existed")
@@ -71,6 +79,18 @@ public class SoftwareSystemResource {
      */
     @GET
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            operationId = "getAllSoftwareSystems",
+            summary = "Retrieves all software systems",
+            description = "Returns a list of all available software systems."
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "A list of software systems",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = SoftwareSystemRepresentation.class,
+                                    type = SchemaType.ARRAY))
+    )
     public Response getAllSoftwareSystems() {
 
         // Get the systems
@@ -90,6 +110,25 @@ public class SoftwareSystemResource {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            operationId = "getSystemById",
+            summary = "Gets a software system by ID",
+            description = "Returns the software system associated with the given ID."
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "The requested software system",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = SoftwareSystemRepresentation.class))
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid system ID format"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "The requested system was not found"
+    )
     public Response getSystemById(@PathParam("id") String Id){
     	
     	// Check if the parameter can be parsed as integer
@@ -121,6 +160,31 @@ public class SoftwareSystemResource {
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            operationId = "updateSystemName",
+            summary = "Updates a software system's name",
+            description = "Updates the name of the software system with the given ID, if it exists and the new name is not taken."
+    )
+    @Parameter()
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = SoftwareSystemRepresentation.class))
+    )
+    @Parameter(name = "id", description = "ID of the system to update", required = true)
+    @APIResponse(
+            responseCode = "204",
+            description = "System name updated successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid input name or name already exists"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "System with the given id not found"
+    )
     public Response updateSystemName(@PathParam("id") Integer id, SoftwareSystemRepresentation systRepr) {
         if (systRepr == null || systRepr.systemName == null) {
             return Response.status(400).entity("The system name is null.").build();
@@ -151,6 +215,28 @@ public class SoftwareSystemResource {
     @DELETE
     @Path("{systemId}")
     @Transactional
+    @Operation(
+            operationId = "deleteSoftwareSystem",
+            summary = "Deletes a software system",
+            description = "Deletes the software system with the given ID, if it exists."
+    )
+    @Parameter(name = "systemId", description = "ID of the system to delete", required = true)
+    @APIResponse(
+            responseCode = "204",
+            description = "System deleted successfully"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid given software system ID"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Software system not found"
+    )
+    @APIResponse(
+            responseCode = "504",
+            description = "User microservice timed out"
+    )
     public Response deleteSystem(@PathParam("systemId") int systemId){
 
         // Reject invalid id / bad request
