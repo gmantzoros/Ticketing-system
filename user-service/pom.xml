@@ -113,6 +113,12 @@
       <scope>provided</scope>
     </dependency>
 
+    <!--Open API-->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-openapi</artifactId>
+    </dependency>
+
     <!--Health Checks, Fault Tolerance and Open Telemetry-->
     <dependency>
       <groupId>io.quarkus</groupId>

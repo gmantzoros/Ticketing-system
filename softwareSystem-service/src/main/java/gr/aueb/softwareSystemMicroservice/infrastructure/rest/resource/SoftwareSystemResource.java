@@ -11,12 +11,19 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.eclipse.microprofile.openapi.annotations.tags.Tags;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
 @Path("/softwareSystem")
 @RequestScoped
+@Tag(name = "Software System Resource", description = "A set of endpoints for CRUD operations on software systems")
 public class SoftwareSystemResource {
 
 	// Dependencies
@@ -34,6 +41,15 @@ public class SoftwareSystemResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(operationId = "createSoftwareSystem",
+            summary = "Creates a new software system",
+            description = "Creates a new software system from the given software system representation, if the same name doesn't already exist")
+    @APIResponse(responseCode = "201",
+                description = "The software system was created successfully",
+                content = @Content(mediaType ="application/json",
+                                    schema = @Schema(implementation = SoftwareSystemRepresentation.class)))
+    @APIResponse(responseCode = "400",
+            description = "A null name was provided or the name already existed")
     public Response createSoftwareSystem(SoftwareSystemRepresentation softwareSystemRepresentation) {
 
         // Check if software system representation is valid

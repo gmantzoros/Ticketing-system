@@ -79,6 +79,12 @@
       <artifactId>quarkus-rest-client-jackson</artifactId>
     </dependency>
 
+    <!--Open API-->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-openapi</artifactId>
+    </dependency>
+
     <!-- Tests -->
     <dependency>
       <groupId>io.quarkus</groupId>
