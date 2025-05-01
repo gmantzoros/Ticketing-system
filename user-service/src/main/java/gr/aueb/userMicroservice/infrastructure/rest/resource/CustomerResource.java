@@ -2,7 +2,6 @@ package gr.aueb.userMicroservice.infrastructure.rest.resource;
 
 import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerMapper;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerRepresentation;
-import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerMapper;
 import gr.aueb.userMicroservice.service.UserServiceImpl;
 import gr.aueb.userMicroservice.util.CallServiceResult;
 import gr.aueb.userMicroservice.util.Validator;
@@ -12,6 +11,13 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 
 @Path("/user")
 @RequestScoped
@@ -38,6 +44,32 @@ public class CustomerResource
     @Path("/customer")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            operationId = "createCustomer",
+            summary = "Create a new customer",
+            description = "This operation creates a new customer in the system."
+    )
+    @RequestBody(
+            name = "customer",
+            description = "Customer details to be created",
+            required = true,
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = CustomerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "201",
+            description = "Customer created successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = CustomerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid input data"
+    )
     public Response createCustomer(CustomerRepresentation custRepr){
 
         // Null and invalid customers not allowed
@@ -70,6 +102,24 @@ public class CustomerResource
     @GET
     @Path("/customer/{id}")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Retrieve a customer by ID",
+            description = "This operation retrieves a customer's details by their unique ID.",
+            operationId = "getCustomerById"
+    )
+    @Parameter(name = "id", description = "ID of the customer to retrieve", required = true)
+    @APIResponse(
+            responseCode = "200",
+            description = "Customer retrieved successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = CustomerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Customer not found"
+    )
     public Response getCustomerById(@PathParam("id") int custId){
 
         // Check if customer with given id exists
@@ -95,6 +145,23 @@ public class CustomerResource
     @GET
     @Path("/customer")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Retrieve all customers",
+            description = "This operation retrieves a list of all customers in the system.",
+            operationId = "getAllCustomers"
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "List of customers retrieved successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = CustomerRepresentation.class, type = SchemaType.ARRAY)
+            )
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "No customers found"
+    )
     public Response getCustomers(){
 
         // Check for customers
@@ -124,6 +191,37 @@ public class CustomerResource
     @Path("/customer/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            summary = "Update customer by ID",
+            description = "This operation updates the customer's details based on their ID.",
+            operationId = "updateCustomerById"
+    )
+    @Parameter(name = "id", description = "ID of the customer to update", required = true)
+    @RequestBody(
+            name = "customer",
+            description = "Customer details to be created",
+            required = true,
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = CustomerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "204",
+            description = "Customer updated successfully",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = CustomerRepresentation.class)
+            )
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid input data or username already exists"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Customer not found"
+    )
     public Response updateCustomerById(@PathParam("id") int custId, CustomerRepresentation custRepr){
         //Reject invalid ids
         if(custId<=0) return Response.status(400).build();
@@ -141,6 +239,56 @@ public class CustomerResource
 
         //Update the valid customer
         _userService.updateUser(custId,customerFromRepr);
+
+        return Response.status(204).build();
+    }
+
+    /**
+     * Deletes the specified customer based on their ID.
+     * Validates the customer ID and attempts to delete the customer.
+     * If the customer does not exist, a 404 Not Found response is returned.
+     * If the deletion process times out, a 504 Gateway Timeout response is returned.
+     * If successful, a 204 No Content response is returned.
+     *
+     * @param custId The ID of the customer to be deleted.
+     * @return A Response indicating:
+     *         - 400 if the customer ID is invalid,
+     *         - 404 if the customer does not exist,
+     *         - 504 if the deletion times out,
+     *         - 204 if the customer is successfully deleted.
+     */
+    @DELETE
+    @Path("/customer/{custId}")
+    @Transactional
+    @APIResponse(
+            responseCode = "204",
+            description = "Customer deleted successfully"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Customer not found"
+    )
+    @APIResponse(
+            responseCode = "504",
+            description = "Ticket microservice timed out"
+    )
+    public Response deleteCustomer(@PathParam("custId") int custId){
+
+        //Reject invalid ids
+        if(custId<=0) return Response.status(400).build(); //Invalid id is BadRequest
+
+        // Try to get Customer with customerId
+        var customer = _userService.getCustomerById(custId);
+        if(customer ==null){
+            return Response.status(404).build(); //if query returns nothing,  return NotFound
+        }
+
+        var deletionResult = _userService.deleteCustomerById(custId);
+
+        if(deletionResult== CallServiceResult.TIMEOUT){
+            return Response.status(504)
+                    .entity("ticket microservice timed out").build();
+        }
 
         return Response.status(204).build();
     }
@@ -165,6 +313,23 @@ public class CustomerResource
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(
+            summary = "User login",
+            description = "This operation allows a user to log in by providing login credentials.",
+            operationId = "loginUser"
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "Login successful"
+    )
+    @APIResponse(
+            responseCode = "400",
+            description = "Invalid login format"
+    )
+    @APIResponse(
+            responseCode = "404",
+            description = "Username and password combination does not exist"
+    )
     public Response loginUser(CustomerRepresentation loginRepr) { //Using CustomerRepresentation but works with engineer too
 
         if(loginRepr ==null){
@@ -183,44 +348,5 @@ public class CustomerResource
         }
 
         return Response.status(200).entity("User exists and is logged in.").build();
-    }
-
-
-    /**
-     * Deletes the specified customer based on their ID.
-     * Validates the customer ID and attempts to delete the customer.
-     * If the customer does not exist, a 404 Not Found response is returned.
-     * If the deletion process times out, a 504 Gateway Timeout response is returned.
-     * If successful, a 204 No Content response is returned.
-     *
-     * @param custId The ID of the customer to be deleted.
-     * @return A Response indicating:
-     *         - 400 if the customer ID is invalid,
-     *         - 404 if the customer does not exist,
-     *         - 504 if the deletion times out,
-     *         - 204 if the customer is successfully deleted.
-     */
-    @DELETE
-    @Path("/customer/{custId}")
-    @Transactional
-    public Response deleteCustomer(@PathParam("custId") int custId){
-
-        //Reject invalid ids
-        if(custId<=0) return Response.status(400).build(); //Invalid id is BadRequest
-
-        // Try to get Customer with customerId
-        var customer = _userService.getCustomerById(custId);
-        if(customer ==null){
-            return Response.status(404).build(); //if query returns nothing,  return NotFound
-        }
-
-        var deletionResult = _userService.deleteCustomerById(custId);
-
-        if(deletionResult== CallServiceResult.TIMEOUT){
-            return Response.status(504)
-                    .entity("ticket microservice timed out").build();
-        }
-
-        return Response.status(204).build();
     }
 }
