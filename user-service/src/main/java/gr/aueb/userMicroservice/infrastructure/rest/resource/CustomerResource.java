@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.metrics.annotation.Counted;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -70,6 +71,7 @@ public class CustomerResource
             responseCode = "400",
             description = "Invalid input data"
     )
+    @Counted(name="createCustomer", description="Increments when a new customer joins " )
     public Response createCustomer(CustomerRepresentation custRepr){
 
         // Null and invalid customers not allowed
@@ -120,6 +122,7 @@ public class CustomerResource
             responseCode = "404",
             description = "Customer not found"
     )
+    @Counted(name="getCustomerById", description="Increments when a new customer is requested by Id " )
     public Response getCustomerById(@PathParam("id") int custId){
 
         // Check if customer with given id exists
@@ -162,6 +165,7 @@ public class CustomerResource
             responseCode = "404",
             description = "No customers found"
     )
+    @Counted(name="getCustomers", description="Increments when a all customers are requested" )
     public Response getCustomers(){
 
         // Check for customers
@@ -330,6 +334,7 @@ public class CustomerResource
             responseCode = "404",
             description = "Username and password combination does not exist"
     )
+    @Counted(name="loginUser", description="Increments when a login occurs" )
     public Response loginUser(CustomerRepresentation loginRepr) { //Using CustomerRepresentation but works with engineer too
 
         if(loginRepr ==null){

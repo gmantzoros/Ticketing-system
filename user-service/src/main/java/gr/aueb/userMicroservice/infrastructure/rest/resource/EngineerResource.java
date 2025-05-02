@@ -1,6 +1,5 @@
 package gr.aueb.userMicroservice.infrastructure.rest.resource;
 
-import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerRepresentation;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerMapper;
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerRepresentation;
 import gr.aueb.userMicroservice.service.UserServiceImpl;
@@ -12,6 +11,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.metrics.annotation.Counted;
+import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -70,6 +71,7 @@ public class EngineerResource {
             responseCode = "400",
             description = "Invalid input data"
     )
+    @Counted(name="createEngineer", description="Increments when a new engineer joins" )
     public Response createEngineer(EngineerRepresentation engRepr){
 
         // Null and invalid engineers not allowed
@@ -160,6 +162,7 @@ public class EngineerResource {
             responseCode = "404",
             description = "No engineers found"
     )
+    @Timed(name = "getEngineers", description = "Measures the rate that all engineers are requested")
     public Response getEngineers(){
 
         // Check if engineer with given id exists
@@ -319,6 +322,7 @@ public class EngineerResource {
             responseCode = "504",
             description = "Software system microservice timed out"
     )
+    @Counted(name = "updateEngineerSoftwareSystem", description = "increments when an engineer changed their assigned system")
     public Response updateEngineerSoftwareSystem(@PathParam("engId") int engId,@PathParam("softSysId") int softSysId){
 
         //Reject invalid ids
