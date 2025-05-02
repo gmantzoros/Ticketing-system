@@ -126,14 +126,16 @@
       <artifactId>quarkus-smallrye-metrics</artifactId>
     </dependency>
 
-    <!--Health Checks, Fault Tolerance and Open Telemetry-->
-    <dependency>
-      <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-smallrye-fault-tolerance</artifactId>
-    </dependency>
+    <!--Health Checks -->
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-smallrye-health</artifactId>
+    </dependency>
+
+    <!-- Fault Tolerance and Open Telemetry-->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-fault-tolerance</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
