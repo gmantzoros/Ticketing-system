@@ -79,11 +79,6 @@
       <artifactId>quarkus-rest-client-jackson</artifactId>
     </dependency>
 
-    <!--Open API-->
-    <dependency>
-      <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-smallrye-openapi</artifactId>
-    </dependency>
 
     <!-- Tests -->
     <dependency>
@@ -117,6 +112,18 @@
       <artifactId>mapstruct-processor</artifactId>
       <version>${mapstruct.version}</version>
       <scope>provided</scope>
+    </dependency>
+
+    <!--Open API-->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-openapi</artifactId>
+    </dependency>
+
+    <!--metrics-->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-smallrye-metrics</artifactId>
     </dependency>
 
     <!--Health Checks, Fault Tolerance and Open Telemetry-->

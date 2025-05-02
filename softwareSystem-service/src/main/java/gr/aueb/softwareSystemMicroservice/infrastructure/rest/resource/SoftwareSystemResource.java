@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.metrics.annotation.Counted;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -91,6 +92,7 @@ public class SoftwareSystemResource {
                     schema = @Schema(implementation = SoftwareSystemRepresentation.class,
                                     type = SchemaType.ARRAY))
     )
+    @Counted(name="getAllSystems",description = "Increments when all software systems are requested")
     public Response getAllSoftwareSystems() {
 
         // Get the systems
@@ -129,6 +131,7 @@ public class SoftwareSystemResource {
             responseCode = "404",
             description = "The requested system was not found"
     )
+    @Counted(name="getSystemById", description = "Increments when we get a system bu its id")
     public Response getSystemById(@PathParam("id") String Id){
     	
     	// Check if the parameter can be parsed as integer
