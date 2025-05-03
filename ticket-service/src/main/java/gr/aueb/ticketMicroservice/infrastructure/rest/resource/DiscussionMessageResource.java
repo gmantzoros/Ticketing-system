@@ -11,6 +11,11 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 
 import java.util.List;
 
@@ -37,6 +42,12 @@ public class DiscussionMessageResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(summary = "Add a message to a ticket's discussion", description = "Adds a discussion message from a user to the specified ticket.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "201", description = "Message added successfully."),
+            @APIResponse(responseCode = "400", description = "The message content is null or empty."),
+            @APIResponse(responseCode = "404", description = "Ticket or user not found.")
+    })
     public Response addMessageToTicket(@PathParam("ticketId") Integer ticketId, @PathParam("userId") Integer userId, DiscussionMessageRepresentation dmRepr) {
         if (dmRepr == null || dmRepr.content == null || dmRepr.content.isEmpty()) {
             return Response.status(400).entity("The message content is null or empty.").build();
@@ -63,6 +74,16 @@ public class DiscussionMessageResource {
     @GET
     @Path("/{ticketId}/discussion")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Get discussion messages for a ticket", description = "Retrieves all discussion messages associated with the specified ticket.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "200",
+                    description = "List of discussion messages retrieved successfully.",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = DiscussionMessageRepresentation.class)
+                    )),
+            @APIResponse(responseCode = "404", description = "Ticket not found.")
+    })
     public Response getTicketDiscussion(@PathParam("ticketId") Integer ticketId) {
         // Check that the ticket exists
         Ticket ticket = _ticketService.findTicketById(ticketId);

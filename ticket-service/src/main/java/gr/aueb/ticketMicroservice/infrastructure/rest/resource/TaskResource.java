@@ -11,6 +11,11 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,6 +40,16 @@ public class TaskResource {
     @GET
     @Path("/{ticketId}/task")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Get tasks for a ticket", description = "Retrieves the list of tasks associated with a specific ticket.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "200",
+                    description = "List of tasks retrieved successfully.",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = TaskRepresentation.class)
+                    )),
+            @APIResponse(responseCode = "404", description = "Ticket not found.")
+    })
     public Response getTasksByTicketId(@PathParam("ticketId") Integer ticketId) {
         Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
@@ -62,6 +77,12 @@ public class TaskResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(summary = "Create a new task for a ticket", description = "Creates a task under a specific ticket with an optional prerequisite task.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "201", description = "Task created successfully."),
+            @APIResponse(responseCode = "400", description = "Task description is null."),
+            @APIResponse(responseCode = "404", description = "Ticket or prerequisite task not found.")
+    })
     public Response createTaskForTicket(
             @PathParam("ticketId") Integer ticketId,
             @PathParam("prerequisiteTaskId") String prerequisiteTaskId, // String for optional handling
@@ -104,6 +125,12 @@ public class TaskResource {
     @Path("/{ticketId}/task/{taskId}/complete")
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
+    @Operation(summary = "Mark task as complete", description = "Marks a specific task under a ticket as completed, if all prerequisites are satisfied.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Task marked as complete."),
+            @APIResponse(responseCode = "400", description = "Task cannot be completed because prerequisites are not satisfied."),
+            @APIResponse(responseCode = "404", description = "Ticket or task not found.")
+    })
     public Response markTaskAsComplete(@PathParam("ticketId") Integer ticketId, @PathParam("taskId") Integer taskId) {
         //Check that the ticket exist
         Ticket ticket = _ticketService.findTicketById(ticketId);
