@@ -10,6 +10,11 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import util.CallServiceResult;
 
 import java.util.List;
@@ -33,6 +38,18 @@ public class TicketResource {
      */
     @GET
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Get all tickets",
+            description = "Retrieves a list of all support tickets in the system."
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "List of tickets retrieved successfully",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = TicketRepresentation.class)
+            )
+    )
     public Response getAllTickets() {
         List<Ticket> tickets = _ticketService.getTickets();
         List<TicketRepresentation> ticketReprs = tickets.stream()
@@ -49,6 +66,18 @@ public class TicketResource {
     @GET
     @Path("/{ticketId}")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Get ticket by ID",
+            description = "Retrieves a ticket based on its unique ID."
+    )
+    @APIResponses(value = {
+            @APIResponse(
+                    responseCode = "200",
+                    description = "Ticket found",
+                    content = @Content(schema = @Schema(implementation = TicketRepresentation.class))
+            ),
+            @APIResponse(responseCode = "404", description = "Ticket not found")
+    })
     public Response getTicketById(@PathParam("ticketId") Integer ticketId) {
         Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
@@ -69,6 +98,19 @@ public class TicketResource {
     @GET
     @Path("/customer/{customerId}/open")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Get open tickets for customer",
+            description = "Retrieves all open tickets associated with the specified customer ID."
+    )
+    @APIResponses(value = {
+            @APIResponse(
+                    responseCode = "200",
+                    description = "List of open tickets",
+                    content = @Content(schema = @Schema(implementation = TicketRepresentation.class))
+            ),
+            @APIResponse(responseCode = "404", description = "Customer not found or no open tickets"),
+            @APIResponse(responseCode = "504", description = "Timeout when contacting user microservice")
+    })
     public Response getOpenTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
 
         //Check if the customer exists
@@ -101,6 +143,18 @@ public class TicketResource {
     @GET
     @Path("/customer/{customerId}/closed")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Get closed tickets for customer",
+            description = "Retrieves all closed tickets associated with the specified customer ID."
+    )
+    @APIResponses(value = {
+            @APIResponse(
+                    responseCode = "200",
+                    description = "List of closed tickets",
+                    content = @Content(schema = @Schema(implementation = TicketRepresentation.class))
+            ),
+            @APIResponse(responseCode = "404", description = "No closed tickets found")
+    })
     public Response getClosedTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
 
         // Get closed tickets for requested customer
@@ -126,6 +180,19 @@ public class TicketResource {
     @GET
     @Path("/engineer/{engineerId}/open")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Get open tickets by engineer ID",
+            description = "Retrieves all open tickets assigned to a specific engineer by ID."
+    )
+    @APIResponses(value = {
+            @APIResponse(
+                    responseCode = "200",
+                    description = "List of open tickets for engineer",
+                    content = @Content(schema = @Schema(implementation = TicketRepresentation.class))
+            ),
+            @APIResponse(responseCode = "404", description = "Engineer not found or no open tickets"),
+            @APIResponse(responseCode = "504", description = "Timeout while contacting user microservice")
+    })
     public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
 
         //Check if the customer exists
@@ -160,6 +227,18 @@ public class TicketResource {
     @GET
     @Path("/engineer/{engineerId}/closed")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Get closed tickets by engineer ID",
+            description = "Retrieves all closed tickets assigned to a specific engineer by ID."
+    )
+    @APIResponses(value = {
+            @APIResponse(
+                    responseCode = "200",
+                    description = "List of closed tickets for engineer",
+                    content = @Content(schema = @Schema(implementation = TicketRepresentation.class))
+            ),
+            @APIResponse(responseCode = "404", description = "No closed tickets found for this engineer")
+    })
     public Response getClosedTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
 
         // Get closed tickets for requested engineer
@@ -185,6 +264,18 @@ public class TicketResource {
      */
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Create a new ticket",
+            description = "Creates a new ticket and assigns an engineer automatically if valid input is provided."
+    )
+    @APIResponses(value = {
+            @APIResponse(
+                    responseCode = "201",
+                    description = "Ticket created successfully"
+            ),
+            @APIResponse(responseCode = "400", description = "Invalid request payload or entity references"),
+            @APIResponse(responseCode = "504", description = "Timeout when calling external microservices")
+    })
     @Transactional
     public Response createTicket(TicketRepresentation ticketRepr) {
 
@@ -245,6 +336,14 @@ public class TicketResource {
      */
     @PUT
     @Path("/{id}/assign")
+    @Operation(
+            summary = "Assign an engineer to a ticket",
+            description = "Assigns an engineer to an existing ticket if eligible."
+    )
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Engineer successfully assigned"),
+            @APIResponse(responseCode = "400", description = "Ticket could not be assigned")
+    })
     @Transactional
     public Response assignEngineerToTicket(@PathParam("id") Integer ticketId) {
         //Assign the ticket
@@ -264,6 +363,15 @@ public class TicketResource {
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Update ticket description",
+            description = "Updates the description of an existing ticket."
+    )
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Description updated successfully"),
+            @APIResponse(responseCode = "400", description = "Invalid input"),
+            @APIResponse(responseCode = "404", description = "Ticket not found")
+    })
     @Transactional
     public Response updateTicketDescription(@PathParam("id") Integer id, TicketRepresentation ticketRepr) {
         if(ticketRepr == null){
@@ -295,6 +403,15 @@ public class TicketResource {
     @POST
     @Path("/{ticketId}/review")
     @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Submit a review for a ticket",
+            description = "Submits a rating for a ticket, only allowed if the ticket is closed and not already reviewed."
+    )
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Review submitted successfully"),
+            @APIResponse(responseCode = "400", description = "Invalid review or ticket not in a reviewable state"),
+            @APIResponse(responseCode = "404", description = "Ticket not found")
+    })
     @Transactional
     public Response submitTicketReview(@PathParam("ticketId") Integer ticketId, TicketRepresentation ticketRepr) {
         if (ticketRepr == null) {
@@ -332,6 +449,12 @@ public class TicketResource {
     @PUT
     @Path("/{ticketId}/close")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Close a ticket", description = "Closes the ticket if all its tasks are completed.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Ticket closed successfully."),
+            @APIResponse(responseCode = "400", description = "Ticket cannot be closed because not all tasks are completed."),
+            @APIResponse(responseCode = "404", description = "Ticket not found.")
+    })
     @Transactional
     public Response closeTicket(@PathParam("ticketId") Integer ticketId) {
         //Check that the ticket exist
@@ -356,6 +479,11 @@ public class TicketResource {
     @GET
     @Path("/engineer/{engineerId}/performance")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Get engineer performance", description = "Retrieves performance statistics for a given engineer based on closed tickets.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "200", description = "Performance data returned successfully."),
+            @APIResponse(responseCode = "404", description = "No performance data found for this engineer.")
+    })
     public Response getPerformanceByEngineerId(@PathParam("engineerId") Integer engineerId) {
 
         var performanceRepresentation = _ticketService.getPerformance(engineerId);
@@ -375,6 +503,12 @@ public class TicketResource {
     @DELETE
     @Path("/{ticketId}")
     @Transactional
+    @Operation(summary = "Delete a ticket", description = "Deletes a ticket by its ID.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Ticket deleted successfully."),
+            @APIResponse(responseCode = "400", description = "Invalid ticket ID."),
+            @APIResponse(responseCode = "404", description = "Ticket not found.")
+    })
     public Response deleteTicket(@PathParam("ticketId") Integer ticketId) {
         //If the id is <0 then return bad request
         if (ticketId <= 0) {
@@ -397,6 +531,11 @@ public class TicketResource {
     @DELETE
     @Path("/openTickets/{custId}")
     @Transactional
+    @Operation(summary = "Delete open tickets of customer", description = "Deletes all open tickets of a given customer.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Open tickets deleted successfully."),
+            @APIResponse(responseCode = "400", description = "Invalid customer ID.")
+    })
     public Response deleteOpenTicketsOfCustomer(@PathParam("custId") Integer custId) {
         //If the id is <0 then return bad request
         if (custId <= 0) {
@@ -416,6 +555,10 @@ public class TicketResource {
     @PUT
     @Path("/unassignOpenTickets/{engId}")
     @Transactional
+    @Operation(summary = "Unassign open tickets of engineer", description = "Unassigns open tickets currently assigned to the specified engineer.")
+    @APIResponses(value = {
+            @APIResponse(responseCode = "204", description = "Open tickets unassigned successfully.")
+    })
     public Response unassignOpenTicketsOfEngineer(@PathParam("engId") Integer engId){
 
         //Note: User microservice ensures a valid eng Id
