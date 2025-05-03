@@ -5,6 +5,7 @@ import gr.aueb.softwareSystemMicroservice.infrastructure.rest.representation.Sof
 import gr.aueb.softwareSystemMicroservice.infrastructure.rest.representation.SoftwareSystemRepresentation;
 import gr.aueb.softwareSystemMicroservice.services.SoftwareSystemServiceImpl;
 import gr.aueb.softwareSystemMicroservice.util.CallServiceResult;
+import gr.aueb.softwareSystemMicroservice.util.DelaySingleton;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -36,6 +37,9 @@ public class SoftwareSystemResource {
 
     @Inject
     private SoftwareSystemMapper _softwareSysMapper;
+
+    @Inject
+    private DelaySingleton _delay;
 
     /**
      * Creates a new software system
@@ -134,7 +138,7 @@ public class SoftwareSystemResource {
             description = "The requested system was not found"
     )
     @Counted(name="getSystemById", description = "Increments when we get a system bu its id")
-    public Response getSystemById(@PathParam("id") String Id){
+    public Response getSystemById(@PathParam("id") String Id) throws InterruptedException {
     	
     	// Check if the parameter can be parsed as integer
         int systemId;
@@ -143,6 +147,9 @@ public class SoftwareSystemResource {
         } catch (NumberFormatException e) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Invalid System ID").build();
         }
+
+        //test delay
+        Thread.sleep(_delay.getTestDelay());
 
         // Search for a system with specified id in the database
         var system = _softSysService.findSystemById(systemId);
@@ -262,6 +269,13 @@ public class SoftwareSystemResource {
             return Response.status(504).entity("User microservice timed out").build();
         }
 
+        return Response.status(204).build();
+    }
+
+    @PUT
+    @Path("/delay")
+    public Response toggleDelay(){
+        _delay.toggleDelay();
         return Response.status(204).build();
     }
 }
