@@ -1,13 +1,7 @@
 package gr.aueb.ticketMicroservice.infrastructure.rest.resource;
 
-import gr.aueb.ticketMicroservice.infrastructure.rest.representation.DiscussionMessageMapper;
-import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TaskMapper;
 import gr.aueb.ticketMicroservice.service.TicketServiceImpl;
-import gr.aueb.ticketMicroservice.domain.DiscussionMessage;
-import gr.aueb.ticketMicroservice.domain.Task;
 import gr.aueb.ticketMicroservice.domain.Ticket;
-import gr.aueb.ticketMicroservice.infrastructure.rest.representation.DiscussionMessageRepresentation;
-import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TaskRepresentation;
 import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TicketMapper;
 import gr.aueb.ticketMicroservice.infrastructure.rest.representation.TicketRepresentation;
 import jakarta.enterprise.context.RequestScoped;
@@ -30,12 +24,6 @@ public class TicketResource {
 
     @Inject
     private TicketMapper _ticketMapper;
-
-    @Inject
-    private TaskMapper _taskMapper;
-
-    @Inject
-    private DiscussionMessageMapper _DiscussionMessageMapper;
 
     //=========================== GET TICKET ===================================================
 
@@ -375,160 +363,6 @@ public class TicketResource {
             return Response.status(404).build();
         }
         return Response.status(200).entity(performanceRepresentation).build();
-    }
-
-    //=========================== TASK ENDPOINTS ===================================================
-
-    /**
-     * Retrieves the list of tasks associated with a specific ticket.
-     *
-     * @param ticketId The ID of the ticket for which tasks are requested.
-     * @return A JSON response containing the list of tasks if the ticket exists,
-     *         or a 404 error response if the ticket does not exist.
-     */
-    @GET
-    @Path("/{ticketId}/task")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getTasksByTicketId(@PathParam("ticketId") Integer ticketId) {
-        Ticket ticket = _ticketService.findTicketById(ticketId);
-        if (ticket == null) {
-            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
-        }
-
-        List<Task> tasks = _ticketService.getTasksByTicket(ticketId);
-        List<TaskRepresentation> taskReprs = tasks.stream()
-                .map(_taskMapper::toRepresentation)
-                .collect(Collectors.toList());
-
-        return Response.status(200).entity(taskReprs).build();
-    }
-
-    /**
-     * Creates a new task for a ticket.
-     *
-     * @param ticketId The ID of the ticket.
-     * @param prerequisiteTaskId The ID of a prerequisite task, or null if none.
-     * @param taskRepr The task representation containing the description.
-     * @return A response indicating success (201) or failure (400 if description is null, 404 if ticket or prerequisite task does not exist).
-     */
-    @POST
-    @Path("/{ticketId}/task/{prerequisiteTaskId}") // If there is not prerequisiteId, have null value
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
-    public Response createTaskForTicket(
-            @PathParam("ticketId") Integer ticketId,
-            @PathParam("prerequisiteTaskId") String prerequisiteTaskId, // String for optional handling
-            TaskRepresentation taskRepr) {
-
-        // Validate the task representation
-        if (taskRepr == null || taskRepr.description == null) {
-            return Response.status(400).entity("The task description is null.").build();
-        }
-
-        // Fetch and validate the ticket
-        Ticket ticket = _ticketService.findTicketById(ticketId);
-        if (ticket == null) {
-            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
-        }
-
-        //Store the task description
-        var taskDescription = taskRepr.description;
-
-        //check if the task is added
-        boolean didItAddTask = _ticketService.createNewTaskForTicket(ticketId, prerequisiteTaskId, taskDescription);
-
-        //check if the prerequisiteTaskId is null
-        if(! didItAddTask){
-            return Response.status(404).entity("Task with id " + prerequisiteTaskId + " does not exist in the ticket.").build();
-        }
-
-        //if everything is ok return 201
-        return Response.status(201).entity("Task created successfully.").build();
-    }
-
-    /**
-     * Marks a task as complete.
-     *
-     * @param ticketId The ID of the ticket.
-     * @param taskId The ID of the task to mark as complete.
-     * @return A response indicating success (204) or failure (404 if task does not exist, 400 if prerequisites are not met).
-     */
-    @PUT
-    @Path("/{ticketId}/task/{taskId}/complete")
-    @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
-    public Response markTaskAsComplete(@PathParam("ticketId") Integer ticketId, @PathParam("taskId") Integer taskId) {
-        //Check that the ticket exist
-        Ticket ticket = _ticketService.findTicketById(ticketId);
-        if (ticket == null) {
-            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
-        }
-
-        try {
-            _ticketService.markTaskAsComplete(ticketId, taskId);
-            return Response.status(204).build();
-        } catch (IllegalArgumentException e) { //Task not Found
-            return Response.status(404).entity(e.getMessage()).build();
-        } catch (IllegalStateException e) { //Prerequisite tasks are not completed
-            return Response.status(400).entity(e.getMessage()).build();
-        }
-    }
-
-    //=========================== DM ENDPOINTS ===================================================
-
-    /**
-     * Adds a message to a ticket's discussion.
-     *
-     * @param ticketId The ID of the ticket.
-     * @param userId The ID of the user adding the message.
-     * @param dmRepr The message representation containing the content.
-     * @return A response indicating success (201) or failure (400 if content is empty, 404 if ticket or user does not exist).
-     */
-    @POST
-    @Path("/{ticketId}/message/{userId}")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
-    public Response addMessageToTicket(@PathParam("ticketId") Integer ticketId, @PathParam("userId") Integer userId, DiscussionMessageRepresentation dmRepr) {
-        if (dmRepr == null || dmRepr.content == null || dmRepr.content.isEmpty()) {
-            return Response.status(400).entity("The message content is null or empty.").build();
-        }
-
-        // Check that the ticket exists
-        Ticket ticket = _ticketService.findTicketById(ticketId);
-        if (ticket == null) {
-            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
-        }
-
-        // Try to add the message to the ticket
-        var addedSuccessfully = _ticketService.addMessageToTicket(ticketId, userId, dmRepr.content);
-        if(! addedSuccessfully) return Response.status(404).entity("User with id " + userId + " does not exist.").build();
-        return Response.status(201).entity("Message added successfully.").build();
-    }
-
-    /**
-     * Retrieves the discussion messages for a given ticket.
-     *
-     * @param ticketId The ID of the ticket.
-     * @return A response containing a list of discussion messages (200) or an error (404 if ticket does not exist).
-     */
-    @GET
-    @Path("/{ticketId}/discussion")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getTicketDiscussion(@PathParam("ticketId") Integer ticketId) {
-        // Check that the ticket exists
-        Ticket ticket = _ticketService.findTicketById(ticketId);
-        if (ticket == null) {
-            return Response.status(404).entity("Ticket with id " + ticketId + " does not exist.").build();
-        }
-
-        // Retrieve discussion messages
-        List<DiscussionMessage> discussionMessagesList = _ticketService.getDiscussionMessagesByTicket(ticketId);
-
-        // Change to representation and return
-        var discussionMessagesReprList = _DiscussionMessageMapper.toRepresentationList(discussionMessagesList);
-        return Response.status(200).entity(discussionMessagesReprList).build();
     }
 
     //=========================== TICKET DELETIONS ENDPOINTS ===================================================
