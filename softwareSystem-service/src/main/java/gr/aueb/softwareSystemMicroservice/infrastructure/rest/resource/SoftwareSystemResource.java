@@ -12,6 +12,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.metrics.annotation.Counted;
+import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -59,6 +60,7 @@ public class SoftwareSystemResource {
                                     schema = @Schema(implementation = SoftwareSystemRepresentation.class)))
     @APIResponse(responseCode = "400",
             description = "A null name was provided or the name already existed")
+    @Timed(name="createSoftwareSystem", description = "Time taken to create a software system")
     public Response createSoftwareSystem(SoftwareSystemRepresentation softwareSystemRepresentation) {
 
         // Check if software system representation is valid
@@ -188,6 +190,7 @@ public class SoftwareSystemResource {
             responseCode = "404",
             description = "System with the given id not found"
     )
+    @Timed(name="updateSystemName", description = "Time taken to update a software system's name")
     public Response updateSystemName(@PathParam("id") Integer id, SoftwareSystemRepresentation systRepr) {
         if (systRepr == null || systRepr.systemName == null) {
             return Response.status(400).entity("The system name is null.").build();
@@ -240,6 +243,7 @@ public class SoftwareSystemResource {
             responseCode = "504",
             description = "User microservice timed out"
     )
+    @Timed(name="deleteSystem", description = "Time taken to delete a software system")
     public Response deleteSystem(@PathParam("systemId") int systemId){
 
         // Reject invalid id / bad request
