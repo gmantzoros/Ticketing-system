@@ -11,6 +11,9 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.faulttolerance.Timeout;
+import org.eclipse.microprofile.faulttolerance.exceptions.CircuitBreakerOpenException;
+import org.eclipse.microprofile.faulttolerance.exceptions.TimeoutException;
 import org.eclipse.microprofile.metrics.annotation.Counted;
 import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -330,18 +333,26 @@ public class EngineerResource {
         if(softSysId<=0) return Response.status(400).entity("invalid id").build();
 
         // Try to update the soft system
-        var updateResult = _userService.updateSoftSysOfEngineer(engId,softSysId);
+        try{
+            var updateResult = _userService.updateSoftSysOfEngineer(engId,softSysId);
+            if(updateResult== CallServiceResult.FAILURE){
+                return Response.status(404).entity("engineer not found").build();
+            }
 
-        if(updateResult== CallServiceResult.FAILURE){
-            return Response.status(404).entity("engineer not found").build();
+            return Response.status(204).build();
         }
-
-        if(updateResult== CallServiceResult.TIMEOUT){
+        catch (TimeoutException e){
             return Response.status(504)
-                    .entity("software system microservice timed out").build();
+                    .entity("Software system microservice timed out").build();
         }
-
-        return Response.status(204).build();
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("Software system microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to software system microservice").build();
+        }
     }
 
     /**

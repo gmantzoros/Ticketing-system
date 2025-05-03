@@ -195,15 +195,6 @@ public class UserServiceImplTests extends IntegrationBase {
         assertEquals(CallServiceResult.FAILURE,res);
     }
 
-    @Test
-    @Transactional
-    public void cannotSoftSysOfEnginnerOnTimeout(){
-
-        // software system id 10001 is set to simulate a timeout case
-        var res = _userService.updateSoftSysOfEngineer(10004,10001);
-        assertEquals(CallServiceResult.TIMEOUT,res);
-    }
-
     //============ PERFORMANCE-RELATED ===================
     @Test
     @Transactional

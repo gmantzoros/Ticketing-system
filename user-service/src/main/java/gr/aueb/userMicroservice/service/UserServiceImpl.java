@@ -14,6 +14,9 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Retry;
+import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
@@ -141,6 +144,9 @@ public class UserServiceImpl {
      * @param newSoftSysId The requested id of the software system.
      * @return Whether the update operation was successful
      */
+    @Timeout(2000)
+    //@Retry(maxRetries = 1)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 20000)
     public CallServiceResult updateSoftSysOfEngineer(int engId, int newSoftSysId){
 
         // Try to get Engineer with given engId
@@ -158,11 +164,8 @@ public class UserServiceImpl {
             _userRepo.persist(engineer);
             return CallServiceResult.SUCCESS;
         }
-        catch (WebApplicationException e) {
+        catch (WebApplicationException e) { //40X returned
             return CallServiceResult.FAILURE;
-        }
-        catch (ProcessingException e) {
-            return CallServiceResult.TIMEOUT;
         }
     }
 
