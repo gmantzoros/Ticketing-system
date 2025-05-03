@@ -11,6 +11,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.metrics.annotation.Counted;
+import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -50,6 +52,7 @@ public class TaskResource {
                     )),
             @APIResponse(responseCode = "404", description = "Ticket not found.")
     })
+    @Timed(name = "getTasksByTicket_time", description = "Time to retrieve tasks for a ticket.")
     public Response getTasksByTicketId(@PathParam("ticketId") Integer ticketId) {
         Ticket ticket = _ticketService.findTicketById(ticketId);
         if (ticket == null) {
@@ -83,6 +86,7 @@ public class TaskResource {
             @APIResponse(responseCode = "400", description = "Task description is null."),
             @APIResponse(responseCode = "404", description = "Ticket or prerequisite task not found.")
     })
+    @Timed(name = "createTaskForTicket_time", description = "Time to create a task for a ticket.")
     public Response createTaskForTicket(
             @PathParam("ticketId") Integer ticketId,
             @PathParam("prerequisiteTaskId") String prerequisiteTaskId, // String for optional handling
@@ -131,6 +135,7 @@ public class TaskResource {
             @APIResponse(responseCode = "400", description = "Task cannot be completed because prerequisites are not satisfied."),
             @APIResponse(responseCode = "404", description = "Ticket or task not found.")
     })
+    @Timed(name = "markTaskAsComplete_time", description = "Time to mark task as complete.")
     public Response markTaskAsComplete(@PathParam("ticketId") Integer ticketId, @PathParam("taskId") Integer taskId) {
         //Check that the ticket exist
         Ticket ticket = _ticketService.findTicketById(ticketId);

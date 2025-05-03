@@ -11,6 +11,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.metrics.annotation.Counted;
+import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -48,6 +50,7 @@ public class DiscussionMessageResource {
             @APIResponse(responseCode = "400", description = "The message content is null or empty."),
             @APIResponse(responseCode = "404", description = "Ticket or user not found.")
     })
+    @Timed(name = "addMessageToTicket_time", description = "How long it takes to add a message to a ticket.")
     public Response addMessageToTicket(@PathParam("ticketId") Integer ticketId, @PathParam("userId") Integer userId, DiscussionMessageRepresentation dmRepr) {
         if (dmRepr == null || dmRepr.content == null || dmRepr.content.isEmpty()) {
             return Response.status(400).entity("The message content is null or empty.").build();
@@ -84,6 +87,7 @@ public class DiscussionMessageResource {
                     )),
             @APIResponse(responseCode = "404", description = "Ticket not found.")
     })
+    @Timed(name = "getTicketDiscussion_time", description = "How long it takes to retrieve discussion messages.")
     public Response getTicketDiscussion(@PathParam("ticketId") Integer ticketId) {
         // Check that the ticket exists
         Ticket ticket = _ticketService.findTicketById(ticketId);
