@@ -93,9 +93,6 @@ public class CustomerResource
 
     /**
      * Retrieves the customer with the specified ID.
-     * If the customer with the given ID does not exist, a 404 Not Found response is returned.
-     * If the customer exists, the customer representation is returned in the response body.
-     *
      * @param custId The ID of the customer to retrieve.
      * @return A Response containing:
      *         - 404 if the customer does not exist,
@@ -138,9 +135,6 @@ public class CustomerResource
 
     /**
      * Retrieves a list of all customers.
-     * If no customers exist, a 404 Not Found response is returned.
-     * If customers exist, a list of customer representations is returned in the response body.
-     *
      * @return A Response containing:
      *         - 404 if no customers are found,
      *         - 200 OK with a list of customer representations if customers exist.
@@ -182,8 +176,6 @@ public class CustomerResource
     /**
      * Updates a customer's information based on the provided customer representation.
      * Validates the customer ID, checks if the customer exists, and ensures that the username is unique.
-     * If the update is successful, a 204 No Content response is returned.
-     *
      * @param custId The ID of the customer to update.
      * @param custRepr The customer representation containing the updated information.
      * @return A Response indicating:
@@ -250,10 +242,6 @@ public class CustomerResource
     /**
      * Deletes the specified customer based on their ID.
      * Validates the customer ID and attempts to delete the customer.
-     * If the customer does not exist, a 404 Not Found response is returned.
-     * If the deletion process times out, a 504 Gateway Timeout response is returned.
-     * If successful, a 204 No Content response is returned.
-     *
      * @param custId The ID of the customer to be deleted.
      * @return A Response indicating:
      *         - 400 if the customer ID is invalid,
@@ -295,63 +283,5 @@ public class CustomerResource
         }
 
         return Response.status(204).build();
-    }
-
-    /**
-     * Logs in a user based on the provided login credentials.
-     * Accepts a login request in the form of a CustomerRepresentation (which works for both customers and engineers).
-     * Validates the login request and checks if the user exists with the given username and password.
-     * Returns appropriate responses based on the validation:
-     * - 400 if the login request or credentials are invalid,
-     * - 404 if no user is found with the provided credentials,
-     * - 200 if the user exists and is successfully logged in.
-     *
-     * @param loginRepr The representation of the login request, containing the username and password.
-     * @return A Response indicating the result of the login attempt:
-     *         - 400 if the login request or credentials are invalid,
-     *         - 404 if the user does not exist with the provided credentials,
-     *         - 200 if the login is successful.
-     */
-    @POST
-    @Path("/login")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    @Transactional
-    @Operation(
-            summary = "User login",
-            description = "This operation allows a user to log in by providing login credentials.",
-            operationId = "loginUser"
-    )
-    @APIResponse(
-            responseCode = "200",
-            description = "Login successful"
-    )
-    @APIResponse(
-            responseCode = "400",
-            description = "Invalid login format"
-    )
-    @APIResponse(
-            responseCode = "404",
-            description = "Username and password combination does not exist"
-    )
-    @Counted(name="loginUser", description="Increments when a login occurs" )
-    public Response loginUser(CustomerRepresentation loginRepr) { //Using CustomerRepresentation but works with engineer too
-
-        if(loginRepr ==null){
-            return Response.status(400).entity("Login representation is null").build();
-        }
-
-        if (loginRepr.userName == null || loginRepr.password == null) {
-            return Response.status(400).entity("Invalid login request.").build();
-        }
-
-        var username = loginRepr.userName;
-        var password =loginRepr.password;
-        var user = _userService.findByUsernameAndPassword(username, password);
-        if (user == null) {
-            return Response.status(404).entity("User with those credentials does not exist.").build();
-        }
-
-        return Response.status(200).entity("User exists and is logged in.").build();
     }
 }

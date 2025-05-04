@@ -11,7 +11,6 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.faulttolerance.exceptions.CircuitBreakerOpenException;
 import org.eclipse.microprofile.faulttolerance.exceptions.TimeoutException;
 import org.eclipse.microprofile.metrics.annotation.Counted;
@@ -94,9 +93,6 @@ public class EngineerResource {
 
     /**
      * Retrieves the engineer with the specified ID.
-     * If the engineer with the given ID does not exist, a 404 Not Found response is returned.
-     * If the engineer exists, the engineer representation is returned in the response body.
-     *
      * @param engId The ID of the engineer to retrieve.
      * @return A Response containing:
      *         - 404 if the engineer does not exist,
@@ -138,9 +134,6 @@ public class EngineerResource {
 
     /**
      * Retrieves a list of all engineers.
-     * If no engineers exist, a 404 Not Found response is returned.
-     * If engineers exist, a list of engineer representations is returned in the response body.
-     *
      * @return A Response containing:
      *         - 404 if no engineers are found,
      *         - 200 OK with a list of engineer representations if engineers exist.
@@ -182,8 +175,6 @@ public class EngineerResource {
     /**
      * Updates an engineer's information based on the provided engineer representation.
      * Validates the engineer ID, checks if the engineer exists, and ensures that the username is unique.
-     * If the update is successful, a 204 No Content response is returned.
-     *
      * @param engId The ID of the engineer to update.
      * @param engRepr The engineer representation containing the updated information.
      * @return A Response indicating:
@@ -238,8 +229,6 @@ public class EngineerResource {
     /**
      * Retrieves a list of available engineers for a given software system.
      * Validates the software system ID and checks if engineers are available for that system.
-     * If no engineers are found, a 404 Not Found response is returned.
-     *
      * @param engId The ID of the engineer (not used in the current implementation but included in the method signature).
      * @param softSysId The ID of the software system for which to find available engineers.
      * @return A Response containing:
@@ -286,10 +275,6 @@ public class EngineerResource {
     /**
      * Updates the software system assignment for the specified engineer.
      * Validates the engineer and software system IDs, and attempts to update the assignment.
-     * If the update is successful, a 204 No Content response is returned.
-     * If the engineer is not found, a 404 Not Found response is returned.
-     * If a timeout occurs while updating the software system, a 504 Gateway Timeout response is returned.
-     *
      * @param engId The ID of the engineer to update.
      * @param softSysId The ID of the software system to assign to the engineer.
      * @return A Response indicating:
@@ -358,8 +343,6 @@ public class EngineerResource {
     /**
      * Unassigns the specified software system from all engineers.
      * Validates the software system ID and attempts to unassign the system.
-     * If successful, a 204 No Content response is returned.
-     *
      * @param softSysId The ID of the software system to unassign.
      * @return A Response indicating:
      *         - 400 if the software system ID is invalid,
@@ -396,9 +379,6 @@ public class EngineerResource {
     /**
      * Updates and retrieves the performance of the specified engineer.
      * Validates the engineer ID and attempts to update the engineer's performance.
-     * If the engineer does not exist, a 404 Not Found response is returned.
-     * If the update is successful, a 204 No Content response is returned.
-     *
      * @param engId The ID of the engineer whose performance is to be updated.
      * @return A Response indicating:
      *         - 400 if the engineer ID is invalid,
@@ -445,10 +425,6 @@ public class EngineerResource {
     /**
      * Deletes the specified engineer based on their ID.
      * Validates the engineer ID and attempts to delete the engineer.
-     * If the engineer does not exist, a 404 Not Found response is returned.
-     * If the deletion process times out, a 504 Gateway Timeout response is returned.
-     * If successful, a 204 No Content response is returned.
-     *
      * @param engId The ID of the engineer to be deleted.
      * @return A Response indicating:
      *         - 400 if the engineer ID is invalid,
