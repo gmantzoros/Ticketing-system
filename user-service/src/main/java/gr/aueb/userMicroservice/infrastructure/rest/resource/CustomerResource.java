@@ -11,6 +11,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.faulttolerance.exceptions.CircuitBreakerOpenException;
+import org.eclipse.microprofile.faulttolerance.exceptions.TimeoutException;
 import org.eclipse.microprofile.metrics.annotation.Counted;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -275,13 +277,22 @@ public class CustomerResource
             return Response.status(404).build(); //if query returns nothing,  return NotFound
         }
 
-        var deletionResult = _userService.deleteCustomerById(custId);
-
-        if(deletionResult== CallServiceResult.TIMEOUT){
+        try{
+            var deletionResult = _userService.deleteCustomerById(custId);
+            return Response.status(204).build();
+        }
+        catch (TimeoutException e){
             return Response.status(504)
-                    .entity("ticket microservice timed out").build();
+                    .entity("Ticket microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("Ticket microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to ticket microservice").build();
         }
 
-        return Response.status(204).build();
     }
 }

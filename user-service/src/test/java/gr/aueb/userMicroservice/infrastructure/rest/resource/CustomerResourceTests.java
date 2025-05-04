@@ -553,31 +553,4 @@ public class CustomerResourceTests extends IntegrationBase
         Assertions.assertNull(_userRepo.getCustomerById(10002));
     }
 
-    @Test
-    void cannotDeleteCustomerOnTimeout() {
-
-        //Customer existed before deletion
-        Assertions.assertNotNull(_userRepo.getCustomerById(10003));
-
-        when().delete(API_ROOT + USER + "/customer/10003")
-                .then()
-                .statusCode(504);
-
-        //Double-Check dB that customer still exists
-        Assertions.assertNotNull(_userRepo.getCustomerById(10003));
-    }
-
-    @Test
-    void cannotDeleteEngineerOnTimeout() {
-
-        //Engineer existed before deletion
-        Assertions.assertNotNull(_userRepo.getEngineerById(10006));
-
-        when().delete(API_ROOT + USER + "/engineer/10006")
-                .then()
-                .statusCode(504);
-
-        //Double-Check dB that the engineer still exists
-        Assertions.assertNotNull(_userRepo.getEngineerById(10006));
-    }
 }

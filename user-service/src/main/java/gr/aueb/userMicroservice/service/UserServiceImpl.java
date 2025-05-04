@@ -223,19 +223,16 @@ public class UserServiceImpl {
      * Deletes a customer with the given id.
      * @param custId The given customer id.
      */
+    @Timeout(1500)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 10000)
     public CallServiceResult deleteCustomerById(int custId){
 
         // Delete customer's open tickets
-        try{
-            _ticketClient.deleteOpenTicketsOfCustomer(custId);
+        _ticketClient.deleteOpenTicketsOfCustomer(custId);
 
-            //Delete the user
-            _userRepo.deleteById(custId);
-            return CallServiceResult.SUCCESS;
-        }
-        catch (ProcessingException e) {
-            return CallServiceResult.TIMEOUT;
-        }
+        //Delete the user
+        _userRepo.deleteById(custId);
+        return CallServiceResult.SUCCESS;
 
     }
 
@@ -243,18 +240,15 @@ public class UserServiceImpl {
      * Deletes an engineer with the given id.
      * @param engId The given engineer id.
      */
+    @Timeout(1500)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 10000)
     public CallServiceResult deleteEngineerById(int engId){
 
-        try{
-            // Unassign engineer's open tickets (api-call)
-            _ticketClient.unassignOpenTicketsOfEngineer(engId);
+        // Unassign engineer's open tickets (api-call)
+        _ticketClient.unassignOpenTicketsOfEngineer(engId);
 
-            //Delete the engineer
-            _userRepo.deleteById(engId);
-            return CallServiceResult.SUCCESS;
-        }
-        catch (ProcessingException e) {
-            return CallServiceResult.TIMEOUT;
-        }
+        //Delete the engineer
+        _userRepo.deleteById(engId);
+        return CallServiceResult.SUCCESS;
     }
 }

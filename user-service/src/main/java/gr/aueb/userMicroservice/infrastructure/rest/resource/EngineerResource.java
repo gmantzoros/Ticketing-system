@@ -469,13 +469,21 @@ public class EngineerResource {
         }
 
         // try to delete the engineer and send a call to unassign their open tickets
-        var deletionResult = _userService.deleteEngineerById(engId);
-
-        if(deletionResult== CallServiceResult.TIMEOUT){
-            return Response.status(504)
-                    .entity("ticket microservice timed out").build();
+        try{
+            var deletionResult = _userService.deleteEngineerById(engId);
+            return Response.status(204).build();
         }
-
-        return Response.status(204).build();
+        catch (TimeoutException e){
+            return Response.status(504)
+                    .entity("Ticket microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("Ticket microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to ticket microservice").build();
+        }
     }
 }
