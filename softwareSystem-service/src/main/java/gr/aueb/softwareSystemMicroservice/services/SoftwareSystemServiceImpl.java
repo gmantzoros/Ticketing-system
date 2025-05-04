@@ -10,6 +10,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
@@ -81,6 +83,8 @@ public class SoftwareSystemServiceImpl {
      * @return Whether the operation was successful
      */
     @Transactional
+    @Timeout(1500)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 10000)
     public CallServiceResult tryDeleteSystemById(int systemId){
 
         // Check if the requested id exists
@@ -94,9 +98,6 @@ public class SoftwareSystemServiceImpl {
         }
         catch (WebApplicationException e){
             return CallServiceResult.FAILURE;
-        }
-        catch (ProcessingException e) { // Handle connection refused
-            return CallServiceResult.TIMEOUT;
         }
 
         // Delete the system

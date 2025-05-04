@@ -12,6 +12,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.faulttolerance.exceptions.CircuitBreakerOpenException;
+import org.eclipse.microprofile.faulttolerance.exceptions.TimeoutException;
 import org.eclipse.microprofile.metrics.annotation.Counted;
 import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -259,17 +261,27 @@ public class SoftwareSystemResource {
         }
 
         // try to delete
-        var deletionResult = _softSysService.tryDeleteSystemById(systemId);
+        try{
+            var deletionResult = _softSysService.tryDeleteSystemById(systemId);
 
-        if(deletionResult == CallServiceResult.FAILURE){
-            return Response.status(404).entity("system not found").build();
+            if(deletionResult == CallServiceResult.FAILURE){
+                return Response.status(404).entity("system not found").build();
+            }
+            return Response.status(204).build();
+        }
+        catch (TimeoutException e){
+            return Response.status(504)
+                    .entity("User microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("User microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to user microservice").build();
         }
 
-        if(deletionResult == CallServiceResult.TIMEOUT){
-            return Response.status(504).entity("User microservice timed out").build();
-        }
-
-        return Response.status(204).build();
     }
 
     @PUT

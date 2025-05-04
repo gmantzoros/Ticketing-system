@@ -92,14 +92,4 @@ public class SoftwareSystemServiceImplTests extends IntegrationBase {
         Assertions.assertEquals(3, _softwareSysRepo.count());
     }
 
-    @Test
-    @Transactional
-    public void cannotDeleteSystemWhenTimeoutOccurs() {
-        // Delete the system
-        var deletionResult = softwareSystemService.tryDeleteSystemById(10003);
-        Assertions.assertEquals(CallServiceResult.TIMEOUT,deletionResult);
-
-        // System count is still 3
-        Assertions.assertEquals(3, _softwareSysRepo.count());
-    }
 }
