@@ -21,7 +21,7 @@
 
     <!-- Others -->
     <mapstruct.version>1.5.2.Final</mapstruct.version>
-    <jacoco.version>0.8.8</jacoco.version>
+    <jacoco.version>0.8.11</jacoco.version>
     <skipITs>true</skipITs>
     <surefire-plugin.version>3.2.3</surefire-plugin.version>
     <!-- automatically run annotation processors within the incremental compilation -->
