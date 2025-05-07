@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @QuarkusTest
 public class EngineerResourceTests extends IntegrationBase {
 
-    public static String API_ROOT  = "http://localhost:8081";
+    public static String API_ROOT  = "http://localhost:9093";
     public static final String USER = "/user";
 
     private String _customerJsonFull;

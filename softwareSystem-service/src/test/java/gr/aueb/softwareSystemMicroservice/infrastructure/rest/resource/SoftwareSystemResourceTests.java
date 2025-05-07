@@ -26,7 +26,7 @@ import static io.restassured.RestAssured.when;
 public class SoftwareSystemResourceTests extends IntegrationBase{
 	
 	//Note: 8081 is the default port that quarkus tests are run on
-    public static String API_ROOT  = "http://localhost:8081";
+    public static String API_ROOT  = "http://localhost:9091";
     public static final String System = "/softwareSystem";
     
     @Inject

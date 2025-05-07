@@ -22,7 +22,7 @@ import static org.hamcrest.Matchers.*;
 @QuarkusTest
 public class TicketResourceTests extends IntegrationBase {
 
-    public static String API_ROOT = "http://localhost:8081";
+    public static String API_ROOT = "http://localhost:9092";
     public static final String TICKET = "/ticket";
 
     @Inject

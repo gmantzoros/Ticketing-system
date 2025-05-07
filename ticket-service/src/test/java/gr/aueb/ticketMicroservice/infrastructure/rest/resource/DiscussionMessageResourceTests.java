@@ -12,7 +12,7 @@ import static org.hamcrest.Matchers.equalTo;
 @QuarkusTest
 public class DiscussionMessageResourceTests extends IntegrationBase {
 
-    public static String API_ROOT = "http://localhost:8081";
+    public static String API_ROOT = "http://localhost:9092";
     public static final String TICKET = "/ticket";
 
     //==================== Tests for POST /ticket/{ticketId}/message/{userId} endpoint (add message to ticket)====================
