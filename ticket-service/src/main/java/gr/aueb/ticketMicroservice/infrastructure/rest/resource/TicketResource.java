@@ -347,7 +347,23 @@ public class TicketResource {
         var customerId = ticketRepr.customerId;
 
         // Check that the given ids are valid
-        var callResult1 = _ticketService.evaluateSoftSysId(softSysId);
+        CallServiceResult callResult1 = null;
+        try {
+            callResult1 = _ticketService.evaluateSoftSysId(softSysId);
+        }
+        catch (TimeoutException e){
+            return Response.status(504)
+                    .entity("Software System microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("Software System microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to Software System microservice").build();
+        }
+
         if( callResult1 == CallServiceResult.FAILURE){
             return Response.status(400).entity("The provided softwareSystemId does not exist.").build();
         }

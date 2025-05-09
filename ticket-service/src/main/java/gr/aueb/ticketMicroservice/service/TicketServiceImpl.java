@@ -42,6 +42,8 @@ public class TicketServiceImpl {
      * @param softSystemId The requested software system id
      * @return The result of the search
      */
+    @Timeout(1500)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 10000)
     public CallServiceResult evaluateSoftSysId(int softSystemId){
 
         //Find the software system

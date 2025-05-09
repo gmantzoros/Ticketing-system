@@ -141,7 +141,10 @@ public class SoftwareSystemResource {
     )
     @Counted(name="getSystemById", description = "Increments when we get a system bu its id")
     public Response getSystemById(@PathParam("id") String Id) throws InterruptedException {
-    	
+
+        //test delay for testing ticket microservice fault tolerance
+        Thread.sleep(_delay.getTestDelay());
+
     	// Check if the parameter can be parsed as integer
         int systemId;
         try {
