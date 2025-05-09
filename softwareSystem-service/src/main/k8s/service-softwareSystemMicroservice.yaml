@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: software-system-microservice-service
+spec:
+  selector:
+    microservice: software-system
+  ports:
+    - protocol: TCP
+      port: 8081               # Port the service will expose inside the cluster
+      targetPort: 8081         # Port the pod/container is listening on
+      nodePort: 30001          # This is the port that will be exposed to the outside world
+  type: NodePort

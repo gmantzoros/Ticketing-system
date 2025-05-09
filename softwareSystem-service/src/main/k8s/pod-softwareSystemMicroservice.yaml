@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: software-system-microservice-deployment
+  labels:
+    microservice: software-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      microservice: software-system
+  template:
+    metadata:
+      labels:
+        microservice: software-system
+    spec:
+      containers:
+        - name: software-system
+          image: aueb-softeng-cloud-ft2025/software-system-service:1.0.0
+          ports:
+            - containerPort: 8081
+          env:
+            - name: QUARKUS_PROFILE
+              value: "prod"
+          # Readiness/liveness probes
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 20
