@@ -4,6 +4,7 @@ import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerMappe
 import gr.aueb.userMicroservice.infrastructure.rest.representation.CustomerRepresentation;
 import gr.aueb.userMicroservice.service.UserServiceImpl;
 import gr.aueb.userMicroservice.util.CallServiceResult;
+import gr.aueb.userMicroservice.util.DelaySingleton;
 import gr.aueb.userMicroservice.util.Validator;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -32,6 +33,9 @@ public class CustomerResource
 
     @Inject
     private CustomerMapper _custMapper;
+
+    @Inject
+    private DelaySingleton _delay;
 
 
     /**
@@ -122,7 +126,10 @@ public class CustomerResource
             description = "Customer not found"
     )
     @Counted(name="getCustomerById", description="Increments when a new customer is requested by Id " )
-    public Response getCustomerById(@PathParam("id") int custId){
+    public Response getCustomerById(@PathParam("id") int custId) throws InterruptedException {
+
+        //test delay for testing ticket microservice fault tolerance
+        Thread.sleep(_delay.getTestDelay());
 
         // Check if customer with given id exists
         var customer = _userService.getCustomerById(custId);
@@ -294,5 +301,21 @@ public class CustomerResource
                     .entity("Could not establish connection to ticket microservice").build();
         }
 
+    }
+
+    /**
+     * Toggles the artificial delay used for testing timeouts in the User Microservice.
+     * This endpoint enables or disables a delay in the customer-related endpoints
+     * (e.g., to simulate slow responses and test timeout or circuit breaker mechanisms).
+     * When enabled, certain endpoints (like {@code getCustomerById}) will introduce a fixed delay (e.g., Thread.sleep).
+     * When disabled, the endpoints will respond normally without delay.
+     *
+     * @return HTTP 204 No Content when the delay is successfully toggled.
+     */
+    @PUT
+    @Path("/customer/delay")
+    public Response toggleDelay(){
+        _delay.toggleDelay();
+        return Response.status(204).build();
     }
 }

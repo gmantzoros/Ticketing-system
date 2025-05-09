@@ -10,6 +10,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.faulttolerance.exceptions.CircuitBreakerOpenException;
+import org.eclipse.microprofile.faulttolerance.exceptions.TimeoutException;
 import org.eclipse.microprofile.metrics.annotation.Timed;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -31,9 +33,6 @@ public class TicketResource {
 
     @Inject
     private TicketMapper _ticketMapper;
-
-    @Inject
-    private DelaySingleton _delay;
 
     //=========================== GET TICKET ===================================================
 
@@ -122,7 +121,23 @@ public class TicketResource {
     public Response getOpenTicketsByCustomerId(@PathParam("customerId") Integer customerId) {
 
         //Check if the customer exists
-        var callResult = _ticketService.evaluateCustomerId(customerId);
+        CallServiceResult callResult = null;
+        try {
+            callResult = _ticketService.evaluateCustomerId(customerId);
+        }
+        catch (TimeoutException e){
+            return Response.status(504)
+                    .entity("User microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("User microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to user microservice").build();
+        }
+
         if( callResult == CallServiceResult.FAILURE){
             return Response.status(404).entity("The provided customerId does not exist.").build();
         }
@@ -206,7 +221,23 @@ public class TicketResource {
     public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) throws InterruptedException {
 
         //Check if the customer exists
-        var callResult = _ticketService.evaluateEngineerId(engineerId);
+        CallServiceResult callResult = null;
+        try {
+            callResult = _ticketService.evaluateEngineerId(engineerId);
+        }
+        catch (TimeoutException e){
+            return Response.status(504)
+                    .entity("User microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("User microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to user microservice").build();
+        }
+
         if( callResult == CallServiceResult.FAILURE){
             return Response.status(404).entity("The provided engineerId does not exist.").build();
         }
@@ -324,7 +355,23 @@ public class TicketResource {
             return Response.status(504).entity("Software System Microservice timed out.").build();
         }
 
-        var callResult2 = _ticketService.evaluateCustomerId(customerId);
+        CallServiceResult callResult2 = null;
+        try {
+            callResult2 = _ticketService.evaluateCustomerId(customerId);
+        }
+        catch (TimeoutException e){
+            return Response.status(504)
+                    .entity("User microservice timed out").build();
+        }
+        catch (CircuitBreakerOpenException ex){
+            return Response.status(504)
+                    .entity("User microservice is temporarily down, circuit breaker open").build();
+        }
+        catch (ProcessingException pex){
+            return Response.status(504)
+                    .entity("Could not establish connection to user microservice").build();
+        }
+
         if( callResult2 == CallServiceResult.FAILURE){
             return Response.status(400).entity("The provided customerId does not exist.").build();
         }
@@ -585,13 +632,6 @@ public class TicketResource {
 
         // Unassign the open tickets of this engineer (if they exist)
         _ticketService.unassignOpenTicketsOfEngineer(engId);
-        return Response.status(204).build();
-    }
-
-    @PUT
-    @Path("/delay")
-    public Response toggleDelay(){
-        _delay.toggleDelay();
         return Response.status(204).build();
     }
 }

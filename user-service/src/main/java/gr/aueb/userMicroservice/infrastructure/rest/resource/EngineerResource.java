@@ -494,6 +494,15 @@ public class EngineerResource {
         }
     }
 
+    /**
+     * Toggles the artificial delay used for testing timeouts in the User Microservice.
+     * This endpoint enables or disables a delay in the engineer-related endpoints
+     * (e.g., to simulate slow responses and test timeout or circuit breaker mechanisms).
+     * When enabled, certain endpoints (like {@code getEngineerById}) will introduce a fixed delay (e.g., Thread.sleep).
+     * When disabled, the endpoints will respond normally without delay.
+     *
+     * @return HTTP 204 No Content when the delay is successfully toggled.
+     */
     @PUT
     @Path("/engineer/delay")
     public Response toggleDelay(){

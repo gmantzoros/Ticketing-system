@@ -62,6 +62,8 @@ public class TicketServiceImpl {
      * @param customerId The requested customer id
      * @return The result of the search
      */
+    @Timeout(1500)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 10000)
     public CallServiceResult evaluateCustomerId(int customerId){
 
         //Find the customer
