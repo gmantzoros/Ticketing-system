@@ -11,6 +11,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import util.CallServiceResult;
 
@@ -80,6 +82,8 @@ public class TicketServiceImpl {
      * @param engineerId The requested customer id
      * @return The result of the search
      */
+    @Timeout(1500)
+    @CircuitBreaker(requestVolumeThreshold = 5, failureRatio = 0.6, delay = 10000)
     public CallServiceResult evaluateEngineerId(int engineerId){
 
         //Find the customer

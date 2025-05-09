@@ -4,6 +4,7 @@ import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerMappe
 import gr.aueb.userMicroservice.infrastructure.rest.representation.EngineerRepresentation;
 import gr.aueb.userMicroservice.service.UserServiceImpl;
 import gr.aueb.userMicroservice.util.CallServiceResult;
+import gr.aueb.userMicroservice.util.DelaySingleton;
 import gr.aueb.userMicroservice.util.Validator;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -33,6 +34,9 @@ public class EngineerResource {
 
     @Inject
     private EngineerMapper _engMapper;
+
+    @Inject
+    private DelaySingleton _delay;
 
     /**
      * Creates a new engineer based on the provided engineer representation.
@@ -119,7 +123,10 @@ public class EngineerResource {
             responseCode = "404",
             description = "Engineer with given id not found"
     )
-    public Response getEngineerById(@PathParam("id") int engId){
+    public Response getEngineerById(@PathParam("id") int engId) throws InterruptedException {
+
+        //test delay for testing ticket microservice fault tolerance
+        Thread.sleep(_delay.getTestDelay());
 
         // Check if engineer with given id exists
         var engineer = _userService.getEngineerById(engId);
@@ -485,5 +492,12 @@ public class EngineerResource {
             return Response.status(504)
                     .entity("Could not establish connection to ticket microservice").build();
         }
+    }
+
+    @PUT
+    @Path("/engineer/delay")
+    public Response toggleDelay(){
+        _delay.toggleDelay();
+        return Response.status(204).build();
     }
 }

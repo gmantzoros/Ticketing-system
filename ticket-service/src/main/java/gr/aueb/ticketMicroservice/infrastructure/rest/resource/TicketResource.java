@@ -17,6 +17,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import util.CallServiceResult;
+import util.DelaySingleton;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,6 +31,9 @@ public class TicketResource {
 
     @Inject
     private TicketMapper _ticketMapper;
+
+    @Inject
+    private DelaySingleton _delay;
 
     //=========================== GET TICKET ===================================================
 
@@ -199,7 +203,7 @@ public class TicketResource {
             @APIResponse(responseCode = "504", description = "Timeout while contacting user microservice")
     })
     @Timed(name = "getOpenTicketsByEngineerId_time", description = "Time to retrieve open tickets by engineer ID.")
-    public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) {
+    public Response getOpenTicketsByEngineerId(@PathParam("engineerId") Integer engineerId) throws InterruptedException {
 
         //Check if the customer exists
         var callResult = _ticketService.evaluateEngineerId(engineerId);
@@ -581,6 +585,13 @@ public class TicketResource {
 
         // Unassign the open tickets of this engineer (if they exist)
         _ticketService.unassignOpenTicketsOfEngineer(engId);
+        return Response.status(204).build();
+    }
+
+    @PUT
+    @Path("/delay")
+    public Response toggleDelay(){
+        _delay.toggleDelay();
         return Response.status(204).build();
     }
 }
