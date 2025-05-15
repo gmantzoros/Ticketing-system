@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-microservice-service
+spec:
+  selector:
+    microservice: ticket
+  ports:
+    - protocol: TCP
+      port: 8082              # Port the service will expose inside the cluster
+      targetPort: 8082        # Port the pod/container is listening on
+      nodePort: 30002          # This is the port that will be exposed to the outside world
+  type: NodePort

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-microservice-service
+spec:
+  selector:
+    microservice: user
+  ports:
+    - protocol: TCP
+      port: 8083              # Port the service will expose inside the cluster
+      targetPort: 8083        # Port the pod/container is listening on
+      nodePort: 30003          # This is the port that will be exposed to the outside world
+  type: NodePort
