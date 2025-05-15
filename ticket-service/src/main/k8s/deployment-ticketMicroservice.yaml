@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: ticket
-          image: aueb-softeng-cloud-ft2025/ticket-service:1.0.1
+          image: aueb-softeng-cloud-ft2025/ticket-service:1.0.0
           ports:
             - containerPort: 8082
           env:

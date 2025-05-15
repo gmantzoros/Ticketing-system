@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: software-system
-          image: aueb-softeng-cloud-ft2025/user-service:1.0.1
+          image: aueb-softeng-cloud-ft2025/user-service:1.0.0
           ports:
             - containerPort: 8083
           env:
