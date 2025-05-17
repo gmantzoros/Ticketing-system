@@ -35,3 +35,14 @@ Manages User accounts (Customers, Engineers) and supports registration, authenti
 ### **Available Endpoints**
 ![image](https://github.com/user-attachments/assets/c027bef8-1ada-496a-9c07-5b2eb365c502)
 
+## Helper APIs
+In this microservices architecture, several key technologies were implemented to enhance observability, resilience, and interoperability. Each microservice is documented using OpenAPI for clear and standardized API specifications. We integrated the MicroProfile Metrics API to expose runtime metrics and the Fault Tolerance API to ensure system reliability, applying timeouts and circuit breakers to manage communication between services. Additionally, we set up Jaeger UI to collect and visualize distributed tracing data through OpenTelemetry, enabling deep insights into service interactions and performance.
+<br>
+<br>
+Example trace from the POST request to create a new ticket:
+<br>
+
+## Docker and Kubernetes
+Application architecture leverages containerization and orchestration technologies to deliver a robust microservices platform. Each microservice (User, Ticket, and Software System) is individually dockerized, encapsulating its dependencies and runtime environment for consistent deployment across environments. Then Kubernetes (K8S) is used to orchestrate this container ecosystem, managing service discovery, load balancing, and scaling. As illustrated in our architecture diagram, K8S exposes each microservice through dedicated NodePorts, with load balancers directing traffic to the appropriate service. External users access the system through mapped local host ports (30083, 30082, 30081, 30086), while internal communication occurs through the service mesh. Jeager provides distributed tracing capabilities, collecting telemetry data via port 4317 from all microservices. This containerized approach ensures deployment consistency, simplified scaling, and efficient service management across the entire application stack.
+<br>
+Kubernetes Deployment Schema:
