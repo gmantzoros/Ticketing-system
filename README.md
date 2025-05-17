@@ -40,9 +40,13 @@ In this microservices architecture, several key technologies were implemented to
 <br>
 <br>
 Example trace from the POST request to create a new ticket:
-<br>
+![image](https://github.com/user-attachments/assets/bc5d9a97-4969-4fb6-ab87-c9e49c2e8f7e)
+
 
 ## Docker and Kubernetes
 Application architecture leverages containerization and orchestration technologies to deliver a robust microservices platform. Each microservice (User, Ticket, and Software System) is individually dockerized, encapsulating its dependencies and runtime environment for consistent deployment across environments. Then Kubernetes (K8S) is used to orchestrate this container ecosystem, managing service discovery, load balancing, and scaling. As illustrated in our architecture diagram, K8S exposes each microservice through dedicated NodePorts, with load balancers directing traffic to the appropriate service. External users access the system through mapped local host ports (30083, 30082, 30081, 30086), while internal communication occurs through the service mesh. Jeager provides distributed tracing capabilities, collecting telemetry data via port 4317 from all microservices. This containerized approach ensures deployment consistency, simplified scaling, and efficient service management across the entire application stack.
 <br>
+<br>
 Kubernetes Deployment Schema:
+![image](https://github.com/user-attachments/assets/4059e9a4-15b4-4fb9-889a-df11aa416fca)
+
